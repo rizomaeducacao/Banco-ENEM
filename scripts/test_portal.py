@@ -80,15 +80,19 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     expect(page.locator('#detail-id')).to_have_text('Questão 81')
     expect(page.locator('#skill-code')).to_have_text('H12')
     assert len(page.locator('#skill-text').inner_text())>30
-    expect(page.locator('#detail-b')).to_have_text('3,4/10')
+    scale=json.loads(Path('content-fixtures/dados/v2-pedagogia/escala.json').read_text())['areas']['CH']
+    actual_b=float(page.locator('#detail-raw-b').inner_text().replace(',','.'))
+    expected=10*(actual_b-scale['min'])/(scale['max']-scale['min'])
+    assert abs(float(page.locator('#detail-b').inner_text().split('/')[0].replace(',','.'))-expected)<.06
+    level=sum(actual_b>=v for v in scale['quintis'])
     expect(page.locator('#detail-raw-b')).to_be_visible()
     assert 737 <= float(page.locator('#detail-raw-b').inner_text().replace(',','.')) <= 739
     assert abs(page.locator('#detail-b').bounding_box()['y']-page.locator('#detail-raw-b').bounding_box()['y'])<=2
-    expect(page.locator('#detail-difficulty-label')).to_have_text('Muito difícil')
+    expect(page.locator('#detail-difficulty-label')).to_have_text(['Muito fácil','Fácil','Média','Difícil','Muito difícil'][level])
     page.locator('details.advanced summary').click()
     page.locator('#skill').select_option('CH:12')
     expect(page.locator('#selected-skill')).to_contain_text('H12')
-    page.locator('#difficulty').select_option('4')
+    page.locator('#difficulty').select_option(str(level))
     expect(page.locator('#question-list .q-main').first).to_contain_text('141350')
     page.locator('#reset-filters').click()
     print('120 habilidades, destaque textual, dificuldade e filtros verificados', flush=True)

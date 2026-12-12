@@ -210,3 +210,21 @@ vinculados (2.000 nesta edição do índice).
 
 A exportação TSV/SQLite inclui texto da habilidade, dificuldade normalizada,
 nível e extremos da área.
+
+
+### Cobertura das quatro áreas e edições 2009–2025
+
+O catálogo oficial de itens das 17 edições está disponível na branch de dados.
+A cobertura é auditada por área pelas posições efetivamente vinculadas ao
+caderno e item do INEP: >=99% (validado), 95% a <99% (parcial), <95% (em
+revisão; sem frequências). Os limites exigem também volume mínimo e controle
+dos códigos de resposta desconhecidos. A cobertura não é a taxa de acertos.
+A edição 2025 possui cadernos sem correspondência no catálogo de itens
+distribuído pelo INEP; não se imputam respostas nem códigos. Para 2015–2021,
+Linguagens exige normalizar o vetor de 50 posições removendo exclusivamente
+o bloco 99999 da língua não escolhida. O índice, a API e os arquivos
+exportados registram a qualidade por área. Os parâmetros TRI continuam
+disponíveis mesmo quando a frequência está em revisão. A escala min–max
+por área utiliza todos os parâmetros oficiais válidos, inclusive valores
+extremos; portanto não equivale à nota de estudante e seus intervalos
+podem ser muito assimétricos.

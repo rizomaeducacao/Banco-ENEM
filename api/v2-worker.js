@@ -1,5 +1,7 @@
 // API v2, independente da API legada. GET e dados agregados exclusivamente.
 const VALID = "validado_inep";
+const PUBLIC=new Set([VALID,"validado_inep_parcial"]);
+const quality=(q,v,a)=>q.qualidade_area||v.qualidade_areas?.[a]||{status:v.status===VALID?VALID:"requer_revisao"};
 const DEFAULT_DATA = "https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/data/microdados-v2/dados/v2";
 const DEFAULT_REF = "https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/codex/microdados-v2/dados/v2-referencia";
 const DEFAULT_BOOKLETS="https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/codex/microdados-v2/dados/v2-cadernos";
@@ -25,7 +27,7 @@ async function load(root,path){
 }
 async function index(root,y){
   const v=await load(root,y+"/indice.json");
-  if(v.status!==VALID)throw new APIError(503,"Edição ainda não validada");
+  if(!PUBLIC.has(v.status))throw new APIError(503,"Edição ainda não validada");
   return v
 }
 async function item(root,p){
@@ -36,7 +38,7 @@ async function item(root,p){
   if(!matches.length)throw new APIError(404,"Item não encontrado nesta edição/área");
   const q=await load(root,[y,a,matches[0].id+".json"].join("/"));
   if(q.origem!=="inep_download_integral")throw new APIError(503,"Origem ainda não validada");
-  return q;
+  return {...q,qualidade_area:quality(q,v,a),status_edicao:v.status};
 }
 export function binDetails(q, width, row) {
   const [inicio,...values]=row, cols=q.proficiencia.colunas.slice(1);
@@ -58,12 +60,12 @@ export default {async fetch(request,env={}){
   try{
     switch(u.pathname.replace(/\/$/,"")){
       case "":case "/v2":case "/v2/indice":{
-        const v=await load(root,"indice.json");return json({...v,anos:v.anos.filter(x=>x.status===VALID)});
+        const v=await load(root,"indice.json");return json({...v,anos:v.anos.filter(x=>PUBLIC.has(x.status))});
       }
       case "/v2/edicao":{const y=year(p);await index(root,y);return json(await load(root,y+"/manifest.json"))}
       case "/v2/questoes":{
         const y=year(p),a=area(p,false),v=await index(root,y);
-        let rows=(a?[a]:AREAS).flatMap(k=>(v.areas[k]||[]).map(x=>({...x,area:k,ano:y})));
+        let rows=(a?[a]:AREAS).flatMap(k=>(v.areas[k]||[]).map(x=>({...x,area:k,ano:y,qualidade_area:quality(x,v,k),status_edicao:v.status})));
         if(p.has("co_item"))rows=rows.filter(x=>String(x.co_item)===p.get("co_item"));
         if(p.has("habilidade")){const h=integer(p.get("habilidade"),1,30,"habilidade");rows=rows.filter(x=>x.habilidade===h)}
         for(const [key,field,op] of [["acerto_min","percentual_acerto","min"],["acerto_max","percentual_acerto","max"]]){
@@ -76,9 +78,9 @@ export default {async fetch(request,env={}){
       case "/v2/curva":{
         const q=await item(root,p),width=integer(p.get("faixa"),1,50,"faixa",1);
         if(!WIDTHS.includes(width))throw new APIError(400,"faixa deve ser 1, 5, 10, 25 ou 50");
-        if(!q.proficiencia)return json({id:q.id,status:q.status_estatisticas,serie:null});
+        if(!q.proficiencia)return json({id:q.id,status:q.status_estatisticas,qualidade_area:q.qualidade_area,status_edicao:q.status_edicao,serie:null});
         const rows=q.proficiencia.serie[String(width)]||[];
-        const result={ano:q.ano,area:q.area,id:q.id,gabarito:q.gabarito,faixa:width,minimo_apresentacoes:q.proficiencia.minimo_apresentacoes,denominador:q.proficiencia.denominador};
+        const result={ano:q.ano,area:q.area,id:q.id,gabarito:q.gabarito,qualidade_area:q.qualidade_area,status_edicao:q.status_edicao,faixa:width,minimo_apresentacoes:q.proficiencia.minimo_apresentacoes,denominador:q.proficiencia.denominador};
         if(p.has("nota")){
           const n=Number(p.get("nota"));if(p.get("nota")===""||!Number.isFinite(n)||n< -100||n>=2000)throw new APIError(400,"nota inválida");
           const start=Math.floor(n/width)*width,row=rows.find(r=>r[0]===start);

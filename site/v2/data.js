@@ -1,6 +1,21 @@
 export const AREAS = {CH:"Ciências Humanas",LC:"Linguagens",CN:"Ciências da Natureza",MT:"Matemática"};
 export const LETTERS = ["A","B","C","D","E"];
 export const WIDTHS=[1,5,10,25,50];
+export const FULL="validado_inep", PARTIAL="validado_inep_parcial";
+export const isOfficialStatus=s=>s===FULL||s===PARTIAL;
+export const qualityStatus=q=>q.qualidade_area?.status||(q.origem==="inep_download_integral"?FULL:"referencia");
+export function qualityLabel(q){
+ const s=qualityStatus(q),p=q.qualidade_area?.cobertura_mapeamento;
+ return s===FULL?"INEP verificado":s===PARTIAL?"INEP parcial"+(Number.isFinite(p)?" · "+(100*p).toLocaleString("pt-BR",{maximumFractionDigits:2})+"%":""):s==="requer_revisao"?"INEP · sem curvas":"Referência";
+}
+export function qualityNote(q){
+ const s=qualityStatus(q),p=q.qualidade_area?.cobertura_mapeamento;
+ const coverage=Number.isFinite(p)?(100*p).toLocaleString("pt-BR",{maximumFractionDigits:3})+"% das posições de resposta da área foram vinculadas ao catálogo oficial.":"";
+ if(s===PARTIAL)return coverage+" Frequências parciais: incluem apenas respostas dos cadernos com correspondência conferida. Não representam a totalidade da edição.";
+ if(s==="requer_revisao")return coverage+" Parâmetros do catálogo oficial disponíveis; curvas e frequências suspensas até a revisão do vínculo das respostas.";
+ if(s===FULL)return coverage;
+ return "Metadados de referência ainda sem validação com o acervo integral do INEP.";
+}
 const raw="https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/";
 const config=globalThis.ENEM_V2_CONFIG||{};
 export const roots={
@@ -39,28 +54,29 @@ export function examMetrics(items,nota=600){
  return {count:items.length,bCount:b.length,bMean:mean(b),bMin:b.length?Math.min(...b):null,bMax:b.length?Math.max(...b):null,aMean:mean(a),accuracy:mean(acc),accuracyCount:acc.length,probability:mean(prob),probabilityCount:prob.length,groups};
 }
 let overview;
-export async function getPedagogy(){const [matrix,scale]=await Promise.all([json(roots.pedagogy+"/habilidades.json?v=2",{optional:true}),json(roots.pedagogy+"/escala.json?v=2",{optional:true})]);return {matrix,scale}}
+export async function getPedagogy(){const [matrix,scale]=await Promise.all([json(roots.pedagogy+"/habilidades.json?v=2",{optional:true}),json(roots.pedagogy+"/escala.json?v=3",{optional:true})]);return {matrix,scale}}
 export async function getTaxonomy(){return await json(roots.topics+"/taxonomia.json",{optional:true})||{disciplinas:{},assuntos:{}}}
 async function getYearTopics(year){return json(roots.topics+"/"+year+".json",{optional:true})}
 export async function getItemTopics(q){if(q.topicInfo)return q.topicInfo;return (await getYearTopics(q.ano))?.itens?.[q.area+"/"+q.id]||null}
 export async function getOverview(){
  if(overview)return overview;
  const [o,r,c]=await Promise.all([json(roots.data+"/indice.json",{optional:true}),json(roots.reference+"/indice.json",{optional:true}),json(roots.content+"/indice.json",{optional:true})]);
- const official=(o?.anos||[]).filter(x=>x.status==="validado_inep"),ref=r?.anos||[],content=c?.anos||[];
- overview={official,reference:ref,content,years:[...new Set([...official,...ref].map(x=>x.ano))].sort((a,b)=>b-a)};
+ const available=(o?.anos||[]).filter(x=>isOfficialStatus(x.status)),official=available.filter(x=>x.status===FULL),partial=available.filter(x=>x.status===PARTIAL),ref=r?.anos||[],content=c?.anos||[];
+ overview={official,available,partial,reference:ref,content,years:[...new Set([...available,...ref].map(x=>x.ano))].sort((a,b)=>b-a)};
  return overview
 }
 export async function loadYear(year){
- const o=await getOverview(),official=o.official.some(x=>x.ano===year);
- const [index,pdf,c,topics]=await Promise.all([json((official?roots.data:roots.reference)+"/"+year+(official?"/indice.json":".json")),json(roots.booklets+"/"+year+".json",{optional:true}),json(roots.content+"/"+year+".json",{optional:true}),getYearTopics(year)]);
- const list=official?Object.entries(index.areas).flatMap(([area,items])=>items.map(x=>({...x,area,ano:year,origem:"inep_download_integral"}))):index.itens.map(x=>refItem(x,year,index.colunas,index.colunas_posicoes));
- return {year,official,topicsAvailable:!!topics,list:list.map(q=>({...q,topicInfo:topics?.itens?.[q.area+"/"+q.id]||null,hasContent:!!c?.itens?.[q.area+"/"+q.id]?.length,hasPDF:!!pdf?.referencias_itens?.[q.area+"/"+q.id]?.length,printed:c?.itens?.[q.area+"/"+q.id]?.[0]?.numero_caderno??pdf?.referencias_itens?.[q.area+"/"+q.id]?.[0]?.numero_caderno??null}))};
+ const o=await getOverview(),edition=o.available.find(x=>x.ano===year),available=!!edition,official=edition?.status===FULL;
+ const [index,pdf,c,topics]=await Promise.all([json((available?roots.data:roots.reference)+"/"+year+(available?"/indice.json":".json")),json(roots.booklets+"/"+year+".json",{optional:true}),json(roots.content+"/"+year+".json",{optional:true}),getYearTopics(year)]);
+ const quality=index.qualidade_areas||edition?.qualidade_areas||{};
+ const list=available?Object.entries(index.areas).flatMap(([area,items])=>items.map(x=>({...x,area,ano:year,origem:"inep_download_integral",status_edicao:index.status,qualidade_area:x.qualidade_area||quality[area]||(official?{status:FULL}:{status:"requer_revisao"})}))):index.itens.map(x=>refItem(x,year,index.colunas,index.colunas_posicoes));
+ return {year,official,available,quality,status:index.status,topicsAvailable:!!topics,list:list.map(q=>({...q,topicInfo:topics?.itens?.[q.area+"/"+q.id]||null,hasContent:!!c?.itens?.[q.area+"/"+q.id]?.length,hasPDF:!!pdf?.referencias_itens?.[q.area+"/"+q.id]?.length,printed:c?.itens?.[q.area+"/"+q.id]?.[0]?.numero_caderno??pdf?.referencias_itens?.[q.area+"/"+q.id]?.[0]?.numero_caderno??null}))};
 }
 export async function loadQuestion(q){
- const o=await getOverview(),available=o.official.some(x=>x.ano===q.ano);
+ const o=await getOverview(),edition=o.available.find(x=>x.ano===q.ano),available=!!edition;
  if(available&&(!q.posicoes||q.origem!=="inep_download_integral")){
   const full=await json(roots.data+"/"+key(q)+".json",{optional:true});
-  if(full)return {...q,...full};
+  if(full)return {...q,...full,status_edicao:edition.status,qualidade_area:full.qualidade_area||edition.qualidade_areas?.[q.area]||q.qualidade_area||(edition.status===FULL?{status:FULL}:{status:"requer_revisao"})};
   if(q.origem==="inep_download_integral")throw Error("Item validado temporariamente indisponível");
  }
  if(!q.posicoes){

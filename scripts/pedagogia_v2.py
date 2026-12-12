@@ -40,9 +40,11 @@ def ranges(root):
     overview=json.loads((root/"indice.json").read_text())
     result={}
     years=[]
+    catalog_years=[]
     for y in overview["anos"]:
-        if y["status"]!="validado_inep":continue
-        year=y["ano"];years.append(year)
+        if y["status"] not in ("validado_inep","validado_inep_parcial"):continue
+        year=y["ano"];catalog_years.append(year)
+        if y["status"]=="validado_inep":years.append(year)
         doc=json.loads((root/str(year)/"indice.json").read_text())
         for a,items in doc["areas"].items():
             dst=result.setdefault(a,[])
@@ -55,7 +57,7 @@ def ranges(root):
             i=(len(v)-1)*p;lo=int(i);hi=min(lo+1,len(v)-1)
             return round(v[lo]+(v[hi]-v[lo])*(i-lo),3)
         return {"min":v[0],"max":v[-1],"n":len(v),"quintis":[q(.2),q(.4),q(.6),q(.8)]}
-    return {"schema":2,"metodo":"minmax_b_por_area_e_quintis","anos_validados":sorted(years),"areas":{a:summary(v) for a,v in result.items() if v},"nota":"Escala pedagógica de 0 a 10 por área, usando mínimo e máximo dos parâmetros b em pontos ENEM de itens não anulados das edições validadas. As categorias qualitativas usam quintis de b da mesma área. Não é uma escala oficial de notas, nem percentual de acertos."}
+    return {"schema":2,"metodo":"minmax_b_por_area_e_quintis","anos_validados":sorted(years),"anos_com_catalogo_inep":sorted(catalog_years),"areas":{a:summary(v) for a,v in result.items() if v},"nota":"Escala pedagógica de 0 a 10 por área, usando mínimo e máximo dos parâmetros b em pontos ENEM de itens não anulados dos catálogos oficiais disponíveis (inclusive edições com frequências parciais). As categorias qualitativas usam quintis de b da mesma área. Não é uma escala oficial de notas, nem percentual de acertos."}
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--data",type=Path,required=True);p.add_argument("--saida",type=Path,required=True);p.add_argument("--pdf",type=Path);a=p.parse_args()
