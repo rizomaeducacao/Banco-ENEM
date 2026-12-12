@@ -2,6 +2,7 @@
   "schema": 2,
   "metodo": "minmax_b_por_area_e_quintis",
   "anos_validados": [
+    2009,
     2010,
     2011,
     2012,
@@ -11,51 +12,70 @@
     2023,
     2024
   ],
+  "anos_com_catalogo_inep": [
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
   "areas": {
     "CH": {
       "min": 289.432,
       "max": 1614.224,
-      "n": 758,
+      "n": 1699,
       "quintis": [
-        527.325,
-        568.086,
-        610.489,
-        665.279
+        536.833,
+        577.706,
+        616.684,
+        662.39
+      ]
+    },
+    "LC": {
+      "min": 240.216,
+      "max": 1328.479,
+      "n": 1931,
+      "quintis": [
+        513.765,
+        551.528,
+        585.389,
+        631.555
       ]
     },
     "CN": {
       "min": 319.908,
-      "max": 1086.198,
-      "n": 779,
+      "max": 6605.459,
+      "n": 1791,
       "quintis": [
-        557.387,
-        610.513,
-        647.732,
-        695.646
-      ]
-    },
-    "LC": {
-      "min": 396.703,
-      "max": 920.86,
-      "n": 892,
-      "quintis": [
-        503.407,
-        544.728,
-        578.8,
-        624.606
+        562.043,
+        610.564,
+        647.354,
+        690.083
       ]
     },
     "MT": {
       "min": 374.1,
       "max": 2262.443,
-      "n": 817,
+      "n": 1787,
       "quintis": [
-        598.298,
-        657.96,
-        699.011,
-        741.476
+        610.877,
+        666.501,
+        702.78,
+        747.361
       ]
     }
   },
-  "nota": "Escala pedagógica de 0 a 10 por área, usando mínimo e máximo dos parâmetros b em pontos ENEM de itens não anulados das edições validadas. As categorias qualitativas usam quintis de b da mesma área. Não é uma escala oficial de notas, nem percentual de acertos."
+  "nota": "Escala pedagógica de 0 a 10 por área, usando mínimo e máximo dos parâmetros b em pontos ENEM de itens não anulados dos catálogos oficiais disponíveis (inclusive edições com frequências parciais). As categorias qualitativas usam quintis de b da mesma área. Não é uma escala oficial de notas, nem percentual de acertos."
 }
