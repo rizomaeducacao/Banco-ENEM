@@ -2,12 +2,98 @@
   "schema_version": "2.0.0",
   "anos": [
     {
+      "ano": 2009,
+      "status": "validado_inep",
+      "n_itens": 364,
+      "n_itens_com_tri": 354,
+      "n_itens_com_estatisticas": 363,
+      "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9993856112816445,
+          "slots_esperados": 115285320,
+          "slots_mapeados": 115214490,
+          "slots_nao_mapeados": 70830,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999488659961216,
+          "slots_esperados": 115285320,
+          "slots_mapeados": 115279425,
+          "slots_nao_mapeados": 5895,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999569935809848,
+          "slots_esperados": 109867320,
+          "slots_mapeados": 109862595,
+          "slots_nao_mapeados": 4725,
+          "respostas_codigo_desconhecido": 2,
+          "taxa_codigo_desconhecido": 1.8204558157396517e-08
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999574031659277,
+          "slots_esperados": 109867320,
+          "slots_mapeados": 109862640,
+          "slots_nao_mapeados": 4680,
+          "respostas_codigo_desconhecido": 3,
+          "taxa_codigo_desconhecido": 2.7306826051148963e-08
+        }
+      },
+      "manifest": "2009/manifest.json",
+      "indice": "2009/indice.json"
+    },
+    {
       "ano": 2010,
       "status": "validado_inep",
       "n_itens": 370,
       "n_itens_com_tri": 347,
       "n_itens_com_estatisticas": 275,
       "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.999999703711078,
+          "slots_esperados": 151878780,
+          "slots_mapeados": 151878735,
+          "slots_nao_mapeados": 45,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.999999703711078,
+          "slots_esperados": 151878780,
+          "slots_mapeados": 151878735,
+          "slots_nao_mapeados": 45,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999996920617207,
+          "slots_esperados": 146133180,
+          "slots_mapeados": 146133135,
+          "slots_nao_mapeados": 45,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999996920617207,
+          "slots_esperados": 146133180,
+          "slots_mapeados": 146133135,
+          "slots_nao_mapeados": 45,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
       "manifest": "2010/manifest.json",
       "indice": "2010/indice.json"
     },
@@ -18,6 +104,44 @@
       "n_itens_com_tri": 354,
       "n_itens_com_estatisticas": 185,
       "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 179219475,
+          "slots_mapeados": 179219475,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 179219475,
+          "slots_mapeados": 179219475,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 174100095,
+          "slots_mapeados": 174100095,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 174100095,
+          "slots_mapeados": 174100095,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
       "manifest": "2011/manifest.json",
       "indice": "2011/indice.json"
     },
@@ -28,6 +152,44 @@
       "n_itens_com_tri": 460,
       "n_itens_com_estatisticas": 185,
       "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999447709987537,
+          "slots_esperados": 189845910,
+          "slots_mapeados": 189835425,
+          "slots_nao_mapeados": 10485,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999447709987537,
+          "slots_esperados": 189845910,
+          "slots_mapeados": 189835425,
+          "slots_nao_mapeados": 10485,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9998961866042125,
+          "slots_esperados": 184224780,
+          "slots_mapeados": 184205655,
+          "slots_nao_mapeados": 19125,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9998961866042125,
+          "slots_esperados": 184224780,
+          "slots_mapeados": 184205655,
+          "slots_nao_mapeados": 19125,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
       "manifest": "2012/manifest.json",
       "indice": "2012/indice.json"
     },
@@ -38,6 +200,44 @@
       "n_itens_com_tri": 392,
       "n_itens_com_estatisticas": 185,
       "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9998146577281959,
+          "slots_esperados": 234053460,
+          "slots_mapeados": 234010080,
+          "slots_nao_mapeados": 43380,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9998146577281959,
+          "slots_esperados": 234053460,
+          "slots_mapeados": 234010080,
+          "slots_nao_mapeados": 43380,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9998090341564293,
+          "slots_esperados": 226218465,
+          "slots_mapeados": 226175265,
+          "slots_nao_mapeados": 43200,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9998098298474442,
+          "slots_esperados": 226218465,
+          "slots_mapeados": 226175445,
+          "slots_nao_mapeados": 43020,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
       "manifest": "2013/manifest.json",
       "indice": "2013/indice.json"
     },
@@ -48,8 +248,382 @@
       "n_itens_com_tri": 562,
       "n_itens_com_estatisticas": 238,
       "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999998377347512,
+          "slots_esperados": 277323705,
+          "slots_mapeados": 277323660,
+          "slots_nao_mapeados": 45,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999998377347512,
+          "slots_esperados": 277323705,
+          "slots_mapeados": 277323660,
+          "slots_nao_mapeados": 45,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9998384260624448,
+          "slots_esperados": 269040915,
+          "slots_mapeados": 268997445,
+          "slots_nao_mapeados": 43470,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 0.9999996654783901,
+          "slots_esperados": 269040915,
+          "slots_mapeados": 269040825,
+          "slots_nao_mapeados": 90,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
       "manifest": "2014/manifest.json",
       "indice": "2014/indice.json"
+    },
+    {
+      "ano": 2015,
+      "status": "validado_inep_parcial",
+      "n_itens": 392,
+      "n_itens_com_tri": 392,
+      "n_itens_com_estatisticas": 282,
+      "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 258979095,
+          "slots_mapeados": 258979095,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 258979095,
+          "slots_mapeados": 258979095,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "requer_revisao",
+          "cobertura_mapeamento": 3.5552142549870767e-07,
+          "slots_esperados": 253149300,
+          "slots_mapeados": 90,
+          "slots_nao_mapeados": 253149210,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 253149300,
+          "slots_mapeados": 253149300,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
+      "manifest": "2015/manifest.json",
+      "indice": "2015/indice.json"
+    },
+    {
+      "ano": 2016,
+      "status": "validado_inep_parcial",
+      "n_itens": 393,
+      "n_itens_com_tri": 389,
+      "n_itens_com_estatisticas": 285,
+      "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 269952210,
+          "slots_mapeados": 269952210,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 269952210,
+          "slots_mapeados": 269952210,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "requer_revisao",
+          "cobertura_mapeamento": 0.0,
+          "slots_esperados": 263015505,
+          "slots_mapeados": 0,
+          "slots_nao_mapeados": 263015505,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": null
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 263015505,
+          "slots_mapeados": 263015505,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
+      "manifest": "2016/manifest.json",
+      "indice": "2016/indice.json"
+    },
+    {
+      "ano": 2017,
+      "status": "validado_inep_parcial",
+      "n_itens": 553,
+      "n_itens_com_tri": 553,
+      "n_itens_com_estatisticas": 320,
+      "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 211561425,
+          "slots_mapeados": 211561425,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 199687365,
+          "slots_mapeados": 199687365,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "requer_revisao",
+          "cobertura_mapeamento": 0.0,
+          "slots_esperados": 211561425,
+          "slots_mapeados": 0,
+          "slots_nao_mapeados": 211561425,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": null
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 199687365,
+          "slots_mapeados": 199687365,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
+      "manifest": "2017/manifest.json",
+      "indice": "2017/indice.json"
+    },
+    {
+      "ano": 2018,
+      "status": "validado_inep_parcial",
+      "n_itens": 383,
+      "n_itens_com_tri": 380,
+      "n_itens_com_estatisticas": 193,
+      "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 186671250,
+          "slots_mapeados": 186671250,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 175728825,
+          "slots_mapeados": 175728825,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "requer_revisao",
+          "cobertura_mapeamento": 0.0,
+          "slots_esperados": 186671250,
+          "slots_mapeados": 0,
+          "slots_nao_mapeados": 186671250,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": null
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 175728825,
+          "slots_mapeados": 175728825,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
+      "manifest": "2018/manifest.json",
+      "indice": "2018/indice.json"
+    },
+    {
+      "ano": 2019,
+      "status": "validado_inep_parcial",
+      "n_itens": 373,
+      "n_itens_com_tri": 366,
+      "n_itens_com_estatisticas": 138,
+      "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 176537070,
+          "slots_mapeados": 176537070,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 166965075,
+          "slots_mapeados": 166965075,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "requer_revisao",
+          "cobertura_mapeamento": 0.0,
+          "slots_esperados": 176537070,
+          "slots_mapeados": 0,
+          "slots_nao_mapeados": 176537070,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": null
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 166965075,
+          "slots_mapeados": 166965075,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
+      "manifest": "2019/manifest.json",
+      "indice": "2019/indice.json"
+    },
+    {
+      "ano": 2020,
+      "status": "validado_inep_parcial",
+      "n_itens": 582,
+      "n_itens_com_tri": 576,
+      "n_itens_com_estatisticas": 422,
+      "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 123936300,
+          "slots_mapeados": 123936300,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 116884800,
+          "slots_mapeados": 116884800,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "requer_revisao",
+          "cobertura_mapeamento": 0.0,
+          "slots_esperados": 123936300,
+          "slots_mapeados": 0,
+          "slots_nao_mapeados": 123936300,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": null
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 116884800,
+          "slots_mapeados": 116884800,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
+      "manifest": "2020/manifest.json",
+      "indice": "2020/indice.json"
+    },
+    {
+      "ano": 2021,
+      "status": "validado_inep_parcial",
+      "n_itens": 401,
+      "n_itens_com_tri": 394,
+      "n_itens_com_estatisticas": 282,
+      "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 107027055,
+          "slots_mapeados": 107027055,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 101062980,
+          "slots_mapeados": 101062980,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "requer_revisao",
+          "cobertura_mapeamento": 0.0,
+          "slots_esperados": 107027055,
+          "slots_mapeados": 0,
+          "slots_nao_mapeados": 107027055,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": null
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 101062980,
+          "slots_mapeados": 101062980,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
+      "manifest": "2021/manifest.json",
+      "indice": "2021/indice.json"
     },
     {
       "ano": 2022,
@@ -58,6 +632,44 @@
       "n_itens_com_tri": 373,
       "n_itens_com_estatisticas": 380,
       "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 112204890,
+          "slots_mapeados": 112204890,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 105992775,
+          "slots_mapeados": 105992775,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 112204890,
+          "slots_mapeados": 112204890,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 105992775,
+          "slots_mapeados": 105992775,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
       "manifest": "2022/manifest.json",
       "indice": "2022/indice.json"
     },
@@ -68,6 +680,44 @@
       "n_itens_com_tri": 379,
       "n_itens_com_estatisticas": 378,
       "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 127018935,
+          "slots_mapeados": 127018935,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 121159215,
+          "slots_mapeados": 121159215,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 127018935,
+          "slots_mapeados": 127018935,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 121159215,
+          "slots_mapeados": 121159215,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
       "manifest": "2023/manifest.json",
       "indice": "2023/indice.json"
     },
@@ -78,8 +728,94 @@
       "n_itens_com_tri": 379,
       "n_itens_com_estatisticas": 281,
       "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 142557975,
+          "slots_mapeados": 142557975,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 135224145,
+          "slots_mapeados": 135224145,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 142557975,
+          "slots_mapeados": 142557975,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep",
+          "cobertura_mapeamento": 1.0,
+          "slots_esperados": 135224145,
+          "slots_mapeados": 135224145,
+          "slots_nao_mapeados": 0,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
       "manifest": "2024/manifest.json",
       "indice": "2024/indice.json"
+    },
+    {
+      "ano": 2025,
+      "status": "validado_inep_parcial",
+      "n_itens": 565,
+      "n_itens_com_tri": 559,
+      "n_itens_com_estatisticas": 326,
+      "origem_tipo": "inep_download_integral",
+      "qualidade_areas": {
+        "CH": {
+          "status": "validado_inep_parcial",
+          "cobertura_mapeamento": 0.9807444856264036,
+          "slots_esperados": 155589975,
+          "slots_mapeados": 152594010,
+          "slots_nao_mapeados": 2995965,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "CN": {
+          "status": "validado_inep_parcial",
+          "cobertura_mapeamento": 0.9809203713973038,
+          "slots_esperados": 146715120,
+          "slots_mapeados": 143915850,
+          "slots_nao_mapeados": 2799270,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "LC": {
+          "status": "validado_inep_parcial",
+          "cobertura_mapeamento": 0.9806542484501332,
+          "slots_esperados": 155589975,
+          "slots_mapeados": 152579970,
+          "slots_nao_mapeados": 3010005,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        },
+        "MT": {
+          "status": "validado_inep_parcial",
+          "cobertura_mapeamento": 0.9809203713973038,
+          "slots_esperados": 146715120,
+          "slots_mapeados": 143915850,
+          "slots_nao_mapeados": 2799270,
+          "respostas_codigo_desconhecido": 0,
+          "taxa_codigo_desconhecido": 0.0
+        }
+      },
+      "manifest": "2025/manifest.json",
+      "indice": "2025/indice.json"
     }
   ],
   "fonte": "https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem"

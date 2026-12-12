@@ -1,0 +1,167 @@
+{
+  "schema_version": "2.0.0",
+  "ano": 2020,
+  "status": "validado_inep_parcial",
+  "origem": {
+    "tipo": "inep_download_integral",
+    "pagina": "https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem",
+    "url": "https://download.inep.gov.br/microdados/microdados_enem_2020.zip",
+    "url_final": "https://download.inep.gov.br/microdados/microdados_enem_2020.zip",
+    "sha256_zip": "3d462ff895d2066b8f8f8e20ee2cb65d72cb685b53d43a6ff0cd97f1521af608",
+    "bytes_zip": 620776982,
+    "itens": {
+      "arquivo": "DADOS/ITENS_PROVA_2020.csv",
+      "bytes_descompactados": 263233,
+      "crc32": "0a9b2ed6"
+    },
+    "resultados": {
+      "arquivo": "DADOS/MICRODADOS_ENEM_2020.csv",
+      "bytes_descompactados": 2024556838,
+      "crc32": "ddb7d841"
+    }
+  },
+  "data_processamento_utc": "2026-12-12T01:37:46.020186+00:00",
+  "commit_pipeline": "fc0fafb74e512eb8a35c7ee277c68fd9583a6df7",
+  "catalogo": {
+    "linhas_itens": 4415,
+    "itens_variantes": 582,
+    "itens_com_codigo_distinto_area": 582,
+    "itens_sem_codigo": 0,
+    "itens_com_tri_completa": 576,
+    "por_area": {
+      "CH": 135,
+      "CN": 150,
+      "LC": 150,
+      "MT": 147
+    },
+    "codigos_prova_area": 92,
+    "layouts": 115,
+    "alertas_layout": []
+  },
+  "auditoria_resultados": {
+    "registros_resultados_lidos": 5783109,
+    "areas": {
+      "CH": {
+        "presentes": 2754140,
+        "ausentes": 3024590,
+        "eliminados": 4379,
+        "presenca_desconhecida": 0,
+        "resposta_tamanho_invalido": 0,
+        "registros_ok": 2754140,
+        "slots_mapeados": 123936300,
+        "slots_ambiguos": 0,
+        "notas_ausentes_ou_invalidas": 0,
+        "notas_fora_intervalo_tecnico": 0,
+        "itens_nao_apresentados": 0,
+        "respostas_codigo_desconhecido": 0,
+        "apresentacoes_contadas": 123936300,
+        "slots_esperados": 123936300,
+        "cobertura_mapeamento": 1.0
+      },
+      "CN": {
+        "presentes": 2597440,
+        "ausentes": 3184243,
+        "eliminados": 1426,
+        "presenca_desconhecida": 0,
+        "resposta_tamanho_invalido": 0,
+        "registros_ok": 2597440,
+        "slots_mapeados": 116884800,
+        "slots_ambiguos": 0,
+        "notas_ausentes_ou_invalidas": 0,
+        "notas_fora_intervalo_tecnico": 0,
+        "itens_nao_apresentados": 0,
+        "respostas_codigo_desconhecido": 0,
+        "apresentacoes_contadas": 116884800,
+        "slots_esperados": 116884800,
+        "cobertura_mapeamento": 1.0
+      },
+      "LC": {
+        "presentes": 2754140,
+        "ausentes": 3024590,
+        "eliminados": 4379,
+        "presenca_desconhecida": 0,
+        "resposta_tamanho_invalido": 2754140,
+        "slots_esperados": 123936300,
+        "cobertura_mapeamento": 0.0
+      },
+      "MT": {
+        "presentes": 2597440,
+        "ausentes": 3184243,
+        "eliminados": 1426,
+        "presenca_desconhecida": 0,
+        "resposta_tamanho_invalido": 0,
+        "registros_ok": 2597440,
+        "slots_mapeados": 116884800,
+        "slots_ambiguos": 0,
+        "notas_ausentes_ou_invalidas": 0,
+        "notas_fora_intervalo_tecnico": 0,
+        "itens_nao_apresentados": 0,
+        "respostas_codigo_desconhecido": 0,
+        "apresentacoes_contadas": 116884800,
+        "slots_esperados": 116884800,
+        "cobertura_mapeamento": 1.0
+      }
+    },
+    "mapeamento": "CO_PROVA + área + língua + posições ITENS_PROVA + gabarito conferido",
+    "nota": "NU_NOTA da própria área",
+    "limites_tecnicos_nota": [
+      -100,
+      2000
+    ]
+  },
+  "itens_com_estatisticas_publicadas": 422,
+  "amostra_minima": 30,
+  "arquivos": [
+    "indice.json",
+    "itens.csv",
+    "curvas.csv.gz",
+    "posicoes.csv.gz"
+  ],
+  "notas_metodologicas": [
+    "CO_ITEM pode ter variantes: gabarito, abandono ou parâmetros diferentes não são misturados.",
+    "As letras são agregadas entre apresentações com mesmo código/variante; a equivalência textual ainda deve ser conferida no PDF.",
+    "Contagens de respostas A-E, branco e dupla formam o denominador; não apresentado e códigos desconhecidos são separados.",
+    "As faixas de proficiência são calculadas sobre a nota oficial da área, que inclui o desempenho no próprio item.",
+    "Faixas com poucas observações não são publicadas; faixas mais largas são recalculadas sobre as contagens originais.",
+    "Nenhum registro individual é exportado.",
+    "Revisão por área: registros não mapeados, códigos desconhecidos e suas exclusões permanecem auditados. Cobertura inferior a 99% não é rotulada como integral; área abaixo de 95% não publica frequências."
+  ],
+  "qualidade_areas": {
+    "CH": {
+      "status": "validado_inep",
+      "cobertura_mapeamento": 1.0,
+      "slots_esperados": 123936300,
+      "slots_mapeados": 123936300,
+      "slots_nao_mapeados": 0,
+      "respostas_codigo_desconhecido": 0,
+      "taxa_codigo_desconhecido": 0.0
+    },
+    "CN": {
+      "status": "validado_inep",
+      "cobertura_mapeamento": 1.0,
+      "slots_esperados": 116884800,
+      "slots_mapeados": 116884800,
+      "slots_nao_mapeados": 0,
+      "respostas_codigo_desconhecido": 0,
+      "taxa_codigo_desconhecido": 0.0
+    },
+    "LC": {
+      "status": "requer_revisao",
+      "cobertura_mapeamento": 0.0,
+      "slots_esperados": 123936300,
+      "slots_mapeados": 0,
+      "slots_nao_mapeados": 123936300,
+      "respostas_codigo_desconhecido": 0,
+      "taxa_codigo_desconhecido": null
+    },
+    "MT": {
+      "status": "validado_inep",
+      "cobertura_mapeamento": 1.0,
+      "slots_esperados": 116884800,
+      "slots_mapeados": 116884800,
+      "slots_nao_mapeados": 0,
+      "respostas_codigo_desconhecido": 0,
+      "taxa_codigo_desconhecido": 0.0
+    }
+  }
+}
