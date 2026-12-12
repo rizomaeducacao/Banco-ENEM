@@ -20,8 +20,8 @@
       "crc32": "74a04e06"
     }
   },
-  "data_processamento_utc": "2026-12-12T00:14:19.383148+00:00",
-  "commit_pipeline": "5cbdef02da187f58a4c080c33383836067f41b67",
+  "data_processamento_utc": "2026-12-12T20:37:06.411688+00:00",
+  "commit_pipeline": "3e773f5c81909b129bb4c926b6291d2804b2b10d",
   "catalogo": {
     "linhas_itens": 5550,
     "itens_variantes": 381,
@@ -80,6 +80,8 @@
         "ausentes": 1106714,
         "eliminados": 4598,
         "presenca_desconhecida": 0,
+        "respostas_lc_50_normalizadas": 0,
+        "respostas_lc_50_incompativeis": 0,
         "resposta_tamanho_invalido": 0,
         "registros_ok": 2822643,
         "slots_mapeados": 127018935,
@@ -116,6 +118,44 @@
       -100,
       2000
     ]
+  },
+  "qualidade_areas": {
+    "CH": {
+      "status": "validado_inep",
+      "cobertura_mapeamento": 1.0,
+      "slots_esperados": 127018935,
+      "slots_mapeados": 127018935,
+      "slots_nao_mapeados": 0,
+      "respostas_codigo_desconhecido": 0,
+      "taxa_codigo_desconhecido": 0.0
+    },
+    "CN": {
+      "status": "validado_inep",
+      "cobertura_mapeamento": 1.0,
+      "slots_esperados": 121159215,
+      "slots_mapeados": 121159215,
+      "slots_nao_mapeados": 0,
+      "respostas_codigo_desconhecido": 0,
+      "taxa_codigo_desconhecido": 0.0
+    },
+    "LC": {
+      "status": "validado_inep",
+      "cobertura_mapeamento": 1.0,
+      "slots_esperados": 127018935,
+      "slots_mapeados": 127018935,
+      "slots_nao_mapeados": 0,
+      "respostas_codigo_desconhecido": 0,
+      "taxa_codigo_desconhecido": 0.0
+    },
+    "MT": {
+      "status": "validado_inep",
+      "cobertura_mapeamento": 1.0,
+      "slots_esperados": 121159215,
+      "slots_mapeados": 121159215,
+      "slots_nao_mapeados": 0,
+      "respostas_codigo_desconhecido": 0,
+      "taxa_codigo_desconhecido": 0.0
+    }
   },
   "itens_com_estatisticas_publicadas": 378,
   "amostra_minima": 30,

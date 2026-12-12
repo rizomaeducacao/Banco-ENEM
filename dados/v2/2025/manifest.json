@@ -20,8 +20,8 @@
       "crc32": "56714a94"
     }
   },
-  "data_processamento_utc": "2026-12-12T00:22:18.073918+00:00",
-  "commit_pipeline": "5cbdef02da187f58a4c080c33383836067f41b67",
+  "data_processamento_utc": "2026-12-12T20:48:39.896647+00:00",
+  "commit_pipeline": "3e773f5c81909b129bb4c926b6291d2804b2b10d",
   "catalogo": {
     "linhas_itens": 6105,
     "itens_variantes": 565,
@@ -82,6 +82,8 @@
         "ausentes": 1348087,
         "eliminados": 5130,
         "presenca_desconhecida": 0,
+        "respostas_lc_50_normalizadas": 0,
+        "respostas_lc_50_incompativeis": 0,
         "resposta_tamanho_invalido": 0,
         "registros_ok": 3390666,
         "slots_mapeados": 152579970,
@@ -122,23 +124,6 @@
       2000
     ]
   },
-  "itens_com_estatisticas_publicadas": 326,
-  "amostra_minima": 30,
-  "arquivos": [
-    "indice.json",
-    "itens.csv",
-    "curvas.csv.gz",
-    "posicoes.csv.gz"
-  ],
-  "notas_metodologicas": [
-    "CO_ITEM pode ter variantes: gabarito, abandono ou parâmetros diferentes não são misturados.",
-    "As letras são agregadas entre apresentações com mesmo código/variante; a equivalência textual ainda deve ser conferida no PDF.",
-    "Contagens de respostas A-E, branco e dupla formam o denominador; não apresentado e códigos desconhecidos são separados.",
-    "As faixas de proficiência são calculadas sobre a nota oficial da área, que inclui o desempenho no próprio item.",
-    "Faixas com poucas observações não são publicadas; faixas mais largas são recalculadas sobre as contagens originais.",
-    "Nenhum registro individual é exportado.",
-    "Revisão por área: registros não mapeados, códigos desconhecidos e suas exclusões permanecem auditados. Cobertura inferior a 99% não é rotulada como integral; área abaixo de 95% não publica frequências."
-  ],
   "qualidade_areas": {
     "CH": {
       "status": "validado_inep_parcial",
@@ -176,5 +161,21 @@
       "respostas_codigo_desconhecido": 0,
       "taxa_codigo_desconhecido": 0.0
     }
-  }
+  },
+  "itens_com_estatisticas_publicadas": 326,
+  "amostra_minima": 30,
+  "arquivos": [
+    "indice.json",
+    "itens.csv",
+    "curvas.csv.gz",
+    "posicoes.csv.gz"
+  ],
+  "notas_metodologicas": [
+    "CO_ITEM pode ter variantes: gabarito, abandono ou parâmetros diferentes não são misturados.",
+    "As letras são agregadas entre apresentações com mesmo código/variante; a equivalência textual ainda deve ser conferida no PDF.",
+    "Contagens de respostas A-E, branco e dupla formam o denominador; não apresentado e códigos desconhecidos são separados.",
+    "As faixas de proficiência são calculadas sobre a nota oficial da área, que inclui o desempenho no próprio item.",
+    "Faixas com poucas observações não são publicadas; faixas mais largas são recalculadas sobre as contagens originais.",
+    "Nenhum registro individual é exportado."
+  ]
 }
