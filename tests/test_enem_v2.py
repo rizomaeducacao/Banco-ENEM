@@ -166,6 +166,22 @@ class AggregateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_year(root, YEAR, require_official=True)
 
+    def test_historical_50_position_lc(self):
+        agg=Aggregator(self.cat)
+        agg.add(pd.DataFrame([
+            results_record(language="0", lc_response="A"*5+"9"*5+"C"*40),
+            results_record(language="1", lc_response="9"*5+"B"*5+"C"*40),
+            results_record(language="1", lc_response="A"*5+"B"*5+"C"*40),
+        ]))
+        r=agg.report()["areas"]["LC"]
+        self.assertEqual(r["respostas_lc_50_normalizadas"],2)
+        self.assertEqual(r["respostas_lc_50_incompativeis"],1)
+        self.assertEqual(r["slots_mapeados"],90)
+        for ident,index in [(400,0),(405,1),(415,2)]:
+            i=next(i for i,x in enumerate(self.cat.items) if x["co_item"]==ident)
+            self.assertEqual(agg.total[i,index],2 if ident==415 else 1)
+            self.assertEqual(agg.total[i,7],0)
+
     def test_cci_uses_enem_scale(self):
         tri={"a_discriminacao":2.0,"b_dificuldade":1.0,"c_chute":0.2}
         self.assertAlmostEqual(cci_probability(tri,600),0.6)

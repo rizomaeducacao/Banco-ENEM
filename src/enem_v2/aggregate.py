@@ -84,6 +84,17 @@ class Aggregator:
             })
             f["lingua"] = (batch.loc[arrived, "TP_LINGUA"].str.strip()
                            if area == "LC" and "TP_LINGUA" in batch else "")
+            # INEP microEnem documents 50-character LC vectors (e.g. 2019):
+            # 5 English, 5 Spanish, 40 common; the unchosen language is 99999.
+            # Verify that placeholder using TP_LINGUA; never guess a language.
+            if area == "LC":
+                long = f["resposta"].str.len() == 50
+                english = long & f["lingua"].isin(("0", "0.0")) & (f["resposta"].str[5:10] == "99999")
+                spanish = long & f["lingua"].isin(("1", "1.0")) & (f["resposta"].str[:5] == "99999")
+                q["respostas_lc_50_normalizadas"] += int(english.sum() + spanish.sum())
+                q["respostas_lc_50_incompativeis"] += int(long.sum() - english.sum() - spanish.sum())
+                f.loc[english, "resposta"] = f.loc[english, "resposta"].str[:5] + f.loc[english, "resposta"].str[10:]
+                f.loc[spanish, "resposta"] = f.loc[spanish, "resposta"].str[5:]
             length_ok = f["resposta"].str.len() == 45
             q["resposta_tamanho_invalido"] += int((~length_ok).sum())
             f = f.loc[length_ok]

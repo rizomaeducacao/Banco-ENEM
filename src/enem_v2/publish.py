@@ -17,6 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .quality import area_quality, edition_quality, PUBLIC, REVIEW
+
 from . import AREAS, CATEGORIES, INEP_PAGE, LETTERS, SCHEMA_VERSION, WIDTHS
 from .aggregate import Aggregator, PRESENTED, SCORE_LO, N_SCORES
 from .catalog import Catalog
@@ -149,12 +151,8 @@ def export_year(root: Path, catalog: Catalog, source: dict,
     temp = Path(tempfile.mkdtemp(prefix=f".{catalog.year}-", dir=root))
     try:
         qa = aggregator.report() if aggregator is not None else None
-        coverage_ok = bool(qa and qa["registros_resultados_lidos"] >= 100_000 and all(
-            (qa["areas"][a]["cobertura_mapeamento"] or 0) >= 0.99
-            and qa["areas"][a].get("respostas_codigo_desconhecido", 0) == 0
-            for a in AREAS))
-        status = ("validado_inep" if official and coverage_ok else
-                  "requer_revisao" if official else
+        quality = area_quality(qa) if official else {}
+        status = (edition_quality(quality) if official else
                   "referencia_provisoria" if aggregator is None else "amostra_nao_oficial")
         index_by_area = {area: [] for area in AREAS}
         stat_items = 0
@@ -174,7 +172,8 @@ def export_year(root: Path, catalog: Catalog, source: dict,
                                  "cor", "lingua", "adaptado", "versao_digital",
                                  "habilidade", "gabarito_original", "indicador_abandono"])
             for idx, record in enumerate(catalog.items):
-                item = make_item(record, source["tipo"], aggregator, idx, min_n)
+                item = make_item(record, source["tipo"], aggregator if not official or quality[record["area"]]["status"] in PUBLIC else None, idx, min_n)
+                if official: item["qualidade_area"] = quality[record["area"]]
                 area, ident = item["area"], item["id"]
                 write_json(temp / area / f"{ident}.json", item)
                 index_by_area[area].append(_summary_row(item))
@@ -206,6 +205,7 @@ def export_year(root: Path, catalog: Catalog, source: dict,
             "commit_pipeline": os.environ.get("GITHUB_SHA"),
             "catalogo": catalog.summary(),
             "auditoria_resultados": qa,
+            "qualidade_areas": quality,
             "itens_com_estatisticas_publicadas": stat_items,
             "amostra_minima": min_n,
             "arquivos": ["indice.json", "itens.csv", "curvas.csv.gz", "posicoes.csv.gz"],
@@ -221,7 +221,7 @@ def export_year(root: Path, catalog: Catalog, source: dict,
         write_json(temp / "manifest.json", manifest, pretty=True)
         write_json(temp / "indice.json", {
             "schema_version": SCHEMA_VERSION, "ano": catalog.year,
-            "status": status, "areas": index_by_area,
+            "status": status, "qualidade_areas": quality, "areas": index_by_area,
             "n_itens": len(catalog.items),
         })
         if target.exists():
@@ -246,6 +246,7 @@ def update_index(root: Path) -> dict:
                 "n_itens_com_tri": data["catalogo"]["itens_com_tri_completa"],
                 "n_itens_com_estatisticas": data["itens_com_estatisticas_publicadas"],
                 "origem_tipo": data["origem"]["tipo"],
+                "qualidade_areas": data.get("qualidade_areas",area_quality(data.get("auditoria_resultados"))),
                 "manifest": f"{data['ano']}/manifest.json",
                 "indice": f"{data['ano']}/indice.json",
             })
@@ -254,13 +255,17 @@ def update_index(root: Path) -> dict:
     return out
 
 
-def validate_year(root: Path, year: int, require_official: bool = False) -> dict:
+def validate_year(root: Path, year: int, require_official: bool = False, allow_partial: bool = False) -> dict:
     """Validação de integridade referencial, contagens e cobertura antes de publicar."""
     directory = root / str(year)
     manifest = get_json(directory / "manifest.json")
     index = get_json(directory / "indice.json")
-    if require_official and manifest["status"] != "validado_inep":
+    if require_official and manifest["status"] not in (PUBLIC if allow_partial else {"validado_inep"}):
         raise ValueError(f"Edição {year} ainda não validada como integral: {manifest['status']}")
+    if require_official:
+        assert manifest["origem"]["tipo"]=="inep_download_integral"
+        quality=manifest.get("qualidade_areas",area_quality(manifest.get("auditoria_resultados")))
+        assert manifest["status"]==edition_quality(quality), (year,manifest["status"],quality)
     n = 0
     computed = 0
     for area, records in index["areas"].items():
@@ -277,6 +282,7 @@ def validate_year(root: Path, year: int, require_official: bool = False) -> dict
                 assert item["total_respondentes"] is None
                 assert item["contagens"] is None
                 continue
+            if require_official: assert quality[area]["status"] in PUBLIC, (year,area,ident)
             computed += 1
             total = item["total_respondentes"]
             counts = item["contagens"]
