@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "ano": 2021,
-  "status": "validado_inep_parcial",
+  "status": "validado_inep",
   "origem": {
     "tipo": "inep_download_integral",
     "pagina": "https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem",
@@ -20,8 +20,8 @@
       "crc32": "482c9a99"
     }
   },
-  "data_processamento_utc": "2026-12-12T01:45:57.926033+00:00",
-  "commit_pipeline": "fc0fafb74e512eb8a35c7ee277c68fd9583a6df7",
+  "data_processamento_utc": "2026-12-12T20:50:15.066992+00:00",
+  "commit_pipeline": "3e773f5c81909b129bb4c926b6291d2804b2b10d",
   "catalogo": {
     "linhas_itens": 5365,
     "itens_variantes": 401,
@@ -80,9 +80,19 @@
         "ausentes": 1007397,
         "eliminados": 4056,
         "presenca_desconhecida": 0,
-        "resposta_tamanho_invalido": 2378379,
+        "respostas_lc_50_normalizadas": 2378379,
+        "respostas_lc_50_incompativeis": 0,
+        "resposta_tamanho_invalido": 0,
+        "registros_ok": 2378379,
+        "slots_mapeados": 107027055,
+        "slots_ambiguos": 0,
+        "notas_ausentes_ou_invalidas": 0,
+        "notas_fora_intervalo_tecnico": 0,
+        "itens_nao_apresentados": 0,
+        "respostas_codigo_desconhecido": 0,
+        "apresentacoes_contadas": 107027055,
         "slots_esperados": 107027055,
-        "cobertura_mapeamento": 0.0
+        "cobertura_mapeamento": 1.0
       },
       "MT": {
         "presentes": 2245844,
@@ -109,23 +119,6 @@
       2000
     ]
   },
-  "itens_com_estatisticas_publicadas": 282,
-  "amostra_minima": 30,
-  "arquivos": [
-    "indice.json",
-    "itens.csv",
-    "curvas.csv.gz",
-    "posicoes.csv.gz"
-  ],
-  "notas_metodologicas": [
-    "CO_ITEM pode ter variantes: gabarito, abandono ou parâmetros diferentes não são misturados.",
-    "As letras são agregadas entre apresentações com mesmo código/variante; a equivalência textual ainda deve ser conferida no PDF.",
-    "Contagens de respostas A-E, branco e dupla formam o denominador; não apresentado e códigos desconhecidos são separados.",
-    "As faixas de proficiência são calculadas sobre a nota oficial da área, que inclui o desempenho no próprio item.",
-    "Faixas com poucas observações não são publicadas; faixas mais largas são recalculadas sobre as contagens originais.",
-    "Nenhum registro individual é exportado.",
-    "Revisão por área: registros não mapeados, códigos desconhecidos e suas exclusões permanecem auditados. Cobertura inferior a 99% não é rotulada como integral; área abaixo de 95% não publica frequências."
-  ],
   "qualidade_areas": {
     "CH": {
       "status": "validado_inep",
@@ -146,13 +139,13 @@
       "taxa_codigo_desconhecido": 0.0
     },
     "LC": {
-      "status": "requer_revisao",
-      "cobertura_mapeamento": 0.0,
+      "status": "validado_inep",
+      "cobertura_mapeamento": 1.0,
       "slots_esperados": 107027055,
-      "slots_mapeados": 0,
-      "slots_nao_mapeados": 107027055,
+      "slots_mapeados": 107027055,
+      "slots_nao_mapeados": 0,
       "respostas_codigo_desconhecido": 0,
-      "taxa_codigo_desconhecido": null
+      "taxa_codigo_desconhecido": 0.0
     },
     "MT": {
       "status": "validado_inep",
@@ -163,5 +156,21 @@
       "respostas_codigo_desconhecido": 0,
       "taxa_codigo_desconhecido": 0.0
     }
-  }
+  },
+  "itens_com_estatisticas_publicadas": 388,
+  "amostra_minima": 30,
+  "arquivos": [
+    "indice.json",
+    "itens.csv",
+    "curvas.csv.gz",
+    "posicoes.csv.gz"
+  ],
+  "notas_metodologicas": [
+    "CO_ITEM pode ter variantes: gabarito, abandono ou parâmetros diferentes não são misturados.",
+    "As letras são agregadas entre apresentações com mesmo código/variante; a equivalência textual ainda deve ser conferida no PDF.",
+    "Contagens de respostas A-E, branco e dupla formam o denominador; não apresentado e códigos desconhecidos são separados.",
+    "As faixas de proficiência são calculadas sobre a nota oficial da área, que inclui o desempenho no próprio item.",
+    "Faixas com poucas observações não são publicadas; faixas mais largas são recalculadas sobre as contagens originais.",
+    "Nenhum registro individual é exportado."
+  ]
 }
