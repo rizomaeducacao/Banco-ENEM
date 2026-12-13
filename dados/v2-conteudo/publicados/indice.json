@@ -32,8 +32,8 @@
     },
     {
       "ano": 2020,
-      "total": 366,
-      "recortes": 187,
+      "total": 549,
+      "recortes": 370,
       "editaveis": 179
     },
     {
@@ -103,7 +103,7 @@
       "editaveis": 174
     }
   ],
-  "total": 5932,
+  "total": 6115,
   "fontes": [
     "INEP",
     "enem.dev / GPL-2.0 / 938c56fbd3b391e03d93316c920a90c3e54842e5",
