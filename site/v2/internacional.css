@@ -123,21 +123,19 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
 .difficulty-values strong{font-size:2.125rem;font-weight:710;letter-spacing:-.035em}
 .difficulty-values small{font-size:.8125rem}
 .difficulty-meter{gap:var(--space-3xs)}
-.difficulty-meter i,.bars i,.overall-row>div,.overall-row>div>span,.row-diff,.row-diff::before,.hist-col div{border-radius:0}
+.difficulty-meter i,.bars i,.frequency-row>div,.row-diff,.row-diff::before,.hist-col div{border-radius:0}
 .analysis .difficulty-meter{height:12px}
 .method{margin-top:var(--space-2xs)}
 .analysis-title{order:0}
 .analysis>.difficulty-metric{order:1}
-.analysis>.skill-detail{order:3}
 .analysis>.performance{order:2}
 .analysis>.technical{order:4}
 .analysis>.provenance{order:5}
 #detail-content[data-tab=stats] .performance{order:2}
-#detail-content[data-tab=stats] .skill-detail{order:3}
 .skill-detail{background:var(--yellow);color:var(--ink)}
 .skill-line{gap:var(--space-sm)}
 #skill-code{background:none;padding:0;border-radius:0;color:var(--ink);font-size:1.75rem;font-weight:740;letter-spacing:-.035em;line-height:1}
-.skill-mark{width:26px;height:26px;margin-left:auto}
+.skill-mark{width:24px;height:24px}
 #skill-text{font-size:1rem;line-height:1.36;font-weight:530;letter-spacing:.001em;margin:var(--space-xs) 0}
 #skill-source{color:var(--ink);font-weight:530}
 #detail-acc{font-size:1.625rem;font-weight:690;letter-spacing:-.03em}
@@ -150,7 +148,6 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
 .provenance{padding-bottom:var(--space-32)}
 .stat-heading h3,#view-source h3{font-size:1.375rem}
 .graph-controls label{font-weight:640}
-.band-grid strong{font-size:1.125rem}
 
 /* Prova e simulação */
 #exam-drawer{border-left:1px solid var(--ink)}
@@ -219,16 +216,15 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
  .analysis{border-top:1px solid var(--ink)}
  .analysis-title{padding-top:var(--space-md)}
  .analysis>.performance{order:1}
- .analysis>.skill-detail{order:2}
- #compact-analysis{padding:0;gap:0;background:var(--soft);grid-template-columns:1fr 1.12fr;margin:0 0 var(--space-20)}
+ #compact-analysis{padding:0;gap:0;background:var(--soft);margin:0 0 var(--space-20)}
  #compact-analysis>section{padding:var(--space-sm);border:0}
  #compact-analysis .difficulty-values strong{font-size:1.5rem}
  #compact-analysis .difficulty-values small{font-size:.75rem;line-height:1.25}
  #compact-analysis h3{font-size:.84375rem}
- #compact-analysis .skill-line{gap:var(--space-xs)}
- #compact-analysis #skill-code{font-size:1.375rem}
+ .skill-line{gap:var(--space-xs)}
+ #skill-code{font-size:1.375rem}
  .skill-mark{width:20px;height:20px}
- #compact-analysis #skill-text{font-size:.875rem;margin:var(--space-2xs) 0}
+ #skill-text{font-size:.9375rem;margin:var(--space-xs) 0 0}
  .analysis #mini-chart{max-height:200px}
  .q-main{column-gap:var(--space-2xs)}
  .q-sub{font-size:.71875rem}
@@ -244,7 +240,6 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
  .search-modes{margin-right:var(--space-xs)}
  #mode-ai{padding-inline:var(--space-xs)}
  .q-sub .bars{display:none}
- #compact-analysis{grid-template-columns:minmax(180px,.95fr) minmax(0,1.05fr)}
  #compact-analysis .difficulty-values{gap:var(--space-2xs)}
  #compact-analysis .difficulty-values strong{font-size:1.25rem}
  #compact-analysis .difficulty-values small{font-size:.6875rem}
@@ -284,7 +279,6 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
  .detail-tabs button{font-size:.875rem}
  .detail-tabs{gap:var(--space-md)}
  .byline,.theme-chip{font-size:.8125rem}
- #compact-analysis{grid-template-columns:1fr}
  #compact-analysis>section{padding:var(--space-sm) var(--space-md)}
  #compact-analysis .difficulty-values{margin-top:var(--space-2xs)}
  #compact-analysis .difficulty-metric{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--space-2xs) var(--space-xs)}
@@ -293,9 +287,9 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
  #compact-analysis .difficulty-values strong{font-size:1.625rem}
  #compact-analysis .method{grid-column:1/-1}
  #compact-analysis .method summary{min-height:24px}
- #compact-analysis #skill-code{padding:0;font-size:1.5rem}
- #compact-analysis .skill-line{gap:var(--space-xs)}
- #compact-analysis #skill-text{font-size:.9375rem}
+ #skill-code{padding:0;font-size:1.5rem}
+ .skill-line{gap:var(--space-xs)}
+ #skill-text{font-size:.9375rem}
  .question-body{font-size:1.0625rem}
  .curve-metrics strong{font-size:1.75rem}
  .exam-head .panel-head{padding-bottom:var(--space-2xs)}

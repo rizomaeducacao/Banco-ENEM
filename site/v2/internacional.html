@@ -24,14 +24,25 @@
   <div id="ai-search-panel" class="ai-search-panel" hidden><div class="between"><h2>Busca por IA</h2><button type="button" class="icon-btn" id="ai-close" aria-label="Fechar busca por IA"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div><label>Descreva a questão que procura<textarea id="ai-query" rows="3" maxlength="1000" placeholder="Ex.: uma questão sobre a expansão das cidades, segregação espacial e moradia"></textarea></label><label>Modelo<select id="ai-engine"><option value="lite">Contextual leve (recomendado)</option><option value="neural" disabled>Neural E5 (download inicial grande)</option></select></label><button type="button" class="btn primary wide" id="ai-go">Encontrar questões</button><p class="topic-status" id="ai-status" role="status">A pesquisa encontra questões por afinidade de significado, não apenas por palavras iguais.</p></div>
   
  </div>
- <div class="top-actions"><button type="button" id="about-data" class="btn plain" aria-label="Dados e integração"><svg class="ic" aria-hidden="true"><use href="#i-data"/></svg><span>Dados abertos</span></button><button type="button" id="jump-exam" class="btn exam-trigger" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-paper"/></svg>Minha prova <span class="counter" id="top-count">0</span></button></div>
+ <div class="top-actions">
+  <button type="button" id="about-data" class="btn plain" aria-label="Dados e integração"><svg class="ic" aria-hidden="true"><use href="#i-data"/></svg><span>Dados abertos</span></button>
+  <button type="button" id="jump-exam" class="btn exam-trigger" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-paper"/></svg><span>Minha prova</span> <span class="counter" id="top-count">0</span></button>
+  <div class="portal-menu">
+   <button type="button" id="portal-toggle" class="icon-btn" aria-label="Menu do portal" aria-expanded="false" aria-controls="portal-nav">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+    <svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>
+   </button>
+   <nav id="portal-nav" class="portal-nav" aria-label="Seções do Banco ENEM" hidden>
+    <a href="./" data-portal="inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z"/></svg>Início</a>
+    <a aria-current="page" href="./internacional.html"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Questões</a>
+    <a href="./aprendizagem.html" data-portal="aprendizagem"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Aprendizagem</a>
+    <a href="./integrar.html" data-portal="integrar"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>API e IA</a>
+    <button type="button" id="menu-data" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-data"/></svg>Dados abertos</button>
+    <a class="visual-switch" data-trocar-visual href="./banco.html">Visual clássico</a>
+   </nav>
+  </div>
+ </div>
 </header>
-<nav class="portal-nav" aria-label="Seções do Banco ENEM">
-  <a aria-current="page" href="./internacional.html">Questões</a>
-  <a href="./aprendizagem.html" data-portal="aprendizagem">Aprendizagem</a>
-  <a href="./integrar.html" data-portal="integrar">API e IA</a>
-  <a class="visual-switch" data-trocar-visual href="./banco.html">Visual clássico</a>
-</nav>
 <div class="filters" aria-label="Filtros do acervo">
  <label class="ctrl year"><span class="visually-hidden">Edição</span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><select id="year"></select><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></label><label class="ctrl area"><span class="visually-hidden">Área</span><svg class="ic" aria-hidden="true"><use href="#i-blocks"/></svg><select id="area"><option value="CH">Ciências Humanas</option><option value="LC">Linguagens</option><option value="CN">Ciências da Natureza</option><option value="MT">Matemática</option><option value="all">Todas as áreas</option></select><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></label><label class="ctrl discipline"><span class="visually-hidden">Disciplina</span><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><select id="discipline" aria-label="Disciplina"><option value="">Disciplinas</option></select><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></label><label class="ctrl topic"><span class="visually-hidden">Assunto</span><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><select id="topic" aria-label="Assunto"><option value="">Assuntos</option></select><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></label>
  <details class="advanced"><summary><svg class="ic" aria-hidden="true"><use href="#i-filters"/></svg>Mais filtros<span id="filter-num" hidden></span></summary><div class="adv-content"><div class="between"><h2>Mais filtros</h2><button type="button" id="close-filters" class="icon-btn" aria-label="Fechar filtros"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div><label>Habilidade<select id="skill"><option value="">Todas</option></select></label><p id="selected-skill" class="selected-skill" hidden></p><label>Nível de dificuldade<select id="difficulty"><option value="">Todas</option><option value="0">Muito fácil</option><option value="1">Fácil</option><option value="2">Média</option><option value="3">Difícil</option><option value="4">Muito difícil</option><option value="unknown">Sem parâmetro válido</option></select></label><p id="scale-filter-note" class="topic-status">Os níveis usam os quintis de b da área. A escala de 0 a 10 usa as proficiências mínima e máxima dos participantes da mesma área no ENEM 2023.</p><label class="check"><input id="only-content" type="checkbox"> Com conteúdo vinculado</label><label class="check"><input id="only-validated" type="checkbox"> Somente áreas com cobertura validada (≥99%)</label><label class="check"><input id="hide-canceled" type="checkbox" checked> Ocultar itens anulados</label></div></details>
@@ -53,6 +64,7 @@
   <nav class="detail-tabs" aria-label="Informações da questão"><button type="button" data-detail-tab="question" class="active"><svg class="ic" aria-hidden="true"><use href="#i-paper"/></svg>Enunciado</button><button type="button" data-detail-tab="stats"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Estatísticas</button><button type="button" data-detail-tab="descritores">Descritores</button><button type="button" data-detail-tab="source"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Fontes</button><button type="button" id="edit-current" class="icon-btn" aria-label="Editar conteúdo" title="Editar conteúdo"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button></nav>
   <div id="compact-analysis"></div>
   <div id="view-question">
+   <section id="skill-detail" class="skill-detail"><div class="skill-line"><strong id="skill-code"></strong><h3>Habilidade</h3><svg viewBox="0 0 32 32" class="skill-mark" aria-hidden="true"><path fill="currentColor" d="M0 32A32 32 0 0 1 32 0v8A24 24 0 0 0 8 32zm13 0A19 19 0 0 1 32 13v8a11 11 0 0 0-11 11z"/></svg><a id="skill-source" target="_blank" rel="noopener">Matriz do ENEM</a></div><p id="skill-text">Habilidade não disponível</p></section>
    <div id="question-body" class="question-body"></div>
    <div id="pdf-actions" class="pdf-actions" hidden><p class="muted">A posição foi conferida no PDF oficial. É possível usar o recorte original ou extrair um texto editável para revisar.</p><div class="button-wrap"><a id="pdf-link" class="btn quiet" target="_blank" rel="noopener">Abrir PDF</a><button type="button" id="pdf-auto" class="btn quiet">Ler PDF online</button><label class="btn quiet file-button">Importar PDF local<input id="pdf-file" type="file" accept="application/pdf"></label><select id="pdf-mode" aria-label="Modo de importação"><option value="facsimile">Recorte original</option><option value="texto">Texto editável (revisar)</option></select></div><p id="pdf-message" class="muted" aria-live="polite"></p></div>
   </div>
@@ -67,15 +79,15 @@
    <div class="curve-controls"><div class="graph-controls"><label class="observed-control">Faixa<select id="curve-width"><option value="1">1 ponto</option><option value="5" selected>5 pontos</option><option value="10">10 pontos</option><option value="25">25 pontos</option><option value="50">50 pontos</option></select></label><label class="observed-control">Respostas<select id="curve-den"><option value="all">Todos</option><option value="valid">Só A a E</option></select></label><label>Proficiência<input id="curve-note" type="number" min="-100" max="1999" value="729" step="1"></label></div>
    <div id="cci-reading" class="cci-reading" hidden><div><small>Probabilidade estimada de acerto</small><strong id="cci-probability">—</strong></div><p id="cci-reading-note"></p></div>
    </div>
-   <label id="compare-cci" class="check"><input id="show-cci" type="checkbox"> Sobrepor curva característica do item (CCI)</label>
+   <label id="compare-cci" class="check"><input id="show-cci" type="checkbox" checked> Sobrepor curva característica do item (CCI)</label>
    <div id="chart-legend" class="chart-legend"></div><svg id="curve-chart" viewBox="0 0 720 310" role="img" aria-label="Curvas de alternativas por proficiência"></svg>
-   <div id="band-home"><section id="band-summary" aria-live="polite"><div class="stat-heading compact"><h4 id="band-label">Faixa selecionada</h4><span id="band-n" class="muted"></span></div><div class="band-grid" id="band-grid"></div><p id="band-caption" class="muted"></p></section></div>
-   <p class="muted" id="chart-caption"></p><h4>Frequência geral</h4><div id="overall-bars" class="overall-bars"></div>
+   <section id="band-summary" aria-labelledby="band-label" aria-live="polite" aria-atomic="true"><div class="stat-heading compact"><h4 id="band-label">Faixa selecionada</h4><span id="band-n" class="muted"></span></div><div id="band-grid" class="frequency-bars"></div><p id="band-caption" class="muted"></p></section>
+   <p class="muted" id="chart-caption"></p>
    <div class="note-box">A curva característica do item (CCI) mostra a probabilidade de acerto estimada pela TRI em cada proficiência. As curvas de A a E mostram frequências observadas nos microdados do ENEM. O parâmetro b representa a dificuldade na escala latente (500 + 100b em pontos do ENEM).</div>
   </div>
   
   <div id="view-descritores" hidden></div>
-  <div id="view-source" hidden><p class="muted" id="source-topic"></p><h3>Origem e correspondência</h3><p id="source-description" class="muted"></p><div id="source-links" class="source-links"></div><h4>Posições nos cadernos</h4><div class="table-wrap"><table><thead><tr><th>CO_PROVA</th><th>Posição</th><th>Língua</th><th>Cor</th></tr></thead><tbody id="position-table"></tbody></table></div><button type="button" id="item-json" class="btn quiet">Baixar JSON deste item</button></div>
+  <div id="view-source" hidden><p class="muted" id="source-topic"></p><p id="topic-status" role="status" class="topic-status">Buscando índice temático…</p><h3>Origem e correspondência</h3><p id="source-description" class="muted"></p><div id="source-links" class="source-links"></div><h4>Posições nos cadernos</h4><div class="table-wrap"><table><thead><tr><th>CO_PROVA</th><th>Posição</th><th>Língua</th><th>Cor</th></tr></thead><tbody id="position-table"></tbody></table></div><button type="button" id="item-json" class="btn quiet">Baixar JSON deste item</button></div>
   <div class="reader-bottom"><span id="content-status" class="pill">Conteúdo</span><span id="detail-info" class="muted"></span></div>
  </article>
  <aside class="analysis" id="analysis" aria-label="Análise da questão">
@@ -96,8 +108,6 @@
   </section>
   <section class="performance">
    <div class="between"><h3>Taxa de acerto</h3><strong id="detail-acc"></strong></div>
-   <p id="detail-n" class="muted"></p>
-   <div id="band-side"></div>
    <div class="curve-heading"><h3 id="mini-title">Probabilidade de acerto</h3><button type="button" class="cci-help mini-help" data-tri="cci" aria-label="O que é a curva característica do item?" aria-haspopup="dialog">?</button><button type="button" class="icon-btn" id="expand-curve" aria-label="Ampliar gráfico"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button></div>
    <div id="mini-curve" class="mini-curve">
     <div class="curve-switch mini-switch" role="group" aria-label="Gráfico da análise da questão">
@@ -107,9 +117,13 @@
    </div>
    <button type="button" id="see-stats" class="text-btn">Ver estatísticas completas <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
   </section>
-  <section id="skill-detail" class="skill-detail"><div class="skill-line"><strong id="skill-code"></strong><h3>Habilidade</h3><svg viewBox="0 0 32 32" class="skill-mark" aria-hidden="true"><path fill="currentColor" d="M0 32A32 32 0 0 1 32 0v8A24 24 0 0 0 8 32zm13 0A19 19 0 0 1 32 13v8a11 11 0 0 0-11 11z"/></svg></div><p id="skill-text">Habilidade não disponível</p><a id="skill-source" target="_blank" rel="noopener">Matriz de referência oficial</a></section>
   
-  <div class="provenance"><span id="quality-name"></span><p id="detail-quality" hidden></p><p id="topic-status" role="status" class="topic-status">Buscando índice temático…</p></div>
+  <section id="overall-summary" aria-labelledby="overall-title">
+   <h3 id="overall-title">Frequência geral</h3>
+   <p id="detail-n" class="muted"></p>
+   <div id="overall-bars" class="frequency-bars"></div>
+  </section>
+  <div id="quality-warning" class="provenance" hidden><span id="quality-name"></span><p id="detail-quality"></p></div>
  </aside>
  </div>
 </section>

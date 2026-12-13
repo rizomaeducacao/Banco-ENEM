@@ -23,19 +23,10 @@ function icon(id){
 }
 const compact=matchMedia("(max-width: 1080px)");
 const filters=document.querySelector(".advanced"), drawer=$("exam-drawer");
-function placeBand(tab){
- const parent=$(compact.matches||tab!=="stats"?"band-home":"band-side");
- if($("band-summary").parentNode!==parent)parent.append($("band-summary"));
- if(compact.matches){
-  const dest=tab==="stats"?$("analysis"):$("compact-analysis"),skill=$("skill-detail");
-  if(skill.parentNode!==dest)dest.insertBefore(skill,tab==="stats"?document.querySelector(".provenance"):null)
- }
-}
 function placeMetrics(){
- placeBand($("detail-content").dataset.tab);
- const block=$("difficulty-block"),skill=$("skill-detail");
- if(compact.matches){$("compact-analysis").prepend(block)}
- else{$("analysis").insertBefore(block,document.querySelector(".performance"));$("analysis").insertBefore(skill,document.querySelector(".provenance"))}
+ const block=$("difficulty-block");
+ if(compact.matches)$("compact-analysis").prepend(block);
+ else $("analysis").insertBefore(block,document.querySelector(".performance"))
 }
 placeMetrics();compact.addEventListener("change",placeMetrics);
 $("exam-metrics").open=matchMedia("(min-width: 761px) and (min-height: 900px)").matches;
@@ -291,20 +282,23 @@ async function openQuestion(q,changeView){
  scrollReader();renderDetail(current);renderList();if(changeView)mobile("detail");
  const e=await hydrate(q);if(token!==currentToken)return;current=e;renderDetail(e);renderList();
 }
-function switchTab(tab,mode=null){if(tab==="stats"&&(mode||tab!==currentTab)){statsCurve=mode||"alternativas";$("show-cci").checked=false}if(tab!==currentTab)scrollReader();currentTab=tab;placeBand(tab);$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","descritores","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart();if(current)atualizarTrocaBanco(current.question,tab)}
+function switchTab(tab,mode=null){if(tab==="stats"&&(mode||tab!==currentTab))statsCurve=mode||"alternativas";if(tab!==currentTab)scrollReader();currentTab=tab;$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","descritores","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart();if(current)atualizarTrocaBanco(current.question,tab)}
 function renderDetail(e){
  const q=e.question,c=e.content,refs=e.refs;
- set("detail-tag","ENEM "+q.ano+" / "+AREAS[q.area]);set("quality-name",qualityLabel(q));
+ set("detail-tag","ENEM "+q.ano+" / "+AREAS[q.area]);const warning=qualityStatus(q)!==FULL;
+ $("quality-warning").hidden=!warning;
+ set("quality-name",warning?qualityLabel(q):"");set("detail-quality",warning?qualityNote(q):"");
  if(international&&q.printed!=null)$("detail-id").replaceChildren("Questão ",node("span",q.printed));
  else set("detail-id",q.printed!=null?"Questão "+q.printed:"Item "+(q.co_item??q.id));
- set("detail-info",["CO_ITEM "+(q.co_item??"—"),q.habilidade!=null?"Habilidade "+q.habilidade:null,q.gabarito?"Gabarito "+q.gabarito:null,q.anulado_ou_abandonado?"Anulado / abandonado":null].filter(Boolean).join(" / "));
+ set("detail-info",["CO_ITEM "+(q.co_item??"—"),q.gabarito?"Gabarito "+q.gabarito:null,q.anulado_ou_abandonado?"Anulado / abandonado":null].filter(Boolean).join(" / "));
  const skill=skillText(q,pedagogy.matrix),d=difficulty(q,pedagogy.scale);
  set("skill-code",q.habilidade!=null?"H"+String(q.habilidade).padStart(2,"0"):"—");set("skill-text",skill||"Texto oficial não disponível para este item.");$("skill-source").href=pedagogy.matrix?.fonte||"https://download.inep.gov.br/enem/outros_documentos/enem_matriz_referencia.pdf";
  set("detail-b",d?fmt(d.score,1):"—");if(d)$("detail-b").append(node("span","/10"));$("detail-difficulty-label").dataset.level=d?.level??"unknown";set("detail-difficulty-label",d?d.label:"Sem dificuldade válida");set("detail-raw-b",fmt(q.tri?.b_em_pontos_enem,1));
  const meter=$("detail-difficulty-meter");meter.hidden=!d;meter.replaceChildren(...Array.from({length:40},(_,j)=>node("i",null,d&&j<Math.round(d.score*4)?"filled":"")));
  set("detail-scale-note",d?"0–10: referência nas proficiências mínima "+fmt(d.min,1)+" e máxima "+fmt(d.max,1)+" dos participantes de "+AREAS[q.area]+" no ENEM 2023. Os níveis usam quintis de b dos itens."+(d.reference?" Parâmetro de referência, ainda não validado.":"")+(d.clamped?" Valor fora do intervalo de referência, limitado a 0 ou 10.":""):"Dificuldade de 0 a 10 indisponível para este item.");
- set("detail-quality",qualityNote(q));$("detail-content").classList.toggle("partial",qualityStatus(q)!==FULL);$("detail-quality").hidden=!qualityNote(q);
- set("detail-acc",q.percentual_acerto==null?"—":fmt(q.percentual_acerto,1)+"%");set("detail-n",q.total_respondentes!=null?fmt(q.total_respondentes)+" registros":"Sem amostra publicada");set("detail-a",fmt(q.tri?.a_discriminacao,3));set("detail-c",pct(q.tri?.c_chute));
+ set("detail-acc",q.percentual_acerto==null?"—":fmt(q.percentual_acerto,1)+"%");set("detail-n",q.total_respondentes!=null?recordCount(q.total_respondentes):"Sem amostra publicada");
+ renderFrequencies($("overall-bars"),q,LETTERS.map(l=>q.proporcao_alternativas?.[l]));
+ set("detail-a",fmt(q.tri?.a_discriminacao,3));set("detail-c",pct(q.tri?.c_chute));
  showParameters(q,d);renderThemes(q);renderAddButton(q);renderContent(e);renderSources(e);exibirFicha($("view-descritores"),q,c,skill);renderChart();switchTab(currentTab)
 }
 function renderThemes(q){
@@ -428,13 +422,32 @@ function renderMini(q){
   const l=node("span",null,"mini-label"),swatch=node("i");swatch.style.background=COLORS[i];l.append(swatch,letter);if(correct)l.append(icon("check"));legend.append(l)
  }
 }
+function recordCount(n){
+ return fmt(n)+(n===1?" registro":" registros")
+}
+function renderFrequencies(container,q,values){
+ container.replaceChildren();
+ if(!values?.some(Number.isFinite))return;
+ for(const [i,letter] of LETTERS.entries()){
+  const p=values[i],correct=letter===q.gabarito&&!q.anulado_ou_abandonado;
+  const row=node("div",null,"frequency-row"),label=node("b",letter),track=node("div"),fill=node("span");
+  if(correct){
+   row.classList.add("is-answer");
+   label.append(icon("check"),node("span"," (gabarito)","visually-hidden"))
+  }
+  track.setAttribute("aria-hidden","true");
+  fill.style.width=Number.isFinite(p)?(p*100)+"%":"0";
+  fill.style.background=COLORS[i];
+  track.append(fill);row.append(label,track,node("span",pct(p)));container.append(row)
+ }
+}
 function renderChart(){
  if(!current)return;const q=current.question,w=Number($("curve-width").value),note=$("curve-note").valueAsNumber,valid=$("curve-den").value==="valid",cci=statsCurve==="cci",hasCCI=chance(q,600)!=null;
  selectCurveButtons("[data-stats-curve]",statsCurve);
  $("view-stats").dataset.curve=statsCurve;
  set("stats-curve-title",cci?"Curva característica do item (CCI)":"Marcações por proficiência");
- set("stats-curve-description",cci?"Veja a chance de acerto estimada pela TRI para cada proficiência.":"Veja a proporção de candidatos que marcou cada alternativa, por faixa de proficiência.");
- $("compare-cci").hidden=cci;
+ set("stats-curve-description",cci?"Veja a chance de acerto estimada pela TRI para cada proficiência.":"Toque no gráfico ou digite a proficiência para ver as respostas da faixa selecionada.");
+ $("compare-cci").hidden=cci||!hasCCI;
  $("show-cci").disabled=!hasCCI;
  $("cci-reading").hidden=!cci;
  set("cci-probability",Number.isFinite(note)?pct(chance(q,note)):"—");
@@ -459,16 +472,18 @@ function renderChart(){
  const legend=$("chart-legend");legend.replaceChildren();
  if(!cci&&rows.length)LETTERS.forEach((l,i)=>{const sp=node("span"),mark=node("i");mark.style.background=COLORS[i];sp.append(mark,document.createTextNode(l+(q.gabarito===l?" ✓":"")));legend.append(sp)});
  if(showModel){const sp=node("span",null,"cci-key"),mark=node("i",null,cci?"area-key":"dash-key");sp.append(mark,document.createTextNode("Curva característica do item (CCI)"));legend.append(sp)}
- set("chart-caption",cci?(hasCCI?"A altura da área indica a probabilidade de acerto estimada pelo modelo. Consulte Por alternativa para ver as marcações reais.":"Curva característica do item indisponível para esta questão."):((rows.length?"Clique no gráfico ou digite a proficiência. Os arquivos JSON e TSV incluem também as faixas fora do gráfico.":"Sem frequências observadas publicadas para este item.")+" "+qualityNote(q)));
+ const caption=cci?(hasCCI?"A altura da área indica a probabilidade de acerto estimada pela TRI.":"Curva característica do item indisponível para esta questão."):(!rows.length?"Sem frequências observadas publicadas para este item.":!hasCCI?"Curva característica do item indisponível para esta questão.":"");
+ set("chart-caption",caption);$("chart-caption").hidden=!caption;
  const start=Number.isFinite(note)?Math.floor(note/w)*w:null,r=rows.find(v=>v.inicio===start);
- set("band-label",start==null?"Digite uma proficiência":w===1?"Proficiência "+start:"De "+start+" até menos de "+(start+w));
- set("band-n",r?fmt(r.den)+(valid?" respostas de A a E":" registros"):"Sem dados na faixa");
- $("band-grid").replaceChildren(...LETTERS.map((l,i)=>{const b=node("div");b.style.setProperty("--clr",COLORS[i]);b.append(node("span",l+(q.gabarito===l?" ✓":"")),node("strong",r?pct(r.values[i]):"—"),node("small",r?fmt(r.counts[l])+(r.counts[l]===1?" marca":" marcas"):"sem dado"));return b}));
- set("band-caption",(r?fmt(r.counts.em_branco)+" em branco e "+fmt(r.counts.multipla)+" com mais de uma marcação. ":"")+(Number.isFinite(note)&&showModel?"A CCI estima "+pct(chance(q,note))+" de chance de acerto em "+fmt(note)+" pontos.":""));
- const overall=$("overall-bars");overall.replaceChildren();for(let i=0;i<5;i++){const row=node("div",null,"overall-row"),bar=node("div"),fill=node("span"),p=q.proporcao_alternativas?.[LETTERS[i]];fill.style.width=p==null?"0":p*100+"%";fill.style.background=COLORS[i];bar.append(fill);row.append(node("b",LETTERS[i]),bar,node("span",pct(p)));overall.append(row)}
- $("band-summary").hidden=cci;
- $("band-summary").setAttribute("aria-hidden",String(cci));
- $("overall-bars").hidden=cci;$("overall-bars").previousElementSibling.hidden=cci;
+ $("band-summary").hidden=cci||!rows.length;
+ if(!cci&&rows.length){
+  set("band-label",start==null?"Digite uma proficiência":w===1?"Proficiência "+fmt(start):"De "+fmt(start)+" até menos de "+fmt(start+w)+" pontos");
+  set("band-n",r?recordCount(r.n)+(valid?" · "+fmt(r.valid)+" de A a E":""):start==null?"":"Sem dados na faixa");
+  renderFrequencies($("band-grid"),q,r?.values);
+  const estimate=Number.isFinite(note)&&showModel?"A CCI estima "+pct(chance(q,note))+" de chance de acerto em "+fmt(note)+" pontos.":"";
+  set("band-caption",r&&valid&&!r.valid?"Nenhuma resposta de A a E nesta faixa.":estimate);
+  $("band-caption").hidden=!$("band-caption").textContent
+ }
  renderMini(q)
 }
 function renderCart(){
@@ -580,6 +595,8 @@ async function init(){
   $("year").replaceChildren(new Option("Todas as edições","all"),...overview.years.map(y=>new Option(overview.official.some(e=>e.ano===y)?"ENEM "+y:y+(overview.partial.some(e=>e.ano===y)?" · Parcial":" · Referência"),String(y))));
   const args=new URLSearchParams(location.search),ano=Number(args.get("ano")),area=args.get("area"),id=args.get("id");
   if(Object.hasOwn(AREAS,area))$("area").value=area;
+  const note=Number(args.get("proficiencia"));
+  if(args.get("proficiencia")?.trim()&&Number.isInteger(note)&&note>=-100&&note<=1999)$("curve-note").value=note;
   $("only-content").checked=!!overview.published&&!id;
   if(id)$("hide-canceled").checked=false;
   $("year").value=String(overview.years.includes(ano)?ano:overview.years.includes(2023)?2023:overview.official.at(0)?.ano||overview.years[0]);refreshSkills();await changeYear();
@@ -607,11 +624,29 @@ drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect(
 $("close-filters").onclick=()=>{filters.open=false;filters.querySelector("summary").focus()};
 $("ai-close").onclick=()=>{$("ai-search-panel").hidden=true;if(!aiEmbed&&!aiBusy)setSearchMode("word");$("mode-ai").focus()};
 $("ai-summary").onclick=()=>{$("ai-search-panel").hidden=false;$("ai-query").focus()};
+const portalToggle=$("portal-toggle"),portalNav=$("portal-nav");
+function setPortalOpen(open){
+ portalNav.hidden=!open;
+ portalToggle.setAttribute("aria-expanded",String(open))
+}
+portalToggle.onclick=()=>setPortalOpen(portalNav.hidden);
+$("menu-data").onclick=()=>{setPortalOpen(false);portalToggle.focus();openData()};
+portalNav.addEventListener("click",e=>{if(e.target.closest("a"))setPortalOpen(false)});
+function closePortalOutside(e){
+ if(!portalNav.hidden&&!e.target.closest(".portal-menu"))setPortalOpen(false)
+}
+document.addEventListener("focusin",closePortalOutside);
 document.addEventListener("click",e=>{
+ closePortalOutside(e);
  if(!filters.contains(e.target))filters.open=false;
  if(!e.target.closest(".search-modes")&&!$("ai-search-panel").hidden){$("ai-search-panel").hidden=true;if(!aiEmbed&&!aiBusy)setSearchMode("word")}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(filters.open)$("close-filters").click();if(!$("ai-search-panel").hidden)$("ai-close").click()}});
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Escape")return;
+ if(!portalNav.hidden){setPortalOpen(false);portalToggle.focus();return}
+ if(filters.open)$("close-filters").click();
+ if(!$("ai-search-panel").hidden)$("ai-close").click()
+});
 function viewStats(mode="alternativas"){switchTab("stats",mode);mobile("detail");document.querySelector('[data-detail-tab="stats"]').focus({preventScroll:true})}
 $("expand-curve").onclick=()=>viewStats(miniCurve);$("see-stats").onclick=()=>viewStats();$("preview-curve").onclick=()=>viewStats(miniCurve);
 for(const b of document.querySelectorAll("[data-mini-curve]"))b.onclick=()=>{miniCurve=b.dataset.miniCurve;if(current)renderMini(current.question)};
