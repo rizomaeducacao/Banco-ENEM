@@ -8,12 +8,12 @@ Na página Aprendizagem, escolha **Nova avaliação**. A prova selecionada no ba
 
 Cole a planilha de respostas diretamente, abra CSV/TSV ou baixe o modelo. O prompt de conversão é ajustado à quantidade de questões. Em **Analisar com IA**, copie o prompt de análise e baixe os dados do recorte selecionado, sem identificadores de estudantes, ou copie os dois juntos.
 
-## Comece pela prova
+## Fluxo com uma prova montada no banco
 
-1. Abra o banco de questões. O visual clássico é o padrão. O botão de visual permite escolher a apresentação tipográfica internacional, inclusive no painel de aprendizagem e na documentação de IA. Adicione as questões à **Minha prova** e organize a ordem antes de distribuir as provas e a planilha.
-2. Abra **Analisar respostas da prova**. No mesmo navegador, o painel recupera a seleção. Para mudar de aparelho, baixe o pacote em **Baixar dados da prova** e extraia `prova.json` e `respostas-modelo.tsv`.
-3. Em **Lançar respostas**, escolha a seleção atual ou abra `prova.json`. Confira a ordem e o gabarito. Defina um código de turma, uma data e o nome da avaliação. A combinação identifica a aplicação. Uma substituição troca todas as linhas da avaliação.
-4. Digite as respostas ou abra **Importar planilha**. Cole a tabela com o cabeçalho ou carregue um TSV ou CSV em UTF-8. Confira a correspondência com a prova original. O sistema detecta colunas fora de ordem, mas duas provas diferentes com a mesma quantidade de questões podem ter cabeçalhos idênticos.
+1. Abra o banco de questões e adicione as questões à **Minha prova**. Organize a ordem antes de distribuir a prova e a planilha.
+2. Abra **Analisar respostas da prova**. No mesmo navegador, o painel recupera a seleção. Para usar outro aparelho, baixe **Arquivo para avaliar a turma** ou o gabarito em **Baixar dados da prova**.
+3. Em **Nova avaliação**, confira a prova escolhida ou selecione **Importar prova ou gabarito**. Defina turma, data e nome da avaliação. A combinação identifica a aplicação. Uma substituição troca todas as linhas da avaliação.
+4. Cole ou importe a planilha de respostas. Use **Minha planilha está em outro formato** para copiar o prompt de conversão. Confira a correspondência com a prova original. Duas provas diferentes com a mesma quantidade de questões podem ter cabeçalhos idênticos.
 5. Em **Ver resultados**, alterne entre turma e estudante. Abra uma questão para ver a distribuição e o gabarito. Selecione **Histórico** para escolher uma aplicação anterior. Use os mesmos códigos de turma e aluno ao longo do tempo.
 
 A primeira visita ao painel mostra respostas fictícias de uma turma de demonstração. Os itens e seus parâmetros vêm do banco. A demonstração não preenche fichas e fica separada dos dados reais.
@@ -67,7 +67,7 @@ Em **Meus dados** ficam disponíveis os arquivos seguintes.
 | Histórico JSON | Cópia privada de todas as avaliações, respostas, fichas e graus de certeza. A restauração permite unir históricos e confirma as substituições. |
 | Resultados TSV | Acertos, contagens, estimativas por área e respostas dos estudantes da avaliação selecionada. |
 | Evidências TSV | Dados acumulados por descritor dos estudantes da avaliação selecionada. |
-| Resumo numérico JSON | Apenas o recorte selecionado, de uma pessoa ou da turma. Traz acertos e respostas válidas da prova e vetores de evidência acumulada por código. Omite identificação, datas, hipóteses, enunciados e respostas item a item. Mantenha também esse resumo em caráter privado. |
+| Resumo por descritor | Apenas o recorte selecionado, de uma pessoa ou da turma. Traz acertos e respostas válidas da prova e vetores de evidência acumulada por código. Omite identificação, datas, hipóteses, enunciados e respostas item a item. Mantenha também esse resumo em caráter privado. |
 
 O resumo traz a ordem dos campos em `colunas`. O índice fica nulo quando há poucos itens. Não há treinamento de IA, classificação demográfica ou estimativa de motivos psicológicos. Para uma análise futura, o vocabulário de códigos pode ser fornecido separadamente, uma vez por conjunto de dados.
 
