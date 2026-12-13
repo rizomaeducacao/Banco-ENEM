@@ -203,7 +203,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
         assert abs(expected - con.execute('select dificuldade_0_10 from questoes where co_item=141350').fetchone()[0]) < .06
         assert con.execute('select count(*) from respostas').fetchone()[0] == 0
     with zipfile.ZipFile(data) as z:
-        assert {'questoes.tsv','curvas.tsv','gabarito.tsv','respostas-modelo.tsv','metadados.json'} <= set(z.namelist())
+        assert {'questoes.tsv','curvas.tsv','gabarito.tsv','respostas-modelo.tsv','metadados.json','prova.json'} <= set(z.namelist())
     assert sheet.read_text(encoding='utf-8-sig').strip() == 'id_aluno\tQ01\tQ02'
     print('SQLite, TSV e pacote ZIP em ordem, sem dados individuais', flush=True)
     page.locator('[data-close=data-dialog]').click()
@@ -238,6 +238,43 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     expect(page.locator('#document-preview')).to_contain_text('(a)')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     print('Versão internacional com itens, ordem e formatação compartilhados',flush=True)
+
+    page.locator('[data-close=format-dialog]').click()
+    page.locator('#close-exam').click()
+    page.locator('[data-detail-tab=descritores]').click()
+    page.locator('#f-editar').click()
+    expect(page.locator('#f-principal')).to_have_value('')
+    expect(page.locator('.f-alt textarea')).to_have_count(5)
+    page.locator('#f-principal').fill('TESTE_1')
+    page.locator('.f-linha textarea').fill('X')
+    page.locator('.f-alt select').first.select_option('1')
+    page.locator('#f-salvar').click()
+    expect(page.locator('#view-descritores')).to_contain_text('Versão local')
+    page.locator('#jump-exam').click()
+    page.locator('#analisar-prova').click()
+    expect(page.locator('#lancar')).to_be_visible()
+    expect(page.locator('#origem')).to_contain_text('2 questões')
+    page.locator('#grupo').fill('T1')
+    page.locator('#por-arquivo').click()
+    page.locator('#texto').fill('id_aluno;Q01;Q02;C01;C02\nZ1;D;A;2;3\nZ2;A;B;0;1')
+    page.locator('#guardar').check()
+    page.locator('#salvar').click()
+    expect(page.locator('#lancar')).to_be_hidden()
+    expect(page.locator('.item')).to_have_count(2)
+    page.locator('#aluno').select_option('Z1')
+    page.locator('[data-tab=dominio]').click()
+    expect(page.locator('#painel')).to_contain_text('TESTE_1')
+    expect(page.locator('#painel')).to_contain_text('Pouca evidência')
+    page.locator('[data-tab=tri]').click()
+    expect(page.locator('#painel')).to_contain_text('Faltam')
+    page.locator('[data-tab=historico]').click()
+    expect(page.locator('.hist')).to_have_count(1)
+    page.locator('#abrir-arquivos').click()
+    copia=download('#backup','.json')
+    assert len(json.loads(copia.read_text())['avaliacoes'][0]['alunos'])==2
+    page.goto(root+'/dist/v2/aprendizagem.html')
+    expect(page.locator('#turma')).to_have_value('T1')
+    print('Ficha local, avaliação, importação, cópia e histórico verificados',flush=True)
 
     mobile = browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1)
     mobile.add_init_script('window.ENEM_V2_CONFIG='+json.dumps(cfg))
@@ -311,6 +348,14 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
         mobile.set_viewport_size({'width':width,'height':844})
         assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert mobile.evaluate('document.querySelector("#detail-panel").scrollWidth <= innerWidth')
+    mobile.goto(root+'/dist/v2/aprendizagem.html')
+    expect(mobile.locator('#mode')).to_contain_text('Demonstração')
+    mobile.locator('#aluno').select_option('E01')
+    for width in (390,320,768,1280):
+        mobile.set_viewport_size({'width':width,'height':844})
+        for name in ('tri','itens','historico','dominio'):
+            mobile.locator('[data-tab='+name+']').click()
+            assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth'), (name, width)
     assert not errors, errors
     print('Mobile, navegação e formatação verificados', flush=True)
     browser.close()

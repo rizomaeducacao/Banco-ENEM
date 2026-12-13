@@ -1,3 +1,5 @@
+import {carregarFichas} from "./descritores.js";
+import {exibirFicha} from "./editor-ficha.js";
 import {showParameters} from './tri.js';
 import {bindExamCurves} from './exam-curves.js';
 import {AREAS,LETTERS,WIDTHS,roots,PROOFS,key,loadYear,loadQuestion,contentRefs,getOverview,getTaxonomy,getItemTopics,getPedagogy,band,chance,examMetrics,FULL,PARTIAL,qualityStatus,qualityLabel,qualityNote} from './data.js';
@@ -287,7 +289,7 @@ async function openQuestion(q,changeView){
  scrollReader();renderDetail(current);renderList();if(changeView)mobile("detail");
  const e=await hydrate(q);if(token!==currentToken)return;current=e;renderDetail(e);renderList();
 }
-function switchTab(tab){if(tab!==currentTab)scrollReader();currentTab=tab;placeBand(tab);$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart()}
+function switchTab(tab){if(tab!==currentTab)scrollReader();currentTab=tab;placeBand(tab);$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","descritores","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart()}
 function renderDetail(e){
  const q=e.question,c=e.content,refs=e.refs;
  set("detail-tag","ENEM "+q.ano+" / "+AREAS[q.area]);set("quality-name",qualityLabel(q));
@@ -301,7 +303,7 @@ function renderDetail(e){
  set("detail-scale-note",d?"0–10: referência nas proficiências mínima "+fmt(d.min,1)+" e máxima "+fmt(d.max,1)+" dos participantes de "+AREAS[q.area]+" no ENEM 2023. Os níveis usam quintis de b dos itens."+(d.reference?" Parâmetro de referência, ainda não validado.":"")+(d.clamped?" Valor fora do intervalo de referência, limitado a 0 ou 10.":""):"Dificuldade de 0 a 10 indisponível para este item.");
  set("detail-quality",qualityNote(q));$("detail-content").classList.toggle("partial",qualityStatus(q)!==FULL);$("detail-quality").hidden=!qualityNote(q);
  set("detail-acc",q.percentual_acerto==null?"—":fmt(q.percentual_acerto,1)+"%");set("detail-n",q.total_respondentes!=null?fmt(q.total_respondentes)+" registros":"Sem amostra publicada");set("detail-a",fmt(q.tri?.a_discriminacao,3));set("detail-c",pct(q.tri?.c_chute));
- showParameters(q,d);renderThemes(q);renderAddButton(q);renderContent(e);renderSources(e);renderChart();renderMini(q);switchTab(currentTab)
+ showParameters(q,d);renderThemes(q);renderAddButton(q);renderContent(e);renderSources(e);exibirFicha($("view-descritores"),q,c,skill);renderChart();renderMini(q);switchTab(currentTab)
 }
 function renderThemes(q){
  const el=$("themes-detail"),ts=topicLabels(q,taxonomy),ds=disciplineLabels(q,taxonomy);el.replaceChildren();el.hidden=false;
@@ -513,13 +515,13 @@ async function exportData(type){
  try{const items=await loadSelected(),files=dataFiles(items,settings,widths);
   if(type==="zip")saveFile(await makeZip(files),base+"-dados.zip","application/zip");
   else if(type==="sqlite")saveFile(await makeSQLite(items,settings,widths),base+"-dados.sqlite","application/x-sqlite3");
-  else saveFile(files[type],base+"-"+type,"text/tab-separated-values;charset=utf-8");
+  else saveFile(files[type],base+"-"+type,type.endsWith(".json")?"application/json":"text/tab-separated-values;charset=utf-8");
   set("data-status","Arquivo gerado. As colunas de estatísticas não publicadas permanecem vazias.");toast("Dados exportados.")
  }catch(e){set("data-status","Não foi possível exportar: "+String(e.message||e))}
 }
 async function init(){
  restore();overrides=await readOverrides();$("exam-title").value=settings.title;renderCart();set("bank-status","Carregando acervo…");
- try{[overview,taxonomy,pedagogy,aiInfo]=await Promise.all([getOverview(),getTaxonomy(),getPedagogy(),semanticAvailable()]);$("ai-engine").querySelector('option[value="neural"]').disabled=!aiInfo.neural;if(!aiInfo.neural)$("ai-engine").querySelector('option[value="neural"]').textContent="Neural E5 / índice indisponível";$("ai-engine").querySelector('option[value="lite"]').disabled=!aiInfo.lite;if(!aiInfo.lite&&aiInfo.neural)$("ai-engine").value="neural";renderCart();set("edition-progress",overview.available.length+"/17 edições com microdados / "+overview.partial.length+(overview.partial.length===1?" parcial / ":" parciais / ")+fmt(overview.published??overview.content.reduce((a,b)=>a+b.n_itens,0))+(overview.published?" itens publicados":" vínculos de origem"));
+ try{[overview,taxonomy,pedagogy,aiInfo]=await Promise.all([getOverview(),getTaxonomy(),getPedagogy(),semanticAvailable(),carregarFichas()]);$("ai-engine").querySelector('option[value="neural"]').disabled=!aiInfo.neural;if(!aiInfo.neural)$("ai-engine").querySelector('option[value="neural"]').textContent="Neural E5 / índice indisponível";$("ai-engine").querySelector('option[value="lite"]').disabled=!aiInfo.lite;if(!aiInfo.lite&&aiInfo.neural)$("ai-engine").value="neural";renderCart();set("edition-progress",overview.available.length+"/17 edições com microdados / "+overview.partial.length+(overview.partial.length===1?" parcial / ":" parciais / ")+fmt(overview.published??overview.content.reduce((a,b)=>a+b.n_itens,0))+(overview.published?" itens publicados":" vínculos de origem"));
   if(!overview.years.length)throw Error("Nenhuma edição disponível");
   $("year").replaceChildren(new Option("Todas as edições","all"),...overview.years.map(y=>new Option(overview.official.some(e=>e.ano===y)?"ENEM "+y:y+(overview.partial.some(e=>e.ano===y)?" · Parcial":" · Referência"),String(y))));
   const args=new URLSearchParams(location.search),ano=Number(args.get("ano")),area=args.get("area"),id=args.get("id");
@@ -530,7 +532,7 @@ async function init(){
   if(id){
    const idx=filtered.findIndex(q=>q.id===id&&q.area===area);
    if(idx<0){toast("O código informado não foi encontrado nesta área e edição.")}
-   else{page=Math.floor(idx/PAGE_SIZE);await openQuestion(filtered[idx],true);$("question-list").querySelector(".active")?.scrollIntoView({block:"nearest"})}}
+   else{page=Math.floor(idx/PAGE_SIZE);await openQuestion(filtered[idx],true);if(args.get("aba")==="descritores")switchTab("descritores");$("question-list").querySelector(".active")?.scrollIntoView({block:"nearest"})}}
  }catch(e){showError("Acervo indisponível.",()=>location.reload())}
  $("repo-data-link").href="https://github.com/rizomaeducacao/ENEM/tree/data/microdados-v2/dados/v2";$("catalog-link").href=roots.reference+"/catalogo.csv";hydrateCart()
 }
@@ -564,6 +566,10 @@ $("item-json").onclick=()=>{if(current)saveFile(JSON.stringify({...current.quest
 $("pdf-auto").onclick=()=>doPDF(null);$("pdf-file").onchange=()=>{const f=$("pdf-file").files[0];if(f)doPDF(f)};
 $("open-format").onclick=openFormat;for(const e of document.querySelectorAll("[data-setting]"))e.oninput=()=>{readSettings();renderFormat()};for(const [id,tp] of [["export-docx","docx"],["export-pdf","pdf"],["export-txt","txt"],["copy-prova","copy"],["export-outline","outline"]])$(id).onclick=()=>exportDoc(tp);
 $("edit-mode").onchange=()=>$("edit-text-fields").hidden=$("edit-mode").value==="facsimile";$("edit-figures").onchange=async()=>{try{editDraft.imagens.push(...await Promise.all([...$("edit-figures").files].map(f=>fileImage(f,"base"))));renderEditImages()}catch(e){toast(e.message)}$("edit-figures").value=""};$("save-content").onclick=saveEdit;$("reset-content").onclick=restoreContent;
+$("analisar-prova").onclick=ev=>{
+ try{localStorage.setItem(STORAGE,JSON.stringify({settings,cart:cartEntries().map(e=>compactQ(e.question))}))}
+ catch{ev.preventDefault();toast("Armazenamento indisponível. Exporte prova.json para abrir no painel.")}
+};
 $("open-data").onclick=openData;$("about-data").onclick=openData;$("download-pack").onclick=()=>exportData("zip");$("download-sqlite").onclick=()=>exportData("sqlite");for(const a of document.querySelectorAll("[data-tsv]"))a.onclick=()=>exportData(a.dataset.tsv);
 for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>$(b.dataset.close).close();
 init();

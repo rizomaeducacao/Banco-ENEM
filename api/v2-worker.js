@@ -1,3 +1,4 @@
+import {descrever,BASE_FICHAS} from "../site/v2/descritores.js";
 // API v2, independente da API legada. GET e dados agregados exclusivamente.
 import {annotateDiscrimination} from "../site/v2/tri.js";
 import {skillText,difficulty} from "../site/v2/pedagogy.js";
@@ -100,12 +101,19 @@ const api={async fetch(request,env={}){
         const page=integer(p.get("pagina"),1,10000,"pagina",1),limit=integer(p.get("limite"),1,100,"limite",50);
         return json({ano:y,total:rows.length,pagina:page,limite:limit,questoes:rows.slice((page-1)*limit,page*limit)})
       }
+      case "/v2/descritores":{
+        const q=await item(root,p);
+        const [matrix,fichas]=await Promise.all([load(content+"/v2-pedagogia","habilidades.json").catch(()=>null),load(BASE_FICHAS,"fichas.json").catch(()=>null)]);
+        if(!fichas)throw new APIError(503,"Catálogo de fichas indisponível");
+        return json(descrever(q,skillText(q,matrix),fichas))
+      }
       case "/v2/questao":
       case "/v2/conteudo":{
         const q=await item(root,p);
-        const [rows,matrix,scale]=await Promise.all([load(published,q.ano+".json"),load(content+"/v2-pedagogia","habilidades.json").catch(()=>null),load(content+"/v2-pedagogia","escala.json").catch(()=>null)]);
+        const [rows,matrix,scale,fichas]=await Promise.all([load(published,q.ano+".json"),load(content+"/v2-pedagogia","habilidades.json").catch(()=>null),load(content+"/v2-pedagogia","escala.json").catch(()=>null),load(BASE_FICHAS,"fichas.json").catch(()=>null)]);
         const rec=rows[q.area+"/"+q.id],ok=verified(q,rec);
         const extra={url:itemUrl(q),numero:ok?rec.numero:null,status_conteudo:ok?rec.conteudo.status:"sem_vinculo_confirmado",conteudo:ok?rec.conteudo:null,habilidade_texto:skillText(q,matrix),dificuldade:difficulty(q,scale)};
+        extra.descritores=fichas?descrever(q,extra.habilidade_texto,fichas):null;
         if(u.pathname.startsWith("/v2/conteudo")){
           const book=await load(booklets,q.ano+".json").catch(()=>null);
           return json({ano:q.ano,area:q.area,id:q.id,...extra,referencias:book?.referencias_itens?.[q.area+"/"+q.id]||[]});
@@ -141,7 +149,7 @@ function tool(name,description,properties,required){
 }
 const tools=[
  tool("buscar_questoes","Encontra questões do ENEM com enunciado por edição, área, habilidade e palavras no texto ou alternativas. Use palavras curtas e relevantes. Retorna ID, início, TRI e link.",{ano,area:areaArg,q:{type:"string",maxLength:160},habilidade:{type:"integer",minimum:1,maximum:30},limite:{type:"integer",minimum:1,maximum:15},pagina:{type:"integer",minimum:1,maximum:10000}},["ano"]),
- tool("consultar_questao","Obtém enunciado, figuras, alternativas, gabarito, fonte, habilidade, parâmetros TRI e nível relativo de discriminação. Avise quando o conteúdo estiver ausente ou for um recorte automático.",identity,["ano","area","id"]),
+ tool("consultar_questao","Obtém enunciado, figuras, alternativas, gabarito, fonte, habilidade, parâmetros TRI, discriminação e ficha de descritores. Respeite campos pendentes e trate hipóteses como possibilidades. Avise quando o conteúdo estiver ausente ou for um recorte automático.",identity,["ano","area","id"]),
  tool("alternativas_por_proficiencia","Consulta contagens e proporções observadas de A a E para uma nota e faixa, além da probabilidade teórica de acerto. Preserve avisos sobre cobertura parcial e faixas ausentes.",{...identity,nota:{type:"number",minimum:0,maximum:1500},faixa:{type:"integer",enum:WIDTHS}},["ano","area","id","nota"]),
  tool("cobertura_enem","Informa quantas questões editáveis e recortes estão disponíveis por edição.",{},[])
 ];
