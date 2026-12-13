@@ -711,3 +711,17 @@ dialog h3{font-size:1.125rem}
  #view-stats[data-curve=cci] .cci-reading{gap:4px;flex-direction:column;align-items:flex-start}
  #view-stats[data-curve=cci] .cci-reading p{font-size:.74rem}
 }
+
+/* Acesso às três áreas do portal, sem ocupar espaço da caixa de busca. */
+.portal-nav{display:flex;align-items:center;gap:clamp(12px,2.25vw,32px);padding:0 var(--edge);min-height:43px;flex-shrink:0;border-bottom:1px solid var(--line);background:var(--sheet);font-size:.825rem;font-weight:550;color:var(--muted)}
+.portal-nav a{display:flex;align-items:center;min-height:42px;gap:4px;white-space:nowrap;color:inherit;text-decoration:none}
+.portal-nav a:hover{color:var(--accent)}
+.portal-nav a[aria-current="page"]{color:var(--accent);font-weight:650;box-shadow:inset 0 -2px var(--accent)}
+.portal-nav .visual-switch{margin-left:auto;font-size:.78rem;color:var(--accent)}
+html[data-layout=internacional] .portal-nav{border-bottom-color:var(--ink)}
+@media(max-width:760px){
+ .portal-nav{min-height:36px;gap:12px;justify-content:space-between;font-size:.785rem}
+ .portal-nav a{min-height:36px}
+ .portal-nav .visual-switch{margin:0;font-size:.75rem}
+}
+@media(max-width:380px){.portal-nav{gap:6px;font-size:.735rem}.portal-nav .visual-switch{font-size:.69rem}}

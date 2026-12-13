@@ -62,7 +62,7 @@ function verified(q,entry){
  return !!entry&&!q.anulado_ou_abandonado&&q.gabarito===entry.gabarito&&entry.posicoes?.some(p=>q.posicoes?.some(t=>t.co_prova===p.co_prova&&t.posicao_inep===p.posicao_inep));
 }
 function fold(text){return String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
-const itemUrl=q=>"https://banco-enem-professor.dimpledsequoia16.chatgpt.site/internacional?"+new URLSearchParams({ano:q.ano,area:q.area,id:q.id});
+const itemUrl=q=>"https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?"+new URLSearchParams({ano:q.ano,area:q.area,id:q.id});
 const api={async fetch(request,env={}){
   const content=base(env.CONTENT_BASE||CONTENT),published=content+"/v2-conteudo/publicados";
   if(new URL(request.url).pathname==="/mcp")return mcp(request,env);

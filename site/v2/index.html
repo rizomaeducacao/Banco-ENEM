@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="pt-BR"><head>
+<html lang="pt-BR" data-layout="classico" data-page="inicio"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff"><title>Banco ENEM · Portal do professor</title>
 <meta name="description" content="Explore questões do ENEM de 2009 a 2025, compare a dificuldade dos itens e monte sua prova.">
-<link rel="preload" href="./fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./inicio.css"><style>@media(max-width:570px){header{height:auto;flex-wrap:wrap;gap:14px;padding-block:16px}header nav{width:100%;justify-content:space-between}}</style></head>
+<link rel="preload" href="./fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./inicio.css"><style>@media(max-width:570px){header{height:auto;flex-wrap:wrap;gap:14px;padding-block:16px}header nav{width:100%;justify-content:space-between}}</style><script>document.documentElement.dataset.layout=new URLSearchParams(location.search).get("visual")==="internacional"?"internacional":"classico";</script><link rel="stylesheet" href="./portal-classico.css"></head>
 <body>
-<header><a class="brand" href="./"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><path fill="#143eef" d="M0 0h24v24H0z"/><circle fill="#ff582e" cx="36" cy="12" r="12"/><path fill="#ffda29" d="M0 24a24 24 0 0 1 24 24H0z"/><path fill="currentColor" d="M24 48 48 24v24z"/></svg>Banco ENEM</a><nav><a href="./aprendizagem.html">Aprendizagem</a><a href="./integrar.html">API e IA</a><a href="https://github.com/rizomaeducacao/ENEM">GitHub <svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></a></nav></header>
+<header><a class="brand" href="./" data-portal="inicio"><svg class="logo-classico" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M3 10.5 18.5 17v20L3 30.5zM21.5 17 37 10.5v20L21.5 37zM4 7.4 20 1l16 6.4-16 6.5z"/><path d="m8 19 3 4 5-6" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="logo-tipografico" width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><path fill="#143eef" d="M0 0h24v24H0z"/><circle fill="#ff582e" cx="36" cy="12" r="12"/><path fill="#ffda29" d="M0 24a24 24 0 0 1 24 24H0z"/><path fill="currentColor" d="M24 48 48 24v24z"/></svg><span>Banco <b>ENEM</b></span></a><nav aria-label="Seções do portal"><a data-portal="banco" href="./banco.html">Questões</a><a href="./aprendizagem.html" data-portal="aprendizagem">Aprendizagem</a><a href="./integrar.html" data-portal="integrar">API e IA</a><a href="https://github.com/rizomaeducacao/ENEM">GitHub <svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></a></nav></header>
 <main>
 <section class="front">
  <div class="intro"><p class="kicker">Portal do professor <span>2009 — 2025</span></p>
  <h1>Banco de<br>questões<span>.</span></h1>
  <p class="lead">Encontre questões do ENEM, compare as curvas de acerto e monte uma prova para sua turma.</p>
- <div class="actions"><a id="enter" href="./internacional.html">Abrir banco de questões <span>→</span></a><a class="classic" href="./banco.html">Usar a versão clássica</a></div>
+ <div class="actions"><a id="enter" href="./banco.html" data-portal="banco">Abrir banco de questões <span>→</span></a><a class="classic" href="./?visual=internacional" data-trocar-visual>Visual tipográfico</a></div>
  </div>
  <figure class="plot">
-  <figcaption><a href="./internacional.html?ano=2023&amp;area=CH&amp;id=141350">Questão 81 <svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></a><span>Humanas · 2023</span></figcaption>
+  <figcaption><a href="./banco.html?ano=2023&amp;area=CH&amp;id=141350" data-portal="banco">Questão 81 <svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></a><span>Humanas · 2023</span></figcaption>
   <div class="metric"><output for="prof" id="prob">—</output><span>de chance<br>de acerto</span></div>
   <svg id="chart" viewBox="0 0 452 195" aria-label="Curva estimada de acerto por proficiência da questão 81 do caderno azul" role="img">
    <g stroke="white" stroke-opacity=".32" stroke-dasharray="3 5"><path d="M0 12H451M0 96H451M0 180H451"/></g>
-   <path id="curve" fill="none" stroke="#ffda29" stroke-width="6" stroke-linecap="round"/>
+   <path id="curve-area" fill="currentColor" fill-opacity=".15"/><path id="curve" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
    <path id="guide" fill="none" stroke="white" stroke-width="2" stroke-dasharray="4 4"/>
    <circle id="dot" cx="0" cy="180" r="9" stroke="white" stroke-width="3.5" fill="#ff582e"/>
   </svg>
@@ -29,19 +29,29 @@
  </figure>
 </section>
 <section class="areas" aria-label="Navegar por área">
- <a href="./internacional.html?area=CH"><i class="ch"></i>Humanas<span><svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></span></a>
- <a href="./internacional.html?area=LC"><i class="lc"></i>Linguagens<span><svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></span></a>
- <a href="./internacional.html?area=CN"><i class="cn"></i>Natureza<span><svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></span></a>
- <a href="./internacional.html?area=MT"><i class="mt"></i>Matemática<span><svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></span></a>
+ <a href="./banco.html?area=CH" data-portal="banco"><i class="ch"></i>Humanas<span><svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></span></a>
+ <a href="./banco.html?area=LC" data-portal="banco"><i class="lc"></i>Linguagens<span><svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></span></a>
+ <a href="./banco.html?area=CN" data-portal="banco"><i class="cn"></i>Natureza<span><svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></span></a>
+ <a href="./banco.html?area=MT" data-portal="banco"><i class="mt"></i>Matemática<span><svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></span></a>
+</section>
+<section class="portal-features" aria-label="Ferramentas do professor">
+ <div class="section-intro"><h2>Mais ferramentas para o professor</h2><p>Use a mesma base de questões para preparar aulas, avaliações e acompanhar a aprendizagem.</p></div>
+ <div class="feature-list">
+  <a href="./banco.html?busca=ia" data-portal="banco" class="feature"><span class="feature-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8ZM19 2v6m-3-3h6M20 17v4m-2-2h4"/></svg></span><h3>Busca por IA</h3><p>Descreva o que você procura e encontre questões pelo significado do enunciado.</p><span class="feature-action">Buscar questões <span aria-hidden="true">→</span></span></a>
+  <a href="./aprendizagem.html" data-portal="aprendizagem" class="feature"><span class="feature-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M9 15v-3m5 3V6m5 9V9"/></svg></span><h3>Aprendizagem</h3><p>Acompanhe acertos, descritores, proficiência e evolução dos estudantes.</p><span class="feature-action">Abrir painel <span aria-hidden="true">→</span></span></a>
+  <a href="./integrar.html" data-portal="integrar" class="feature"><span class="feature-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/></svg></span><h3>API e MCP</h3><p>Integre as questões e os microdados em seu próprio site ou assistente de IA.</p><span class="feature-action">Ver integração <span aria-hidden="true">→</span></span></a>
+ </div>
 </section>
 </main>
-<footer><span>Dados do Inep · Projeto independente</span><a href="./integrar.html#cobertura">Cobertura do acervo</a></footer>
+<footer><span>Dados do Inep · Projeto independente</span><a href="./integrar.html#cobertura" data-portal="integrar">Cobertura do acervo</a></footer>
 <script type="module">
+import {iniciarNavegacao} from "./navegacao.js";iniciarNavegacao();
 import {chance} from './data.js';
 const el=id=>document.getElementById(id);
 const item={tri:{a_discriminacao:1.97882,b_dificuldade:2.37904,c_chute:.24518}};
 const x=n=>4+(n-200)*444/800,y=n=>180-168*chance(item,n);
-el("curve").setAttribute("d",Array.from({length:401},(_,i)=>{const n=200+i*2;return (i?"L":"M")+x(n)+" "+y(n)}).join(""));
+const curva=Array.from({length:401},(_,i)=>{const n=200+i*2;return (i?"L":"M")+x(n)+" "+y(n)}).join("");
+el("curve").setAttribute("d",curva);el("curve-area").setAttribute("d","M4 180 "+curva.replace(/^M/,"L")+" L448 180 Z");
 function draw(){
  const n=Number(el("prof").value);
  el("prob").value=chance(item,n).toLocaleString("pt-BR",{style:"percent",maximumFractionDigits:1,minimumFractionDigits:1});

@@ -1,3 +1,4 @@
+import {iniciarNavegacao,atualizarTrocaBanco} from "./navegacao.js";
 import {carregarFichas} from "./descritores.js";
 import {exibirFicha} from "./editor-ficha.js";
 import {showParameters} from './tri.js';
@@ -14,6 +15,7 @@ const set=(id,t)=>$(id).textContent=t==null?"—":String(t);
 const fmt=(v,d=0)=>v==null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("pt-BR",{maximumFractionDigits:d});
 const pct=v=>v==null||!Number.isFinite(v)?"—":fmt(v*100,1)+"%";
 const international=document.documentElement.dataset.layout==="internacional";
+iniciarNavegacao();
 const COLORS=["#6955cf","#d47a2e","#069876","#ce5377","#4186ce"];
 function icon(id){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"),u=document.createElementNS(svg.namespaceURI,"use");
@@ -289,7 +291,7 @@ async function openQuestion(q,changeView){
  scrollReader();renderDetail(current);renderList();if(changeView)mobile("detail");
  const e=await hydrate(q);if(token!==currentToken)return;current=e;renderDetail(e);renderList();
 }
-function switchTab(tab,mode=null){if(tab==="stats"&&(mode||tab!==currentTab)){statsCurve=mode||"alternativas";$("show-cci").checked=false}if(tab!==currentTab)scrollReader();currentTab=tab;placeBand(tab);$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","descritores","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart()}
+function switchTab(tab,mode=null){if(tab==="stats"&&(mode||tab!==currentTab)){statsCurve=mode||"alternativas";$("show-cci").checked=false}if(tab!==currentTab)scrollReader();currentTab=tab;placeBand(tab);$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","descritores","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart();if(current)atualizarTrocaBanco(current.question,tab)}
 function renderDetail(e){
  const q=e.question,c=e.content,refs=e.refs;
  set("detail-tag","ENEM "+q.ano+" / "+AREAS[q.area]);set("quality-name",qualityLabel(q));
@@ -584,7 +586,8 @@ async function init(){
   if(id){
    const idx=filtered.findIndex(q=>q.id===id&&q.area===area);
    if(idx<0){toast("O código informado não foi encontrado nesta área e edição.")}
-   else{page=Math.floor(idx/PAGE_SIZE);await openQuestion(filtered[idx],true);if(args.get("aba")==="descritores")switchTab("descritores");$("question-list").querySelector(".active")?.scrollIntoView({block:"nearest"})}}
+   else{page=Math.floor(idx/PAGE_SIZE);await openQuestion(filtered[idx],true);if(["stats","descritores","source"].includes(args.get("aba")))switchTab(args.get("aba"));$("question-list").querySelector(".active")?.scrollIntoView({block:"nearest"})}}
+  if(args.get("busca")==="ia"){setSearchMode("ai");$("ai-query").focus({preventScroll:true})}
  }catch(e){showError("Acervo indisponível.",()=>location.reload())}
  $("repo-data-link").href="https://github.com/rizomaeducacao/ENEM/tree/data/microdados-v2/dados/v2";$("catalog-link").href=roots.reference+"/catalogo.csv";hydrateCart()
 }

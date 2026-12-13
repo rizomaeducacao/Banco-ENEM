@@ -1,3 +1,4 @@
+import {urlPortal} from "./navegacao.js";
 import {OPCOES,fichaLocal,listaDescritores,validarProposta,linkProposta,minhasFichas,salvarFichas,vocabulario,PREFIXO_FICHA,validarCatalogo} from "./descritores.js";
 import {saveFile} from "./export.js";
 
@@ -105,6 +106,6 @@ export function exibirFicha(box,q,c,skill){
   }catch(e){alert("Arquivo incompatível. "+e.message)}finally{file.value=""}
  };
  actions.append(botao("Baixar minhas fichas",()=>saveFile(JSON.stringify(minhasFichas(),null,2),"minhas-fichas.json","application/json")),botao("Importar fichas",()=>file.click()),file);
- const l=el("a","Abrir painel de aprendizagem","f-link");l.href="./aprendizagem.html";
+ const l=el("a","Abrir painel de aprendizagem","f-link");l.href=urlPortal("aprendizagem");l.dataset.portal="aprendizagem";
  box.append(actions,el("p","Você pode usar a edição local na sua prova. Para integrar uma revisão ao acervo público, confirme a proposta no GitHub.","muted"),l)
 }

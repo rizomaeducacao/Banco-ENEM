@@ -1,3 +1,4 @@
+import {visualAtual} from "./navegacao.js";
 import {carregarFichas,questaoParaProva,OPCOES} from "./descritores.js";
 import {cabecalho,lerRespostas,validarItens,validarHistorico,idAvaliacao,desempenho,estimativas,evidencias,remapear,resumoNumerico} from "./apuracao.js";
 import {demonstracao} from "./demonstracao.js";
@@ -188,5 +189,5 @@ try{
 }catch{dizer("Não foi possível abrir o histórico local. O arquivo existente foi preservado.")}
 atualizar("");
 if(new URLSearchParams(location.search).get("prova")==="atual"){
- history.replaceState(null,"",location.pathname);abrir()
+ history.replaceState(null,"",location.pathname+(visualAtual()==="internacional"?"?visual=internacional":""));abrir()
 }

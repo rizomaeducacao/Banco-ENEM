@@ -1,10 +1,10 @@
 # Aprendizagem no Banco ENEM
 
-[Abrir o painel](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Abrir uma ficha no banco](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/internacional?ano=2025&area=CH&id=141102&aba=descritores) · [Revisar propostas no GitHub](https://github.com/rizomaeducacao/ENEM/issues?q=is%3Aissue%20is%3Aopen%20%22%5BFicha%5D%22%20in%3Atitle)
+[Abrir o painel](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Abrir uma ficha no banco](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?ano=2025&area=CH&id=141102&aba=descritores) · [Revisar propostas no GitHub](https://github.com/rizomaeducacao/ENEM/issues?q=is%3Aissue%20is%3Aopen%20%22%5BFicha%5D%22%20in%3Atitle)
 
 ## Comece pela prova
 
-1. Use a versão tipográfica ou a clássica. Adicione as questões à **Minha prova** e organize a ordem antes de distribuir as provas e a planilha.
+1. Abra o banco de questões. O visual clássico é o padrão. O botão de visual permite escolher a apresentação tipográfica internacional, inclusive no painel de aprendizagem e na documentação de IA. Adicione as questões à **Minha prova** e organize a ordem antes de distribuir as provas e a planilha.
 2. Abra **Analisar respostas da prova**. No mesmo navegador, o painel recupera a seleção. Para mudar de aparelho, baixe o pacote em **Baixar dados da prova** e extraia `prova.json` e `respostas-modelo.tsv`.
 3. Em **Lançar respostas**, escolha a seleção atual ou abra `prova.json`. Confira a ordem e o gabarito. Defina um código de turma, uma data e o nome da avaliação. A combinação identifica a aplicação. Uma substituição troca todas as linhas da avaliação.
 4. Digite as respostas ou abra **Importar planilha**. Cole a tabela com o cabeçalho ou carregue um TSV ou CSV em UTF-8. Confira a correspondência com a prova original. O sistema detecta colunas fora de ordem, mas duas provas diferentes com a mesma quantidade de questões podem ter cabeçalhos idênticos.

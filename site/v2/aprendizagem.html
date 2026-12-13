@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="pt-BR"><head>
+<html lang="pt-BR" data-layout="classico" data-page="aprendizagem"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff"><title>Aprendizagem · Banco ENEM</title>
 <meta name="referrer" content="no-referrer">
-<link rel="preload" href="./fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./aprendizagem.css"></head><body>
+<link rel="preload" href="./fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./aprendizagem.css"><script>document.documentElement.dataset.layout=new URLSearchParams(location.search).get("visual")==="internacional"?"internacional":"classico";</script><link rel="stylesheet" href="./portal-classico.css"></head><body>
 <header class="mast">
- <a class="brand" href="./"><svg width="35" height="35" viewBox="0 0 48 48" aria-hidden="true"><path fill="#143eef" d="M0 0h24v24H0z"/><circle fill="#ff582e" cx="36" cy="12" r="12"/><path fill="#ffda29" d="M0 24a24 24 0 0 1 24 24H0z"/><path fill="currentColor" d="M24 48 48 24v24z"/></svg>Banco ENEM</a>
- <nav><a href="./internacional.html">Questões</a><button id="abrir-arquivos">Meus dados</button></nav>
+ <a class="brand" href="./" data-portal="inicio"><svg class="logo-classico" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M3 10.5 18.5 17v20L3 30.5zM21.5 17 37 10.5v20L21.5 37zM4 7.4 20 1l16 6.4-16 6.5z"/><path d="m8 19 3 4 5-6" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="logo-tipografico" width="35" height="35" viewBox="0 0 48 48" aria-hidden="true"><path fill="#143eef" d="M0 0h24v24H0z"/><circle fill="#ff582e" cx="36" cy="12" r="12"/><path fill="#ffda29" d="M0 24a24 24 0 0 1 24 24H0z"/><path fill="currentColor" d="M24 48 48 24v24z"/></svg><span>Banco <b>ENEM</b></span></a>
+ <nav aria-label="Seções do portal"><a href="./banco.html" data-portal="banco">Questões</a><a href="./integrar.html" data-portal="integrar">API e IA</a><a href="./?visual=internacional" data-trocar-visual>Visual tipográfico</a><button id="abrir-arquivos">Meus dados</button></nav>
 </header>
 <main>
- <div class="page-head"><h1>Aprendizagem<span>.</span></h1><button id="novo" class="primary"><b>+</b> Lançar respostas</button></div>
+ <div class="page-head"><div><h1>Aprendizagem<span>.</span></h1><p class="page-description">Acompanhe as respostas, a proficiência e as evidências de aprendizagem da turma.</p></div><button id="novo" class="primary"><b>+</b> Lançar respostas</button></div>
  <div class="mode" id="mode"><strong>Demonstração</strong><span>Respostas fictícias em questões reais. Abra sua prova para começar.</span></div>
  <p role="status" id="msg"></p>
  <div class="selectors">
@@ -34,11 +34,11 @@
   <p>Estes critérios exploratórios precisam de validação pedagógica. O índice não é probabilidade de domínio e a proficiência não equivale a uma nota oficial do ENEM. Provas, condições de aplicação e dificuldades diferentes limitam comparações. Confirme as hipóteses com o estudante.</p>
  </details>
 </main>
-<footer><span>Banco ENEM / Portal do professor</span><a href="./integrar.html#descritores">API e documentação</a></footer>
+<footer><span>Banco ENEM / Portal do professor</span><a href="./integrar.html#descritores" data-portal="integrar">API e documentação</a></footer>
 <dialog id="lancar" aria-labelledby="titulo-lancar">
  <div class="modal-top"><h2 id="titulo-lancar">Lançar respostas</h2><button data-fechar>Fechar</button></div>
  <div class="corpo">
-  <div class="acoes"><button id="usar-banco">Usar minha prova</button><button id="usar-json">Abrir prova.json</button><input type="file" id="json" accept=".json" hidden><a href="./internacional.html" target="_blank" rel="noopener noreferrer">Montar prova</a></div>
+  <div class="acoes"><button id="usar-banco">Usar minha prova</button><button id="usar-json">Abrir prova.json</button><input type="file" id="json" accept=".json" hidden><a href="./banco.html" data-portal="banco" target="_blank" rel="noopener noreferrer">Montar prova</a></div>
   <div id="origem"></div>
   <div id="dados" hidden>
    <div class="campos"><label>Turma<input id="grupo" placeholder="Código da turma" maxlength="48" list="turmas" autocomplete="off"></label><datalist id="turmas"></datalist>
@@ -75,4 +75,5 @@
  </div>
 </dialog>
 <script type="module" src="./aprendizagem.js"></script>
+<script type="module">import {iniciarNavegacao} from "./navegacao.js";iniciarNavegacao()</script>
 </body></html>

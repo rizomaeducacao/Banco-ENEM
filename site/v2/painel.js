@@ -1,3 +1,4 @@
+import {urlPortal} from "./navegacao.js";
 import {OPCOES,listaDescritores} from "./descritores.js";
 import {desempenho,evidencias,estimativas} from "./apuracao.js";
 
@@ -14,7 +15,7 @@ export function rotulo(q){
 }
 function linkItem(q,t,aba=""){
  const [ano,area,id]=q.chave.split("/"),link=node("a",t,"link");
- link.href="./internacional.html?"+new URLSearchParams({ano,area,id,aba});link.target="_blank";link.rel="noopener noreferrer";return link
+ link.href=urlPortal("banco",{ano,area,id,aba});link.dataset.portal="banco";link.target="_blank";link.rel="noopener noreferrer";return link
 }
 function card(titulo,valor,nota,cor){
  const x=node("div",null,cor);x.append(node("span",titulo),node("strong",valor),node("span",nota));return x
