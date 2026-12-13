@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" data-layout="classico" data-page="aprendizagem"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>Aprendizagem · Banco ENEM</title>
+<meta name="referrer" content="no-referrer">
+<link rel="preload" href="./fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./aprendizagem.css"><script>document.documentElement.dataset.layout=new URLSearchParams(location.search).get("visual")==="internacional"?"internacional":"classico";</script><link rel="stylesheet" href="./portal-classico.css"></head><body>
+<header class="mast">
+ <a class="brand" href="./" data-portal="inicio"><svg class="logo-classico" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M3 10.5 18.5 17v20L3 30.5zM21.5 17 37 10.5v20L21.5 37zM4 7.4 20 1l16 6.4-16 6.5z"/><path d="m8 19 3 4 5-6" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="logo-tipografico" width="35" height="35" viewBox="0 0 48 48" aria-hidden="true"><path fill="#143eef" d="M0 0h24v24H0z"/><circle fill="#ff582e" cx="36" cy="12" r="12"/><path fill="#ffda29" d="M0 24a24 24 0 0 1 24 24H0z"/><path fill="currentColor" d="M24 48 48 24v24z"/></svg><span>Banco <b>ENEM</b></span></a>
+ <nav aria-label="Seções do portal"><a href="./banco.html" data-portal="banco">Questões</a><a href="./integrar.html" data-portal="integrar">API e IA</a><a href="./?visual=internacional" data-trocar-visual>Visual tipográfico</a><button id="abrir-arquivos">Meus dados</button></nav>
+</header>
+<main>
+ <div class="page-head"><div><h1>Aprendizagem<span>.</span></h1><p class="page-description">Acompanhe as respostas, a proficiência e as evidências de aprendizagem da turma.</p></div><button id="novo" class="primary"><b>+</b> Lançar respostas</button></div>
+ <div class="mode" id="mode"><strong>Demonstração</strong><span>Respostas fictícias em questões reais. Abra sua prova para começar.</span></div>
+ <p role="status" id="msg"></p>
+ <div class="selectors">
+  <label>Turma<select id="turma"></select></label>
+  <label>Avaliação<select id="prova"></select></label>
+  <label>Estudante<select id="aluno"></select></label>
+ </div>
+ <div class="score" id="resumo" aria-live="polite"></div>
+ <nav id="abas" aria-label="Visões da avaliação">
+  <button data-tab="itens" aria-pressed="true">Questões</button>
+  <button data-tab="dominio" aria-pressed="false">Descritores</button>
+  <button data-tab="tri" aria-pressed="false">Proficiência</button>
+  <button data-tab="historico" aria-pressed="false">Histórico</button>
+ </nav>
+ <section id="painel"></section>
+ <details class="info"><summary>Como interpretar os indicadores</summary>
+  <h3>Acertos</h3><p>O percentual considera apenas marcações de A a E em itens com gabarito válido. Brancos, múltiplas e anulações ficam separados. A turma usa o total de marcações válidas como denominador.</p>
+  <h3>Evidências por descritor</h3><p>O professor configura cada alternativa na ficha da questão. O sinal +1 apoia a hipótese de domínio, −1 sugere retomar e 0 fica fora do cálculo. Os sinais são independentes para cada descritor. O gabarito, por si só, não atribui sinais.</p>
+  <p>Contamos a última resposta válida por estudante e item até a avaliação selecionada. A partir de três itens distintos com sinal, o índice vale 10 × (favoráveis + 1) ÷ (favoráveis + contrárias + 2). Resultados a partir de 7 são favoráveis, até 4 sugerem retomar e os demais indicam aprendizagem em construção. Na turma, cada resposta com sinal tem o mesmo peso.</p>
+  <h3>Proficiência</h3><p>Com pelo menos cinco itens distintos e parâmetros válidos na mesma área e avaliação, estimamos a média posterior da habilidade pelo modelo logístico de três parâmetros, com distribuição inicial normal padrão. A faixa mostra os percentis 5 e 95 dessa distribuição posterior, na escala 500 + 100 × habilidade.</p>
+  <p>Estes critérios exploratórios precisam de validação pedagógica. O índice não é probabilidade de domínio e a proficiência não equivale a uma nota oficial do ENEM. Provas, condições de aplicação e dificuldades diferentes limitam comparações. Confirme as hipóteses com o estudante.</p>
+ </details>
+</main>
+<footer><span>Banco ENEM / Portal do professor</span><a href="./integrar.html#descritores" data-portal="integrar">API e documentação</a></footer>
+<dialog id="lancar" aria-labelledby="titulo-lancar">
+ <div class="modal-top"><h2 id="titulo-lancar">Lançar respostas</h2><button data-fechar>Fechar</button></div>
+ <div class="corpo">
+  <div class="acoes"><button id="usar-banco">Usar minha prova</button><button id="usar-json">Abrir prova.json</button><input type="file" id="json" accept=".json" hidden><a href="./banco.html" data-portal="banco" target="_blank" rel="noopener noreferrer">Montar prova</a></div>
+  <div id="origem"></div>
+  <div id="dados" hidden>
+   <div class="campos"><label>Turma<input id="grupo" placeholder="Código da turma" maxlength="48" list="turmas" autocomplete="off"></label><datalist id="turmas"></datalist>
+    <label>Data<input id="dia" type="date"></label><label>Nome da avaliação<input id="nome" maxlength="80"></label></div>
+   <div class="acoes switch"><button id="por-mao" aria-pressed="true">Digitar</button><button id="por-arquivo" aria-pressed="false">Importar planilha</button></div>
+   <p>Use códigos de aluno. Mantenha os mesmos códigos e a mesma turma para acompanhar a evolução.</p>
+   <div id="manual">
+    <div class="table-scroll"><table><thead id="colunas"></thead><tbody id="linhas"></tbody></table></div>
+    <button class="link" id="outra-linha">+ Adicionar estudante</button>
+   </div>
+   <div id="planilha" hidden>
+    <div class="acoes"><button id="modelo">Baixar modelo TSV</button><button id="ler">Abrir TSV ou CSV</button><input type="file" id="arquivo" accept=".tsv,.csv,.txt" hidden></div>
+    <label>Ou cole a planilha com o cabeçalho<textarea id="texto" rows="6" spellcheck="false"></textarea></label>
+    <p>Use tabulação, ponto e vírgula ou vírgula. Confira a ordem das questões. Colunas opcionais C01, C02… no final aceitam grau de certeza de 0 a 3, sem alterar os cálculos.</p>
+   </div>
+   <p>A–E para resposta única, vazio para branco e * para marcação múltipla.</p>
+   <label class="check"><input type="checkbox" id="guardar">Manter o histórico neste navegador depois de fechar a página</label>
+   <p>Em computador compartilhado, deixe desmarcado e baixe uma cópia em Meus dados. As respostas ficam neste dispositivo.</p>
+  </div>
+ </div>
+ <div class="modal-bottom"><p role="alert" id="erro"></p><button class="primary" id="salvar" disabled>Ver resultados</button></div>
+</dialog>
+<dialog id="arquivos" aria-labelledby="titulo-arq">
+ <div class="modal-top"><h2 id="titulo-arq">Meus dados</h2><button data-fechar>Fechar</button></div>
+ <div class="corpo">
+  <h3>Histórico de avaliações</h3><p id="memoria"></p><p>O arquivo de histórico contém os códigos, as marcações e as fichas. Guarde-o em local privado. A importação soma novas avaliações e pede confirmação antes de substituir registros coincidentes.</p>
+  <div class="acoes"><button id="backup">Baixar histórico</button><button id="recuperar">Importar histórico</button><input type="file" id="voltar" accept=".json" hidden></div>
+  <h3>Avaliação selecionada</h3><div class="acoes"><button id="relatorio">Baixar resultados TSV</button><button id="extrato">Evidências TSV</button><button id="corrigir">Editar respostas</button></div>
+  <div class="acoes"><button id="compacto">Resumo numérico JSON</button></div>
+  <p id="sobre-resumo"></p>
+  <p>Se preencheu fichas depois da aplicação, faça uma cópia do histórico antes de recalcular esta avaliação com as fichas disponíveis.</p>
+  <div class="acoes"><button id="recalcular">Atualizar fichas desta prova</button><button id="apagar" class="perigo">Excluir avaliação</button><button id="limpar" class="perigo">Apagar histórico local</button></div>
+  <p role="alert" id="erro-arq"></p>
+ </div>
+</dialog>
+<script type="module" src="./aprendizagem.js"></script>
+<script type="module">import {iniciarNavegacao} from "./navegacao.js";iniciarNavegacao()</script>
+</body></html>
