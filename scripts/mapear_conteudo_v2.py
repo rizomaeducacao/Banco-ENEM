@@ -123,4 +123,7 @@ def main():
         "fontes":[{"nome":"enem.dev","url":SOURCE,"licenca":"GPL-2.0","revisao":commit},{"nome":"Maritaca AI","url":"https://huggingface.co/datasets/maritaca-ai/enem","licenca":"Apache-2.0"}],
         "nota":"Referências a fontes abertas, enunciados consultados diretamente no navegador, sem armazenar microdados individuais."},pretty=True)
 
+    from publicar_questoes import publish
+    publish(a,commit,records_enemdev,records_maritaca)
+
 if __name__=="__main__":main()
