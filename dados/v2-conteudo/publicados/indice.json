@@ -1,0 +1,113 @@
+{
+  "anos": [
+    {
+      "ano": 2025,
+      "total": 454,
+      "recortes": 454,
+      "editaveis": 0
+    },
+    {
+      "ano": 2024,
+      "total": 368,
+      "recortes": 283,
+      "editaveis": 85
+    },
+    {
+      "ano": 2023,
+      "total": 367,
+      "recortes": 187,
+      "editaveis": 180
+    },
+    {
+      "ano": 2022,
+      "total": 361,
+      "recortes": 186,
+      "editaveis": 175
+    },
+    {
+      "ano": 2021,
+      "total": 315,
+      "recortes": 143,
+      "editaveis": 172
+    },
+    {
+      "ano": 2020,
+      "total": 366,
+      "recortes": 187,
+      "editaveis": 179
+    },
+    {
+      "ano": 2019,
+      "total": 363,
+      "recortes": 187,
+      "editaveis": 176
+    },
+    {
+      "ano": 2018,
+      "total": 365,
+      "recortes": 183,
+      "editaveis": 182
+    },
+    {
+      "ano": 2017,
+      "total": 370,
+      "recortes": 185,
+      "editaveis": 185
+    },
+    {
+      "ano": 2016,
+      "total": 270,
+      "recortes": 90,
+      "editaveis": 180
+    },
+    {
+      "ano": 2015,
+      "total": 370,
+      "recortes": 187,
+      "editaveis": 183
+    },
+    {
+      "ano": 2014,
+      "total": 461,
+      "recortes": 280,
+      "editaveis": 181
+    },
+    {
+      "ano": 2013,
+      "total": 274,
+      "recortes": 90,
+      "editaveis": 184
+    },
+    {
+      "ano": 2012,
+      "total": 370,
+      "recortes": 188,
+      "editaveis": 182
+    },
+    {
+      "ano": 2011,
+      "total": 183,
+      "recortes": 9,
+      "editaveis": 174
+    },
+    {
+      "ano": 2010,
+      "total": 170,
+      "recortes": 0,
+      "editaveis": 170
+    },
+    {
+      "ano": 2009,
+      "total": 43,
+      "recortes": 0,
+      "editaveis": 43
+    }
+  ],
+  "total": 5470,
+  "fontes": [
+    "INEP",
+    "enem.dev / GPL-2.0 / 938c56fbd3b391e03d93316c920a90c3e54842e5",
+    "Maritaca AI / Apache-2.0"
+  ],
+  "nota": "Conteúdo para revisão pedagógica. Verifique fórmulas, figuras e recortes no caderno de origem."
+}
