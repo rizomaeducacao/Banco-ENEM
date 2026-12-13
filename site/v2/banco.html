@@ -57,9 +57,10 @@
     <button type="button" data-stats-curve="cci" aria-pressed="false">Chance de acerto <small>Curva característica do item (CCI)</small></button>
    </div>
    <p id="stats-curve-description" class="curve-description muted"></p>
-   <div class="graph-controls"><label class="observed-control">Faixa<select id="curve-width"><option value="1">1 ponto</option><option value="5" selected>5 pontos</option><option value="10">10 pontos</option><option value="25">25 pontos</option><option value="50">50 pontos</option></select></label><label class="observed-control">Respostas<select id="curve-den"><option value="all">Todos</option><option value="valid">Só A a E</option></select></label><label>Proficiência<input id="curve-note" type="number" min="-100" max="1999" value="729" step="1"></label></div>
-   <label id="compare-cci" class="check"><input id="show-cci" type="checkbox"> Sobrepor curva característica do item (CCI)</label>
+   <div class="curve-controls"><div class="graph-controls"><label class="observed-control">Faixa<select id="curve-width"><option value="1">1 ponto</option><option value="5" selected>5 pontos</option><option value="10">10 pontos</option><option value="25">25 pontos</option><option value="50">50 pontos</option></select></label><label class="observed-control">Respostas<select id="curve-den"><option value="all">Todos</option><option value="valid">Só A a E</option></select></label><label>Proficiência<input id="curve-note" type="number" min="-100" max="1999" value="729" step="1"></label></div>
    <div id="cci-reading" class="cci-reading" hidden><div><small>Probabilidade estimada de acerto</small><strong id="cci-probability">—</strong></div><p id="cci-reading-note"></p></div>
+   </div>
+   <label id="compare-cci" class="check"><input id="show-cci" type="checkbox"> Sobrepor curva característica do item (CCI)</label>
    <div id="chart-legend" class="chart-legend"></div><svg id="curve-chart" viewBox="0 0 720 310" role="img" aria-label="Curvas de alternativas por proficiência"></svg>
    <div id="band-home"><section id="band-summary" aria-live="polite"><div class="stat-heading compact"><h4 id="band-label">Faixa selecionada</h4><span id="band-n" class="muted"></span></div><div class="band-grid" id="band-grid"></div><p id="band-caption" class="muted"></p></section></div>
    <p class="muted" id="chart-caption"></p><h4>Frequência geral</h4><div id="overall-bars" class="overall-bars"></div>

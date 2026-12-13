@@ -128,8 +128,8 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
 .method{margin-top:var(--space-2xs)}
 .analysis-title{order:0}
 .analysis>.difficulty-metric{order:1}
-.analysis>.skill-detail{order:2}
-.analysis>.performance{order:3}
+.analysis>.skill-detail{order:3}
+.analysis>.performance{order:2}
 .analysis>.technical{order:4}
 .analysis>.provenance{order:5}
 #detail-content[data-tab=stats] .performance{order:2}
