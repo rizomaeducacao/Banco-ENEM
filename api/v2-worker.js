@@ -89,7 +89,7 @@ const api={async fetch(request,env={}){
           const c=ok?rec.conteudo:null;
           const stem=c?[c.texto_base,c.comando].filter(Boolean).join(" ").replace(/\s+/g," ").trim():ok?rec.inicio:null;
           if((only||text)&&!ok)return [];
-          if(text){const body=fold([stem,...Object.values(c?.alternativas||{})].join(" "));if(!words.every(w=>body.includes(w)))return []}
+          if(text){const body=fold([stem,c?.referencia,...Object.values(c?.alternativas||{})].join(" "));if(!words.every(w=>body.includes(w)))return []}
           return [{...q,inicio:stem?.slice(0,185)||null,numero:ok?rec.numero:null,com_conteudo:!!ok,url:itemUrl(q)}]
         });
         if(p.has("co_item"))rows=rows.filter(x=>String(x.co_item)===p.get("co_item"));
