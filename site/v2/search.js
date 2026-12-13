@@ -17,7 +17,7 @@ export function searchScore(q,query,tax,localContent,skillDescription){
  const tokens=terms(t);if(!tokens.length)return 1;
  const thematic=new Set(terms([...disciplineLabels(q,tax),...topicLabels(q,tax).map(x=>x.label)].join(" ")));
  const local=localContent?new Set(terms([localContent.texto_base,localContent.comando,...Object.values(localContent.alternativas||{})].join(" "))):null;
- const indexed=q.topicInfo?.tokens||[];let score=0,matched=0;
+ const indexed=q.publicado?.tokens||q.topicInfo?.tokens||[];let score=0,matched=0;
  for(const w of tokens){const inTheme=thematic.has(w),inText=(local?.has(w)||includesSorted(indexed,hashWord(w)));if(inTheme||inText){matched++;score+=(inTheme?5:0)+(inText?3:0)}}
  const skill=new Set(terms(skillDescription));const skillMatches=tokens.filter(w=>skill.has(w)).length;
  return matched?100*matched/tokens.length+score+(skillMatches===tokens.length?2:0):skillMatches===tokens.length?25+skillMatches:0;

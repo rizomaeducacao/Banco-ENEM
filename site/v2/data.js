@@ -69,9 +69,9 @@ async function getYearTopics(year){return json(roots.topics+"/"+year+".json",{op
 export async function getItemTopics(q){if(q.topicInfo)return q.topicInfo;return (await getYearTopics(q.ano))?.itens?.[q.area+"/"+q.id]||null}
 export async function getOverview(){
  if(overview)return overview;
- const [o,r,c]=await Promise.all([json(roots.data+"/indice.json",{optional:true}),json(roots.reference+"/indice.json",{optional:true}),json(roots.content+"/indice.json",{optional:true})]);
+ const [o,r,c,pub]=await Promise.all([json(roots.data+"/indice.json",{optional:true}),json(roots.reference+"/indice.json",{optional:true}),json(roots.content+"/indice.json",{optional:true}),json(roots.content+"/publicados/indice.json",{optional:true})]);
  const available=(o?.anos||[]).filter(x=>isOfficialStatus(x.status)),official=available.filter(x=>x.status===FULL),partial=available.filter(x=>x.status===PARTIAL),ref=r?.anos||[],content=c?.anos||[];
- overview={official,available,partial,reference:ref,content,years:[...new Set([...available,...ref].map(x=>x.ano))].sort((a,b)=>b-a)};
+ overview={official,available,partial,reference:ref,content,published:pub?.total,years:[...new Set([...available,...ref].map(x=>x.ano))].sort((a,b)=>b-a)};
  return overview
 }
 export async function loadYear(year){
@@ -84,7 +84,7 @@ export async function loadYear(year){
   const entry=previews?.[q.area+"/"+q.id];
   if(entry&&q.gabarito===entry.gabarito&&!q.anulado_ou_abandonado)q.publicado=entry;
  }
- return {year,official,available,quality,status:index.status,topicsAvailable:!!topics,list:list.map(q=>({...q,topicInfo:topics?.itens?.[q.area+"/"+q.id]||null,hasContent:!!q.publicado||!!c?.itens?.[q.area+"/"+q.id]?.length,hasPDF:!!pdf?.referencias_itens?.[q.area+"/"+q.id]?.length,printed:q.publicado?.numero??c?.itens?.[q.area+"/"+q.id]?.[0]?.numero_caderno??pdf?.referencias_itens?.[q.area+"/"+q.id]?.[0]?.numero_caderno??null}))};
+ return {year,official,available,quality,status:index.status,topicsAvailable:!!topics,list:list.map(q=>({...q,topicInfo:topics?.itens?.[q.area+"/"+q.id]||null,hasContent:previews?!!q.publicado:!!c?.itens?.[q.area+"/"+q.id]?.length,hasPDF:!!pdf?.referencias_itens?.[q.area+"/"+q.id]?.length,printed:q.publicado?.numero??c?.itens?.[q.area+"/"+q.id]?.[0]?.numero_caderno??pdf?.referencias_itens?.[q.area+"/"+q.id]?.[0]?.numero_caderno??null}))};
 }
 export async function loadQuestion(q){
  const o=await getOverview(),edition=o.available.find(x=>x.ano===q.ano),available=!!edition;

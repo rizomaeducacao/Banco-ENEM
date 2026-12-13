@@ -32,3 +32,9 @@ html[data-layout=internacional] .q-row.active .q-excerpt{color:white}
 @media(max-width:760px){.q-main .q-excerpt{font-size:.96rem}#difficulty-block .difficulty-values{margin:5px 0}.tri-duo .tri-tile{padding:8px}.tri-hint{font-size:.76rem}}
 .tri-tile .difficulty-meter{display:grid}
 .tri-tile .difficulty-meter i{min-width:0}
+.list-code{font-variant-numeric:tabular-nums;font-size:.94em;white-space:nowrap}
+.external-arrow{width:.85em;height:.85em;vertical-align:-.01em}
+.transcript{font-size:.96rem;padding:12px 0}
+.transcript summary{cursor:pointer;color:var(--accent);font-weight:630}
+.transcript p{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:480px){.list-code{font-size:.92em}}
