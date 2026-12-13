@@ -96,7 +96,9 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     expect(page.locator('#question-list .q-main').first).to_contain_text('141350')
     page.locator('#reset-filters').click()
     print('120 habilidades, destaque textual, dificuldade e filtros verificados', flush=True)
-    page.locator('[data-detail-tab=stats]').click()
+    expect(page.locator('#mini-chart path')).to_have_count(5)
+    page.locator('#preview-curve').click()
+    expect(page.locator('#view-stats')).to_be_visible()
     page.locator('#curve-width').select_option('1')
     page.locator('#curve-note').fill('729')
     expect(page.locator('#band-grid')).to_contain_text('59,6%')
@@ -109,6 +111,9 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     page.locator('[data-detail-tab=question]').click()
     query('141136')
     page.locator('#detail-add').click()
+    expect(page.locator('#top-count')).to_have_text('2')
+    page.locator('#jump-exam').click()
+    expect(page.locator('#exam-drawer')).to_be_visible()
     expect(page.locator('#ready-count')).to_have_text('2/2 com conteúdo')
     assert 730 < float(page.locator('#exam-tri-b').inner_text().replace(',','.')) < 780
     page.get_by_role('button', name='Subir questão').last.click()
@@ -143,7 +148,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
         assert con.execute('select count(*) from curvas').fetchone()[0] > 0
         assert con.execute('select assuntos_sugeridos from questoes where co_item=141350').fetchone()[0]
         assert con.execute('select habilidade_texto from questoes where co_item=141350').fetchone()[0]
-        assert 3.3 < con.execute('select dificuldade_0_10 from questoes where co_item=141350').fetchone()[0] < 3.5
+        assert abs(expected - con.execute('select dificuldade_0_10 from questoes where co_item=141350').fetchone()[0]) < .06
         assert con.execute('select count(*) from respostas').fetchone()[0] == 0
     with zipfile.ZipFile(data) as z:
         assert {'questoes.tsv','curvas.tsv','gabarito.tsv','respostas-modelo.tsv','metadados.json'} <= set(z.namelist())
@@ -151,6 +156,9 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     print('SQLite, TSV e pacote ZIP em ordem, sem dados individuais', flush=True)
     page.locator('[data-close=data-dialog]').click()
     page.reload()
+    expect(page.locator('#top-count')).to_have_text('2')
+    page.locator('#jump-exam').click()
+    expect(page.locator('#exam-drawer')).to_be_visible()
     expect(page.locator('#ready-count')).to_have_text('2/2 com conteúdo', timeout=60000)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     print('Seleção restaurada após recarregar', flush=True)
@@ -167,10 +175,16 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     expect(mobile.locator('#detail-content')).to_be_visible()
     expect(mobile.locator('#content-status')).to_have_text('Texto editável', timeout=60000)
     expect(mobile.locator('#skill-code')).to_have_text('H12')
-    expect(mobile.locator('#detail-b')).to_have_text('3,4/10')
+    assert abs(float(mobile.locator('#detail-b').inner_text().split('/')[0].replace(',','.'))-expected)<.06
     expect(mobile.locator('#detail-raw-b')).to_be_visible()
     assert abs(mobile.locator('#detail-b').bounding_box()['y']-mobile.locator('#detail-raw-b').bounding_box()['y'])<=2
     assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    mobile.locator('[data-detail-tab=stats]').click()
+    expect(mobile.locator('#curve-chart')).to_be_visible()
+    mobile.locator('#curve-width').select_option('1')
+    mobile.locator('#curve-note').fill('750')
+    expect(mobile.locator('#band-n')).to_contain_text('203')
+    assert mobile.evaluate('document.querySelector("#detail-panel").scrollWidth <= innerWidth')
     mobile.locator('#detail-add').click()
     mobile.locator('[data-mobile=exam]').click()
     expect(mobile.locator('#ready-count')).to_have_text('1/1 com conteúdo')

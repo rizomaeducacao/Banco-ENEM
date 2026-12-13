@@ -9,7 +9,21 @@ const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.
 const set=(id,t)=>$(id).textContent=t==null?"—":String(t);
 const fmt=(v,d=0)=>v==null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("pt-BR",{maximumFractionDigits:d});
 const pct=v=>v==null||!Number.isFinite(v)?"—":fmt(v*100,1)+"%";
-const COLORS=["#e4472e","#2474a4","#629332","#8d55b4","#c48a1b"];
+const COLORS=["#6955cf","#d47a2e","#069876","#ce5377","#4186ce"];
+function icon(id){
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"),u=document.createElementNS(svg.namespaceURI,"use");
+ svg.setAttribute("class","ic");svg.setAttribute("aria-hidden","true");u.setAttribute("href","#i-"+id);svg.append(u);return svg
+}
+const compact=matchMedia("(max-width: 1080px)"), phone=matchMedia("(max-width: 760px)");
+const filters=document.querySelector(".advanced"), drawer=$("exam-drawer");
+function placeMetrics(){
+ const block=$("difficulty-block"),skill=$("skill-detail");
+ if(compact.matches){$("compact-analysis").append(block,skill)}
+ else{$("analysis").insertBefore(block,document.querySelector(".performance"));$("analysis").insertBefore(skill,document.querySelector(".technical"))}
+}
+placeMetrics();compact.addEventListener("change",placeMetrics);
+function showExam(){filters.open=false;if(!drawer.open)drawer.showModal()}
+function scrollReader(){ $("reader").scrollTop=0;$("analysis").scrollTop=0;$("detail-panel").scrollTop=0; }
 let pedagogy={matrix:null,scale:null},aiInfo={lite:null,neural:null},searchMode="word",aiEmbed=null,aiScores=null,aiToken=0,aiBusy=false;
 let overview,taxonomy={disciplinas:{},assuntos:{}},yearData=null,filtered=[],page=0,current=null,currentToken=0,yearToken=0,currentTab="question",chartScale=null;
 let settings={...DEFAULTS},cart=[],overrides={},entries=new Map(),pending=new Map(),editing=null,editDraft=null,toastTimer,dragging=null;
@@ -22,9 +36,29 @@ function compactQ(q){const result=Object.fromEntries(["ano","area","id","co_item
 function persist(){try{localStorage.setItem(STORAGE,JSON.stringify({settings,cart:cart.map(compactQ)}))}catch{}}
 function restore(){try{const d=JSON.parse(localStorage.getItem(STORAGE)||"{}");settings={...DEFAULTS,...d.settings};cart=(d.cart||[]).filter(q=>q?.ano&&AREAS[q.area]&&q.id!=null).map(q=>({...q,id:String(q.id)}))}catch{}}
 function toast(message){set("toast",message);$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,4500)}
-function mobile(view){$("workspace").dataset.mobileView=view;document.querySelectorAll("[data-mobile]").forEach(b=>b.classList.toggle("active",b.dataset.mobile===view));if(innerWidth<=700)window.scrollTo({top:Math.max(0,$("workspace").offsetTop-57),behavior:"instant"})}
+function mobile(view){
+ if(view==="exam"){showExam();return}
+ if(drawer.open)drawer.close();
+ $("workspace").dataset.mobileView=view;
+ document.querySelector(".shell").dataset.view=view;
+ document.querySelectorAll("[data-mobile]").forEach(b=>{b.classList.toggle("active",b.dataset.mobile===view);b.setAttribute("aria-pressed",String(b.dataset.mobile===view))});
+ if(view==="detail")scrollReader()
+}
 function isSelected(q){return cart.some(x=>key(x)===key(q))}
 function statusContent(c){if(!c)return "Carregando";if(contentReady(c))return c.modo==="facsimile"?"Recorte original":c.status==="revisado_professor"?"Revisado":"Texto editável";return "Pendente"}
+function enlargeFigure(el){
+ const img=el.cloneNode(false);
+ img.removeAttribute("tabindex");img.removeAttribute("role");img.removeAttribute("aria-label");
+ $("figure-zoom").replaceChildren(img);$("figure-dialog").showModal();
+}
+$("figure-zoom").onclick=()=>$("figure-dialog").close();
+function examImage(fig){
+ const el=imageElement(fig);el.tabIndex=0;el.setAttribute("role","button");
+ el.setAttribute("aria-label","Ampliar imagem. "+el.alt);
+ el.onclick=()=>enlargeFigure(el);
+ el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click()}};
+ return el;
+}
 function imageElement(img,cls){const el=node("img",null,cls);el.src=img.data||img.src;el.alt=img.alt||"Figura da questão";el.loading="lazy";el.onerror=()=>{const msg=node("p","[Figura indisponível — confira a fonte]","muted");el.replaceWith(msg)};return el}
 async function hydrate(summary){
  const k=key(summary);if(entries.has(k))return entries.get(k);if(pending.has(k))return pending.get(k);
@@ -60,24 +94,24 @@ function refreshThemeFilters(){
  if(untagged||oldTopic==="sem_assunto")topics.push(["sem_assunto","Sem assunto identificado ("+fmt(untagged)+")"]);
  countedOptions(ts,topics,oldTopic);
  const indexed=rows.filter(q=>q.topicInfo?.tokens?.length).length,tagged=rows.filter(q=>q.topicInfo?.assuntos?.length).length;
- set("topic-status",fmt(indexed)+" de "+fmt(rows.length)+" itens pesquisáveis por texto · "+fmt(tagged)+" com assuntos sugeridos. Classificação aproximada, não oficial do INEP.");
+ set("topic-status",fmt(indexed)+" de "+fmt(rows.length)+" itens pesquisáveis por texto / "+fmt(tagged)+" com assuntos sugeridos. Classificação aproximada, não oficial do INEP.");
 }
 function refreshSkills(){
  const sel=$("skill"),prev=sel.value,area=$("area").value;const areas=area==="all"?Object.keys(AREAS):[area];
  const opts=[new Option("Todas as habilidades","")];
  for(const a of areas){for(let i=1;i<=30;i++){
-  const t=skillText({area:a,habilidade:i},pedagogy.matrix),v=a+":"+i,label=(area==="all"?a+" · ":"")+"H"+String(i).padStart(2,"0")+(t?" — "+t:"");
+  const t=skillText({area:a,habilidade:i},pedagogy.matrix),v=a+":"+i,label=(area==="all"?a+" / ":"")+"H"+String(i).padStart(2,"0")+(t?" — "+t:"");
   opts.push(new Option(label,v))
  }}
  sel.replaceChildren(...opts);sel.value=opts.some(o=>o.value===prev)?prev:"";renderSelectedSkill()
 }
 function renderSelectedSkill(){
  const v=$("skill").value,p=$("selected-skill");p.hidden=!v;if(!v)return;
- const [a,n]=v.split(":");p.textContent="H"+String(n).padStart(2,"0")+" · "+(skillText({area:a,habilidade:n},pedagogy.matrix)||"Texto indisponível")
+ const [a,n]=v.split(":");p.textContent="H"+String(n).padStart(2,"0")+" / "+(skillText({area:a,habilidade:n},pedagogy.matrix)||"Texto indisponível")
 }
 function setSearchMode(mode){
  searchMode=mode;for(const [id,m] of [["mode-word","word"],["mode-ai","ai"]]){$(id).classList.toggle("active",mode===m);$(id).setAttribute("aria-pressed",String(mode===m))}
- $("word-search-panel").hidden=mode!=="word";$("ai-search-panel").hidden=mode!=="ai";
+ $("word-search-panel").hidden=mode!=="word";$("ai-summary").hidden=mode!=="ai";$("ai-summary").textContent=$("ai-query").value||"Descreva a questão";$("ai-search-panel").hidden=mode!=="ai";
  if(mode==="ai"){if(!$("ai-query").value&&$("search").value)$("ai-query").value=$("search").value;$("sort-bank").value="relevance";}
  if(mode==="word"){aiToken++;aiBusy=false;$("ai-go").disabled=false;}
  applyFilters()
@@ -88,16 +122,16 @@ async function recomputeAI(token,embed){
  const scores=await rankSemantic(yearData.list,embed,(n,total)=>{if(token===aiToken)set("ai-status","Comparando "+n+"/"+total+" edições…")});
  if(token!==aiToken)return;
  aiScores=scores;applyFilters();set("ai-status",fmt([...areaItems()].filter(q=>scores.has(key(q))).length)+" itens indexados nesta área/edição. Exibindo até 100 resultados por afinidade; confira o conteúdo.");
- if(filtered.length)openQuestion(filtered[0],false);
+ if(filtered.length)openQuestion(filtered[0],false);$("ai-search-panel").hidden=true;
 }
 async function runAI(){
- const query=$("ai-query").value.trim();if(!query||query.length<5){set("ai-status","Descreva em algumas palavras o conteúdo que procura.");return}
+ const query=$("ai-query").value.trim();set("ai-summary",query);if(!query||query.length<5){set("ai-status","Descreva em algumas palavras o conteúdo que procura.");return}
  if(!yearData){set("ai-status","Aguarde o carregamento do acervo.");return}
  const engine=$("ai-engine").value,token=++aiToken;aiEmbed=null;aiScores=null;aiBusy=true;$("ai-go").disabled=true;applyFilters();
  set("ai-status",engine==="neural"?"Carregando modelo neural pela primeira vez…":"Preparando modelo de busca contextual…");
  try{
   let embed;
-  if(engine==="neural")embed=await embedNeural(query,aiInfo.neural,p=>{if(token===aiToken&&p.status==="progress")set("ai-status","Baixando o modelo neural: "+Math.round(p.progress||0)+"% · "+(p.file||""));});
+  if(engine==="neural")embed=await embedNeural(query,aiInfo.neural,p=>{if(token===aiToken&&p.status==="progress")set("ai-status","Baixando o modelo neural: "+Math.round(p.progress||0)+"% / "+(p.file||""));});
   else embed=await embedLight(query);
   if(token!==aiToken)return;
   aiEmbed=embed;await recomputeAI(token,embed);
@@ -122,88 +156,133 @@ function applyFilters(){
  if(searchMode==="ai"&&aiScores)filtered.sort((a,c)=>(scores.get(key(c))||0)-(scores.get(key(a))||0)||byNumber(a,c)),filtered=filtered.slice(0,100);
  filtered.sort((a,c)=>sort==="easy"?(b(a)??Infinity)-(b(c)??Infinity)||byNumber(a,c):sort==="hard"?(b(c)??-Infinity)-(b(a)??-Infinity)||byNumber(a,c):sort==="accuracy"?(c.percentual_acerto??-1)-(a.percentual_acerto??-1)||byNumber(a,c):sort==="relevance"&&(query||searchMode==="ai"&&aiScores)?(scores.get(key(c))||0)-(scores.get(key(a))||0)||byNumber(a,c):byNumber(a,c));
  if(searchMode==="ai"&&aiBusy&&!aiScores)filtered=[];
- page=0;renderList();
+ page=0;$("question-list").scrollTop=0;
+ const nf=Number(!!skill)+Number(!!diff)+Number($("only-content").checked)+Number($("only-validated").checked)+Number(!$("hide-canceled").checked);
+ $("filter-num").hidden=!nf;set("filter-num",nf);
+ if(!filtered.length){current=null;currentToken++;$("detail-content").hidden=true;$("detail-empty").hidden=false}
+ else if(!current||!filtered.some(q=>key(q)===key(current.question)))openQuestion(filtered[0],false);
+ renderList();
 }
 function renderList(){
- const root=$("question-list");root.replaceChildren();set("result-count",fmt(filtered.length)+(filtered.length===1?" questão":" questões"));
- const nPages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));page=Math.min(page,nPages-1);set("page-label",(page+1)+" / "+nPages);$("prev-page").disabled=page<=0;$("next-page").disabled=page>=nPages-1;
- if(!filtered.length){root.append(node("div",searchMode==="ai"&&aiBusy?"Buscando questões relacionadas…":"Nenhuma questão com estes filtros. Experimente todas as edições, outro assunto ou palavras diferentes.","empty"));return}
- for(const q of filtered.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)){
-  const div=node("div",null,"q-row"+(current&&key(current.question)===key(q)?" active":""));
-  const info=node("button",null,"q-main");info.type="button";
-  const title=q.printed!=null?"Questão "+q.printed+" · "+(q.co_item??q.id):"Item "+(q.co_item??q.id);
-  info.append(node("strong",title));
-  const sub=node("div",null,"q-sub");sub.append(node("span",q.area+" · "+q.ano),node("span",q.habilidade!=null?"H"+String(q.habilidade).padStart(2,"0"):"Sem habilidade"),node("span",(difficulty(q,pedagogy.scale)?fmt(difficulty(q,pedagogy.scale).score,1)+"/10 · ":"")+"TRI "+fmt(q.tri?.b_em_pontos_enem,1),"q-difficulty-pair"));info.append(sub);
-  if(searchMode==="ai"&&aiScores?.has(key(q)))info.append(node("small","Afinidade semântica "+aiScores.get(key(q)).toFixed(2).replace(".",","),"q-semantic"));
-  const d=difficulty(q,pedagogy.scale);if(d){const badge=node("span",d.label,"difficulty-badge");badge.style.setProperty("--difficulty-color",d.color);info.append(badge)}
-  const skill=skillText(q,pedagogy.matrix);if(skill){const h=node("span",skill,"q-skill-text");h.title=skill;info.append(h)}
-  const themes=topicLabels(q,taxonomy),disc=disciplineLabels(q,taxonomy);if(themes.length||disc.length){const line=node("div",null,"q-theme");if(disc.length)line.append(node("strong",disc[0]));if(themes.length)line.append(node("span",themes.slice(0,2).map(t=>t.label).join(" · ")));info.append(line)}
-  const tags=node("div",null,"q-tags");tags.append(node("span",qualityLabel(q),"pill "+(qualityStatus(q)===FULL?"good":qualityStatus(q)==="referencia"?"":"warn")));
-  if(q.hasContent||overrides[key(q)])tags.append(node("span","Texto","pill good"));else if(q.hasPDF)tags.append(node("span","PDF","pill"));if(q.anulado_ou_abandonado)tags.append(node("span","Anulada","pill warn"));info.append(tags);
-  info.onclick=()=>openQuestion(q,true);
-  const add=node("button",isSelected(q)?"✓":"+","q-add"+(isSelected(q)?" on":""));add.type="button";add.setAttribute("aria-label",isSelected(q)?"Remover "+title:"Adicionar "+title);add.onclick=()=>toggleCart(q);
-  div.append(info,add);root.append(div);
+ const root=$("question-list"),scroll=root.scrollTop,focus=document.activeElement;
+ const focused=focus?.closest(".q-row")?.dataset.key,addFocus=focus?.classList.contains("q-add");
+ root.replaceChildren();set("result-count",yearData?fmt(filtered.length)+(filtered.length===1?" questão":" questões"):"Carregando…");
+ const nPages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));page=Math.min(page,nPages-1);set("page-label",(page+1)+" de "+nPages);$("prev-page").disabled=page<=0;$("next-page").disabled=page>=nPages-1;
+ const activeIndex=current?filtered.findIndex(q=>key(q)===key(current.question)):-1;
+ $("prev-item").disabled=activeIndex<=0;$("next-item").disabled=activeIndex<0||activeIndex>=filtered.length-1;
+ if(!filtered.length){
+  if(!yearData||searchMode==="ai"&&aiBusy){root.append(node("div",null,"skeleton"));return}
+  const empty=node("div",null,"empty"),reset=node("button","Limpar filtros","btn quiet");reset.type="button";reset.onclick=resetFilters;
+  empty.append(node("h3","Nenhuma questão encontrada"),node("p","Tente outra palavra ou escolha todas as edições."),reset);root.append(empty);return
  }
+ for(const q of filtered.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)){
+  const active=current&&key(current.question)===key(q),selected=isSelected(q);
+  const div=node("div",null,"q-row"+(active?" active":""));div.dataset.key=key(q);
+  const info=node("button",null,"q-main");info.type="button";info.setAttribute("aria-current",String(!!active));
+  const title=q.printed!=null?"Questão "+q.printed:"Item "+(q.co_item??q.id);
+  const titleline=node("span",null,"q-title");
+  titleline.append(node("strong",title),node("span",q.ano,"q-year"));
+  if(q.printed!=null)titleline.append(node("span",q.co_item??q.id,"visually-hidden"));
+  info.append(titleline);
+  const topics=topicLabels(q,taxonomy),ds=disciplineLabels(q,taxonomy),skill=skillText(q,pedagogy.matrix);
+  const theme=node("span",topics[0]?.label||ds[0]||skill||AREAS[q.area],"q-theme");
+  theme.title=[...ds,...topics.map(x=>x.label),skill].filter(Boolean).join(" / ");info.append(theme);
+  const sub=node("span",null,"q-sub"),d=difficulty(q,pedagogy.scale);
+  if(d){
+   const badge=node("span",d.label,"difficulty-badge");badge.dataset.level=d.level;
+   const bars=node("span",null,"bars");bars.setAttribute("aria-hidden","true");
+   for(let j=0;j<5;j++)bars.append(node("i",null,j<=Number(d.level)?"filled":""));
+   badge.prepend(bars);sub.append(badge)
+  }
+  sub.append(node("span",(d?fmt(d.score,1)+"/10":"—") ,"short-diff"),node("span","TRI "+fmt(q.tri?.b_em_pontos_enem,1),"q-difficulty-pair"));info.append(sub);
+  if(searchMode==="ai"&&aiScores?.has(key(q)))info.append(node("small","Afinidade "+pct(aiScores.get(key(q))),"q-semantic"));
+  const flags=[q.anulado_ou_abandonado?"Anulada":null,qualityStatus(q)!==FULL?qualityLabel(q):null,!q.hasContent&&!overrides[key(q)]?(q.hasPDF?"Caderno em PDF":"Sem enunciado vinculado"):null].filter(Boolean);
+  if(flags.length)info.append(node("small",flags.join(" / "),"flags"));
+  info.onclick=()=>openQuestion(q,true);
+  const add=node("button",null,"q-add"+(selected?" on":""));add.type="button";add.append(icon(selected?"check":"plus"));add.setAttribute("aria-pressed",String(selected));add.title=(selected?"Remover da prova":"Adicionar à prova");add.setAttribute("aria-label",(selected?"Remover ":"Adicionar ")+title);add.onclick=()=>toggleCart(q);
+  div.append(info,add);root.append(div);
+  if(focused===key(q))(addFocus?add:info).focus({preventScroll:true})
+ }
+ root.scrollTop=scroll
+}
+function stepItem(direction){
+ const index=filtered.findIndex(q=>current&&key(q)===key(current.question));
+ const q=filtered[index+direction];if(index<0||!q)return;
+ page=Math.floor((index+direction)/PAGE_SIZE);openQuestion(q,true);
+ const active=document.querySelector(".q-row.active");active?.scrollIntoView({block:"nearest"})
+}
+function stepPage(direction){
+ page+=direction;$("question-list").scrollTop=0;
+ const next=filtered[page*PAGE_SIZE];if(next)openQuestion(next,false);else renderList()
 }
 async function changeYear({openFirst=true}={}){
- const scope=$("year").value,token=++yearToken;yearData=null;filtered=[];renderList();set("bank-status",scope==="all"?"Carregando todas as edições…":"Carregando edição "+scope+"…");
+ const scope=$("year").value,token=++yearToken;yearData=null;filtered=[];current=null;currentToken++;$("detail-content").hidden=true;$("detail-empty").hidden=false;renderList();set("bank-status",scope==="all"?"Carregando todas as edições…":"Carregando edição "+scope+"…");
  try{
   if(scope==="all"){
    const years=overview.years;let loaded=[],failed=[];
    for(let i=0;i<years.length;i+=4){
     const batch=years.slice(i,i+4),rs=await Promise.allSettled(batch.map(loadYear));if(token!==yearToken)return;
     rs.forEach((r,j)=>r.status==="fulfilled"?loaded.push(r.value):failed.push(batch[j]));
-    set("bank-status","Carregando acervo · "+Math.min(i+4,years.length)+"/"+years.length+" edições");
+    set("bank-status","Carregando acervo / "+Math.min(i+4,years.length)+"/"+years.length+" edições");
    }
    yearData={year:"all",official:false,list:loaded.flatMap(d=>d.list)};
    $("bank-status").classList.toggle("warn",failed.length>0);
-   set("bank-status",loaded.length+" edições carregadas · "+loaded.filter(d=>d.official).length+" integrais · "+loaded.filter(d=>d.available&&!d.official).length+" parciais"+(failed.length?" · "+failed.length+" indisponíveis":""));
+   set("bank-status",loaded.length+" edições carregadas / "+loaded.filter(d=>d.official).length+" integrais / "+loaded.filter(d=>d.available&&!d.official).length+" parciais"+(failed.length?" / "+failed.length+" indisponíveis":""));
   }else{
    const y=Number(scope),d=await loadYear(y);if(token!==yearToken)return;yearData=d;$("bank-status").classList.toggle("warn",!d.official);
    refreshBankQuality();
   }
-  refreshThemeFilters();refreshSkills();if(searchMode==="ai"&&aiEmbed){const token=++aiToken;aiBusy=true;aiScores=null;$("ai-go").disabled=true;applyFilters();try{await recomputeAI(token,aiEmbed)}finally{if(token===aiToken){aiBusy=false;$("ai-go").disabled=false}}}else{applyFilters();if(openFirst&&filtered.length)openQuestion(filtered[0],false)}
- }catch(e){if(token===yearToken)set("bank-status","Não foi possível carregar esta edição: "+e.message)}
+  refreshThemeFilters();refreshSkills();if(searchMode==="ai"&&aiEmbed){const token=++aiToken;aiBusy=true;aiScores=null;$("ai-go").disabled=true;applyFilters();try{await recomputeAI(token,aiEmbed)}finally{if(token===aiToken){aiBusy=false;$("ai-go").disabled=false}}}else{applyFilters();if(openFirst&&filtered.length&&!current)openQuestion(filtered[0],false)}
+ }catch(e){if(token===yearToken)showError("Não foi possível carregar esta edição.",()=>changeYear())}
+}
+function showError(message,retry){
+ set("bank-status",message);$("bank-status").classList.add("warn");set("result-count","Acervo indisponível");
+ const b=node("button","Tentar novamente","btn quiet");b.type="button";b.onclick=retry;$("question-list").replaceChildren(b)
 }
 function refreshBankQuality(){
  if(!yearData||yearData.year==="all")return;
  const area=$("area").value, q=yearData.quality?.[area], p=q?.cobertura_mapeamento, s=q?.status;
- const text=!yearData.available?"Catálogo preliminar · estatísticas ainda indisponíveis":
- s==="requer_revisao"?"Catálogo oficial · curvas da área em revisão":
- s===PARTIAL?"Dados oficiais parciais"+(Number.isFinite(p)?" · "+pct(p)+" de cobertura da área":""):
- s===FULL||yearData.official?"Microdados validados · "+yearData.year:
- "Dados oficiais · edição com cobertura parcial";
+ const text=!yearData.available?"Catálogo preliminar / estatísticas ainda indisponíveis":
+ s==="requer_revisao"?"Catálogo oficial / curvas da área em revisão":
+ s===PARTIAL?"Dados oficiais parciais"+(Number.isFinite(p)?" / "+pct(p)+" de cobertura da área":""):
+ s===FULL||yearData.official?"Microdados validados / "+yearData.year:
+ "Dados oficiais / edição com cobertura parcial";
  set("bank-status",text);$("bank-status").classList.toggle("warn",!yearData.available||s===PARTIAL||s==="requer_revisao"||!s&&!yearData.official)
 }
-function renderAddButton(q){$("detail-add").textContent=isSelected(q)?"✓ Na prova":"＋ Adicionar";$("detail-add").classList.toggle("dark",isSelected(q));$("detail-add").classList.toggle("primary",!isSelected(q))}
+function renderAddButton(q){
+ const selected=isSelected(q),b=$("detail-add");
+ b.replaceChildren(icon(selected?"check":"plus"),node("span",selected?"Na prova":"Adicionar"),...(!selected?[node("span","à prova","add-tail")]:[]));
+ b.title=selected?"Remover da prova":"Adicionar à prova";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(selected));b.classList.toggle("dark",selected);b.classList.toggle("primary",!selected)
+}
 async function openQuestion(q,changeView){
  const token=++currentToken;current={question:q,content:null,refs:null};$("detail-empty").hidden=true;$("detail-content").hidden=false;
- renderDetail(current);renderList();if(changeView)mobile("detail");
+ scrollReader();renderDetail(current);renderList();if(changeView)mobile("detail");
  const e=await hydrate(q);if(token!==currentToken)return;current=e;renderDetail(e);renderList();
 }
-function switchTab(tab){currentTab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>b.classList.toggle("active",b.dataset.detailTab===tab));for(const t of ["question","stats","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart()}
+function switchTab(tab){if(tab!==currentTab)scrollReader();currentTab=tab;$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart()}
 function renderDetail(e){
  const q=e.question,c=e.content,refs=e.refs;
- set("detail-tag",q.ano+" / "+AREAS[q.area]+(" / "+qualityLabel(q).toUpperCase()));
+ set("detail-tag","ENEM "+q.ano+" / "+AREAS[q.area]);set("quality-name",qualityLabel(q));
  set("detail-id",q.printed!=null?"Questão "+q.printed:"Item "+(q.co_item??q.id));
- set("detail-info",["CO_ITEM "+(q.co_item??"—"),q.habilidade!=null?"Habilidade "+q.habilidade:null,q.gabarito?"Gabarito "+q.gabarito:null,q.anulado_ou_abandonado?"Anulado / abandonado":null].filter(Boolean).join(" · "));
+ set("detail-info",["CO_ITEM "+(q.co_item??"—"),q.habilidade!=null?"Habilidade "+q.habilidade:null,q.gabarito?"Gabarito "+q.gabarito:null,q.anulado_ou_abandonado?"Anulado / abandonado":null].filter(Boolean).join(" / "));
  const skill=skillText(q,pedagogy.matrix),d=difficulty(q,pedagogy.scale);
  set("skill-code",q.habilidade!=null?"H"+String(q.habilidade).padStart(2,"0"):"—");set("skill-text",skill||"Texto oficial não disponível para este item.");$("skill-source").href=pedagogy.matrix?.fonte||"https://download.inep.gov.br/enem/outros_documentos/enem_matriz_referencia.pdf";
- set("detail-b",d?fmt(d.score,1)+"/10":"—");set("detail-difficulty-label",d?d.label:"Sem dificuldade válida");set("detail-raw-b",fmt(q.tri?.b_em_pontos_enem,1));
- $("detail-difficulty-meter").style.setProperty("--fill",d?d.score*10+"%":"0%");$("detail-difficulty-meter").style.setProperty("--diff",d?.color||"#bbb");
+ set("detail-b",d?fmt(d.score,1):"—");if(d)$("detail-b").append(node("span","/10"));$("detail-difficulty-label").dataset.level=d?.level??"unknown";set("detail-difficulty-label",d?d.label:"Sem dificuldade válida");set("detail-raw-b",fmt(q.tri?.b_em_pontos_enem,1));
+ const meter=$("detail-difficulty-meter");meter.hidden=!d;meter.replaceChildren(...Array.from({length:40},(_,j)=>node("i",null,d&&j<Math.round(d.score*4)?"filled":"")));
  set("detail-scale-note",d?"0–10: referência nas proficiências mínima "+fmt(d.min,1)+" e máxima "+fmt(d.max,1)+" dos participantes de "+AREAS[q.area]+" no ENEM 2023. Os níveis usam quintis de b dos itens."+(d.reference?" Parâmetro de referência, ainda não validado.":"")+(d.clamped?" Valor fora do intervalo de referência, limitado a 0 ou 10.":""):"Dificuldade de 0 a 10 indisponível para este item.");
- set("detail-quality",qualityNote(q));$("detail-quality").hidden=!qualityNote(q);
+ set("detail-quality",qualityNote(q));$("detail-content").classList.toggle("partial",qualityStatus(q)!==FULL);$("detail-quality").hidden=!qualityNote(q);
  set("detail-acc",q.percentual_acerto==null?"—":fmt(q.percentual_acerto,1)+"%");set("detail-n",q.total_respondentes!=null?fmt(q.total_respondentes)+" apresentações":"Sem amostra publicada");set("detail-a",fmt(q.tri?.a_discriminacao,3));set("detail-c",pct(q.tri?.c_chute));
- renderThemes(q);renderAddButton(q);renderContent(e);renderSources(e);renderChart();switchTab(currentTab)
+ renderThemes(q);renderAddButton(q);renderContent(e);renderSources(e);renderChart();renderMini(q);switchTab(currentTab)
 }
 function renderThemes(q){
  const el=$("themes-detail"),ts=topicLabels(q,taxonomy),ds=disciplineLabels(q,taxonomy);el.replaceChildren();el.hidden=false;
- const label=node("span",ds.length?ds.join(" · "):"Disciplina não identificada","theme-detail-label");el.append(label);
+ if(ds.length)el.append(node("span",ds[0],"theme-detail-label"));
+ set("source-topic",ts.length?"Classificação sugerida / "+ds.join(", ")+" / "+ts.map(t=>t.label).join(", "):"Sem assunto identificado nesta edição ou item.");
  for(const t of ts){const b=node("button",t.label,"theme-chip");b.type="button";b.title="Filtrar banco por "+t.label;b.onclick=()=>{
   const d=taxonomy.disciplinas[t.disciplina];if(d&&$("area").value!=="all")$("area").value=d.area;
   $("search").value="";refreshSkills();refreshThemeFilters();$("discipline").value=t.disciplina;refreshThemeFilters();$("topic").value=t.id;applyFilters();mobile("bank");
  };el.append(b)}
- el.append(node("small",ts.length?"Assuntos sugeridos automaticamente · não oficiais do INEP":"Sem assunto identificado nesta edição ou item."));
+ el.hidden=!el.childElementCount;
 }
 function renderContent(e){
  const q=e.question,c=e.content,root=$("question-body");root.replaceChildren();
@@ -211,35 +290,65 @@ function renderContent(e){
  $("edit-current").disabled=!c;
  if(!c){root.append(node("div","Buscando o enunciado e as alternativas…","empty"))}
  else if(contentReady(c)){
-  if(c.modo==="facsimile"){root.append(imageElement(c.facsimile));root.append(node("p","Recorte do original; a forma das alternativas é mantida.","muted"))}
+  if(c.modo==="facsimile"){root.append(examImage(c.facsimile));root.append(node("p","Recorte do original; a forma das alternativas é mantida.","muted"))}
   else{
    if(c.texto_base)root.append(node("p",c.texto_base));
-   for(const fig of (c.imagens||[]).filter(x=>x.slot!=="comando"))root.append(imageElement(fig));
-   if(c.comando)root.append(node("p",c.comando,"prompt"));
-   for(const fig of (c.imagens||[]).filter(x=>x.slot==="comando"))root.append(imageElement(fig));
+   for(const fig of (c.imagens||[]).filter(x=>x.slot!=="comando"))root.append(examImage(fig));
+   if(c.comando){
+    const parts=c.comando.split(/\n+/).filter(Boolean);
+    for(const [i,line] of parts.entries())root.append(node("p",line,i===parts.length-1?"prompt":/^(?:[A-ZÀ-Ú]{2,},|Disponível em|Fonte:)/.test(line)?"source-ref":"context-line"))
+   }
+   for(const fig of (c.imagens||[]).filter(x=>x.slot==="comando"))root.append(examImage(fig));
    const ul=node("ul",null,"alternatives");
-   for(const l of LETTERS){const li=node("li",null,q.gabarito===l?"correct":""),body=node("div");li.append(node("span",l,"letter"));if(c.alternativas?.[l])body.append(node("div",c.alternativas[l]));for(const img of c.altImages?.[l]||[])body.append(imageElement(img));li.append(body);ul.append(li)}root.append(ul)
+   for(const l of LETTERS){const li=node("li",null,q.gabarito===l?"correct":""),body=node("div");li.append(node("span",l,"letter"));if(c.alternativas?.[l])body.append(node("div",c.alternativas[l]));for(const img of c.altImages?.[l]||[])body.append(examImage(img));li.append(body);if(q.gabarito===l){li.append(icon("check"));li.append(node("span","Gabarito","visually-hidden"))}ul.append(li)}root.append(ul)
   }
   if(c.referencia)root.append(node("p",c.referencia,"source-ref"));
   if(c.status!=="revisado_professor")root.append(node("p","Conteúdo consultado da fonte indicada. Revise a separação do texto-base, comando, fórmulas e figuras antes de aplicar.","muted"));
  }else{
   const box=node("div",null,"pending-box");box.append(node("h3","Conteúdo ainda não vinculado"),node("p","As estatísticas deste item são independentes do texto. Abra a fonte oficial ou edite o conteúdo para incluí-lo na prova."));
-  const a=node("a","Acessar cadernos oficiais ↗");a.href=e.refs?.officialPage||PROOFS+"/"+q.ano;a.target="_blank";a.rel="noopener";box.append(a);root.append(box);
+  const a=node("a","Acessar cadernos oficiais");a.href=e.refs?.officialPage||PROOFS+"/"+q.ano;a.target="_blank";a.rel="noopener";box.append(a);root.append(box);
   if(c.status==="falha")root.append(node("p","Uma fonte temporariamente indisponível não é tratada como questão completa.","muted"))
  }
- const ref=e.refs?.pdf?.[0];$("pdf-actions").hidden=!ref;if(ref){$("pdf-link").href=ref.pdf+"#page="+ref.pagina;set("pdf-message","Questão "+ref.numero_caderno+" · página "+ref.pagina+" do PDF oficial.")}
+ const ref=e.refs?.pdf?.[0];$("pdf-actions").hidden=!ref;if(ref){$("pdf-link").href=ref.pdf+"#page="+ref.pagina;set("pdf-message","Questão "+ref.numero_caderno+" / página "+ref.pagina+" do PDF oficial.")}
 }
 function renderSources(e){
  const q=e.question,root=$("source-links");root.replaceChildren();set("source-description",q.origem==="inep_download_integral"?"Parâmetros do catálogo oficial, vinculados por código de item e caderno. "+qualityNote(q):"Metadados de referência. Frequências não publicadas para esta edição.");
  function link(t,url){if(!url)return;const a=node("a",t);a.href=url;a.target="_blank";a.rel="noopener";root.append(a)}
- link("Cadernos e gabaritos do INEP ↗",PROOFS+"/"+q.ano);
- if(q.origem==="inep_download_integral")link("Manifesto e auditoria da edição ↗",roots.data+"/"+q.ano+"/manifest.json");
- if(e.content?.source)link("Fonte do conteúdo · "+e.content.source.nome+" ↗",e.content.source.url);
- for(const p of e.refs?.pdf||[])link("Questão "+p.numero_caderno+" — caderno "+p.caderno_impresso+", página "+p.pagina+" ↗",p.pdf+"#page="+p.pagina);
+ link("Cadernos e gabaritos do INEP",PROOFS+"/"+q.ano);
+ if(q.origem==="inep_download_integral")link("Manifesto e auditoria da edição",roots.data+"/"+q.ano+"/manifest.json");
+ if(e.content?.source)link("Fonte do conteúdo / "+e.content.source.nome+"",e.content.source.url);
+ for(const p of e.refs?.pdf||[])link("Questão "+p.numero_caderno+" — caderno "+p.caderno_impresso+", página "+p.pagina+"",p.pdf+"#page="+p.pagina);
  $("position-table").replaceChildren(...(q.posicoes||[]).map(p=>{const tr=node("tr");for(const x of [p.co_prova,p.posicao_inep,p.lingua===0?"Inglês":p.lingua===1?"Espanhol":"—",p.cor??"—"])tr.append(node("td",x));return tr}))
 }
 const ns="http://www.w3.org/2000/svg";
 function svg(tag,attrs={},t){const x=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);if(t!=null)x.textContent=String(t);return x}
+function renderMini(q){
+ const chart=$("mini-chart"),legend=$("mini-legend"),button=$("preview-curve");
+ chart.replaceChildren();legend.replaceChildren();
+ const width=[25,10,5,50,1].find(w=>q.proficiencia?.serie?.[String(w)]?.length);
+ chart.style.display=width?"block":"none";
+ button.disabled=!width;
+ if(!width){legend.append(node("span",current.content?"Sem frequências publicadas para este item.":"Carregando frequências…","muted"));return}
+ const rows=q.proficiencia.serie[String(width)].map(r=>band(q,r,width,false)).filter(r=>r.inicio>=150&&r.inicio<1150);
+ if(!rows.length){chart.style.display="none";legend.textContent="Sem faixas publicadas neste intervalo.";return}
+ const low=Math.floor(rows[0].inicio/100)*100,high=Math.ceil(rows.at(-1).fim/100)*100;
+ const X=n=>33+(n-low)/(high-low)*222,Y=p=>114-p*102;
+ for(const n of [0,.25,.5,.75,1]){
+  chart.append(svg("line",{x1:33,x2:255,y1:Y(n),y2:Y(n),stroke:"var(--line)"}),svg("text",{x:26,y:Y(n)+3,"text-anchor":"end"},(n*100)+"%"))
+ }
+ const step=high-low>650?200:100;
+ for(let n=low;n<=high;n+=step)chart.append(svg("text",{x:X(n),y:133,"text-anchor":"middle"},n));
+ for(let i=0;i<5;i++){
+  const letter=LETTERS[i],correct=letter===q.gabarito;
+  let d="",last=null;
+  for(const r of rows){const p=r.values[i];if(p==null){last=null;continue}
+   d+=(last==null||r.inicio-last!==width?"M":"L")+X(r.inicio+width/2).toFixed(2)+" "+Y(p).toFixed(2);last=r.inicio
+  }
+  chart.append(svg("path",{d,stroke:COLORS[i],"stroke-width":correct?2.8:1.65,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none"}));
+  const l=node("span",null,"mini-label"),swatch=node("i");swatch.style.background=COLORS[i];l.append(swatch,letter);if(correct)l.append(icon("check"));legend.append(l)
+ }
+ button.title="Faixas de "+width+" pontos. Abrir estatísticas.";
+}
 function renderChart(){
  if(!current)return;const q=current.question,w=Number($("curve-width").value),note=Number($("curve-note").value),valid=$("curve-den").value==="valid";
  const rows=(q.proficiencia?.serie?.[String(w)]||[]).map(r=>band(q,r,w,valid));
@@ -260,32 +369,32 @@ function renderChart(){
  const start=Number.isFinite(note)?Math.floor(note/w)*w:null,r=rows.find(v=>v.inicio===start);
  set("band-label",start==null?"Faixa selecionada":"Faixa ["+start+", "+(start+w)+")");set("band-n",r?fmt(r.den)+" no denominador":"Sem dado publicado");
  $("band-grid").replaceChildren(...LETTERS.map((l,i)=>{const b=node("div");b.style.setProperty("--clr",COLORS[i]);b.append(node("span",l+(q.gabarito===l?" ✓":"")),node("strong",r?pct(r.values[i]):"—"),node("small",r?fmt(r.counts[l])+" marcas":"sem dado"));return b}));
- set("band-caption",(r?"Apresentações: "+fmt(r.n)+" · Branco: "+fmt(r.counts.em_branco)+" · Dupla: "+fmt(r.counts.multipla)+". ":"")+(chance(q,note)!=null?"CCI na nota "+fmt(note)+": "+pct(chance(q,note)):""));
+ set("band-caption",(r?"Apresentações: "+fmt(r.n)+" / Branco: "+fmt(r.counts.em_branco)+" / Dupla: "+fmt(r.counts.multipla)+". ":"")+(chance(q,note)!=null?"CCI na nota "+fmt(note)+": "+pct(chance(q,note)):""));
  const overall=$("overall-bars");overall.replaceChildren();for(let i=0;i<5;i++){const row=node("div",null,"overall-row"),bar=node("div"),fill=node("span"),p=q.proporcao_alternativas?.[LETTERS[i]];fill.style.width=p==null?"0":p*100+"%";fill.style.background=COLORS[i];bar.append(fill);row.append(node("b",LETTERS[i]),bar,node("span",pct(p)));overall.append(row)}
 }
 function renderCart(){
  const items=cartEntries(),n=cart.length;for(const id of ["top-count","exam-count","mobile-count"])set(id,n);
- $("exam-empty").hidden=n>0;const ready=items.filter(e=>contentReady(e.content)).length,totalStats=items.filter(e=>e.question.origem==="inep_download_integral"&&e.question.total_respondentes!=null).length;
+ $("exam-empty").hidden=n>0;$("exam-summary").hidden=!n;document.querySelector(".exam-toolbar").hidden=!n;const ready=items.filter(e=>contentReady(e.content)).length,totalStats=items.filter(e=>e.question.origem==="inep_download_integral"&&e.question.total_respondentes!=null).length;
  set("ready-count",n?ready+"/"+n+" com conteúdo":"0 questões");$("open-format").disabled=!n;$("open-data").disabled=!n;$("clear-exam").disabled=!n;
  renderMetrics(items);
  $("exam-list").replaceChildren(...items.map((e,i)=>{
-  const q=e.question,c=e.content,li=node("li",null,"exam-row");li.draggable=true;li.dataset.index=i;const handle=node("span","⋮⋮","drag-handle");handle.setAttribute("aria-hidden","true");const b=node("button",null,"exam-row-main");b.type="button";b.append(node("strong",q.ano+" · "+q.area+" · "+(q.printed!=null?"Q"+q.printed:"#"+(q.co_item??q.id))),node("small",(difficulty(q,pedagogy.scale)?fmt(difficulty(q,pedagogy.scale).score,1)+"/10 · ":"")+"TRI "+fmt(q.tri?.b_em_pontos_enem,1),"exam-row-difficulty"),node("small",(difficulty(q,pedagogy.scale)?difficulty(q,pedagogy.scale).label+" · ":"")+statusContent(c)));const diff=node("span",null,"row-diff");const d=difficulty(q,pedagogy.scale);if(d){diff.style.setProperty("--diff",d.color);diff.style.setProperty("--amount",d.score*10+"%");b.append(diff)};b.onclick=()=>openQuestion(q,true);
-  const actions=node("div",null,"reorder-actions");for(const [label,fn,dis,aria] of [["↑",()=>move(i,i-1),i===0,"Subir questão"],["↓",()=>move(i,i+1),i===n-1,"Descer questão"],["×",()=>removeAt(i),false,"Remover questão"]]){const a=node("button",label);a.type="button";a.disabled=dis;a.setAttribute("aria-label",aria);a.onclick=fn;actions.append(a)}
+  const q=e.question,c=e.content,li=node("li",null,"exam-row");li.draggable=true;li.dataset.index=i;const handle=node("span",null,"drag-handle");handle.append(icon("grip"));handle.setAttribute("aria-hidden","true");const b=node("button",null,"exam-row-main");b.type="button";b.append(node("strong",q.ano+" / "+q.area+" / "+(q.printed!=null?"Q"+q.printed:"#"+(q.co_item??q.id))),node("small",(difficulty(q,pedagogy.scale)?fmt(difficulty(q,pedagogy.scale).score,1)+"/10 / ":"")+"TRI "+fmt(q.tri?.b_em_pontos_enem,1),"exam-row-difficulty"),node("small",(difficulty(q,pedagogy.scale)?difficulty(q,pedagogy.scale).label+" / ":"")+statusContent(c)));const diff=node("span",null,"row-diff");const d=difficulty(q,pedagogy.scale);if(d){diff.style.setProperty("--diff",d.color);diff.style.setProperty("--amount",d.score*10+"%");b.append(diff)};b.onclick=()=>openQuestion(q,true);
+  const actions=node("div",null,"reorder-actions");for(const [label,fn,dis,aria] of [["↑",()=>move(i,i-1),i===0,"Subir questão"],["↓",()=>move(i,i+1),i===n-1,"Descer questão"],["×",()=>removeAt(i),false,"Remover questão"]]){const a=node("button");a.append(icon(label==="↑"?"up":label==="↓"?"down":"close"));a.type="button";a.disabled=dis;a.setAttribute("aria-label",aria);a.onclick=fn;actions.append(a)}
   li.append(handle,node("span",String(i+1).padStart(2,"0"),"exam-order"),b,actions);
   li.ondragstart=ev=>{dragging=i;li.classList.add("dragging");ev.dataTransfer.setData("text/plain",String(i));ev.dataTransfer.effectAllowed="move"};
   li.ondragover=ev=>{ev.preventDefault();li.classList.add("dragover")};li.ondragleave=()=>li.classList.remove("dragover");li.ondrop=ev=>{ev.preventDefault();li.classList.remove("dragover");if(dragging!=null)move(dragging,i);dragging=null};li.ondragend=()=>{dragging=null;li.classList.remove("dragging");document.querySelectorAll(".dragover").forEach(x=>x.classList.remove("dragover"))};return li
  }));
- set("data-selection",n?n+" questões selecionadas · "+totalStats+" com estatísticas validadas":"Nenhuma questão selecionada. Adicione itens para gerar um pacote.");
+ set("data-selection",n?n+(n===1?" questão selecionada / ":" questões selecionadas / ")+totalStats+" com estatísticas disponíveis":"Nenhuma questão selecionada. Adicione itens para gerar um pacote.");
 }
 function renderMetrics(items=cartEntries()){
  const p=Number($("profile-slider").value),qs=items.map(e=>e.question),m=examMetrics(qs,p),d=examDifficulty(qs,pedagogy.scale);
  set("exam-b",d.mean==null?"—":fmt(d.mean,1)+"/10");
  const eligible=qs.map(q=>({q,d:difficulty(q,pedagogy.scale)})).filter(x=>x.d),areas=new Set(eligible.map(x=>x.q.area));
  const triMean=areas.size===1&&eligible.length?eligible.reduce((sum,x)=>sum+x.d.b,0)/eligible.length:null;
- set("exam-tri-b",fmt(triMean,1));set("exam-tri-area",areas.size===1?AREAS[[...areas][0]]+" · pontos ENEM":areas.size>1?"Áreas diferentes":"");
- set("exam-b-coverage",d.count+" de "+d.total+" itens"+(d.reference?" · "+d.reference+" de referência":""));
+ set("exam-tri-b",fmt(triMean,1));set("exam-tri-area",areas.size===1?AREAS[[...areas][0]]+" / pontos ENEM":areas.size>1?"Áreas diferentes":"");
+ set("exam-b-coverage",d.count+" de "+d.total+" itens"+(d.reference?" / "+d.reference+" de referência":""));
  set("exam-scale-note",d.count?"Média das dificuldades normalizadas. Níveis pelo quintil de cada área; não é nota TRI.":"Selecione questões com parâmetro b válido.");
- set("exam-accuracy",m.accuracy==null?"—":fmt(m.accuracy,1)+"%");set("exam-a",fmt(m.aMean,2));set("profile-value",p);set("profile-estimate",m.probability==null?"Sem parâmetros válidos.":pct(m.probability)+" de acerto teórico médio · "+m.probabilityCount+" itens");
+ set("exam-accuracy",m.accuracy==null?"—":fmt(m.accuracy,1)+"%");set("exam-a",fmt(m.aMean,2));set("profile-value",p);set("profile-estimate",m.probability==null?"Sem parâmetros válidos.":pct(m.probability)+" de acerto teórico médio / "+m.probabilityCount+" itens");
  const max=Math.max(1,...d.groups);$("diff-hist").replaceChildren(...d.groups.map((n,i)=>{const el=node("div",null,"hist-col"),bar=node("div");bar.style.setProperty("--clr",LEVELS[i].color);bar.style.height=String(Math.max(2,n/max*36))+"px";el.append(node("b",n),bar,node("span",LEVELS[i].short));return el}));
 }
 function orderCart(mode){
@@ -305,12 +414,12 @@ function previewBlocks(root,blocks,s){
 }
 function renderFormat(){
  if(!$("format-dialog").open)return;const items=cartEntries(),missing=missingItems(items),ready=items.length-missing.length,recortes=items.filter(e=>e.content?.modo==="facsimile").length,essential=items.some(e=>e.content?.modo==="facsimile"||LETTERS.some(l=>!e.content?.alternativas?.[l]?.trim()&&e.content?.altImages?.[l]?.length));
- set("format-ready",ready+" de "+items.length+" questões com conteúdo"+(missing.length?" · "+missing.length+" pendente(s)":" · Pronta para personalização"));
+ set("format-ready",ready+" de "+items.length+" questões com conteúdo"+(missing.length?" / "+missing.length+" pendente(s)":" / Pronta para personalização"));
  $("custom-marker-wrap").hidden=settings.marker!=="custom";set("label-example",LETTERS.map((l,i)=>marker(l,i,settings)).join("   "));set("preview-columns",settings.columns+" coluna"+(settings.columns===2?"s":""));
  const paper=$("document-preview");paper.replaceChildren();paper.style.fontFamily=settings.font+",sans-serif";paper.style.fontSize=settings.fontSize+"pt";paper.style.lineHeight=settings.spacing;const model=documentModel(items,settings);
  previewBlocks(paper,model.header,settings);const body=node("div",null,"paper-body"+(settings.columns===2?" cols-2":""));previewBlocks(body,model.blocks,settings);paper.append(body);if(model.key.length){paper.append(node("div",null,"paper-break"),node("h3","GABARITO"));previewBlocks(paper,model.key,settings)}
  for(const id of ["export-docx","export-pdf","export-txt","copy-prova"])$(id).disabled=missing.length>0||!items.length||(!settings.includeImages&&essential)||(id==="export-txt"&&recortes>0);
- $("export-outline").hidden=!missing.length;set("export-status",missing.length?"Edite ou importe os itens pendentes para exportar uma prova completa.":!settings.includeImages&&essential?"Há questões que dependem de imagens: ative figuras para exportar.":recortes?recortes+" recorte(s) original(is): DOCX/PDF disponíveis; TXT exige texto editável.":"Prévia editável · DOCX mantém parágrafos e figuras.");}
+ $("export-outline").hidden=!missing.length;set("export-status",missing.length?"Edite ou importe os itens pendentes para exportar uma prova completa.":!settings.includeImages&&essential?"Há questões que dependem de imagens: ative figuras para exportar.":recortes?recortes+" recorte(s) original(is): DOCX/PDF disponíveis; TXT exige texto editável.":"Prévia editável / DOCX mantém parágrafos e figuras.");}
 function openFormat(){if(!cart.length)return;fillSettings();$("format-dialog").showModal();renderFormat();hydrateCart()}
 async function exportDoc(type){
  const items=await loadSelected(),missing=missingItems(items);if(missing.length&&type!=="outline"){set("export-status","Há "+missing.length+" questão(ões) sem conteúdo. Complete-as antes de exportar.");return}
@@ -367,23 +476,36 @@ async function exportData(type){
 }
 async function init(){
  restore();overrides=await readOverrides();$("exam-title").value=settings.title;renderCart();set("bank-status","Carregando acervo…");
- try{[overview,taxonomy,pedagogy,aiInfo]=await Promise.all([getOverview(),getTaxonomy(),getPedagogy(),semanticAvailable()]);$("ai-engine").querySelector('option[value="neural"]').disabled=!aiInfo.neural;if(!aiInfo.neural)$("ai-engine").querySelector('option[value="neural"]').textContent="Neural E5 · índice indisponível";$("ai-engine").querySelector('option[value="lite"]').disabled=!aiInfo.lite;if(!aiInfo.lite&&aiInfo.neural)$("ai-engine").value="neural";renderCart();set("edition-progress",overview.available.length+"/17 edições com microdados · "+overview.partial.length+" parciais · "+fmt(overview.content.reduce((a,b)=>a+b.n_itens,0))+" conteúdos vinculados");
+ try{[overview,taxonomy,pedagogy,aiInfo]=await Promise.all([getOverview(),getTaxonomy(),getPedagogy(),semanticAvailable()]);$("ai-engine").querySelector('option[value="neural"]').disabled=!aiInfo.neural;if(!aiInfo.neural)$("ai-engine").querySelector('option[value="neural"]').textContent="Neural E5 / índice indisponível";$("ai-engine").querySelector('option[value="lite"]').disabled=!aiInfo.lite;if(!aiInfo.lite&&aiInfo.neural)$("ai-engine").value="neural";renderCart();set("edition-progress",overview.available.length+"/17 edições com microdados / "+overview.partial.length+(overview.partial.length===1?" parcial / ":" parciais / ")+fmt(overview.content.reduce((a,b)=>a+b.n_itens,0))+" conteúdos vinculados");
   if(!overview.years.length)throw Error("Nenhuma edição disponível");
-  $("year").replaceChildren(new Option("Todas as edições","all"),...overview.years.map(y=>new Option(y+(overview.official.some(e=>e.ano===y)?" · INEP":overview.partial.some(e=>e.ano===y)?" · INEP parcial":" · referência"),String(y))));
+  $("year").replaceChildren(new Option("Todas as edições","all"),...overview.years.map(y=>new Option("ENEM "+y+(overview.official.some(e=>e.ano===y)?"":overview.partial.some(e=>e.ano===y)?" (parcial)":" (referência)"),String(y))));
   $("year").value=String(overview.years.includes(2023)?2023:overview.official.at(0)?.ano||overview.years[0]);refreshSkills();await changeYear();
- }catch(e){set("bank-status","Acervo indisponível: "+e.message)}
+ }catch(e){showError("Acervo indisponível.",()=>location.reload())}
  $("repo-data-link").href="https://github.com/rizomaeducacao/ENEM/tree/data/microdados-v2/dados/v2";$("catalog-link").href=roots.reference+"/catalogo.csv";hydrateCart()
 }
 $("year").onchange=()=>changeYear();
 $("area").onchange=()=>{refreshBankQuality();refreshThemeFilters();refreshSkills();applyFilters();if(filtered.length&&current?.question.area!==$("area").value&&$("area").value!=="all")openQuestion(filtered[0],false)};
-$("mode-word").onclick=()=>setSearchMode("word");$("mode-ai").onclick=()=>setSearchMode("ai");$("ai-go").onclick=runAI;$("ai-query").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();runAI()}};$("ai-engine").onchange=()=>{set("ai-status",$("ai-engine").value==="neural"?"Modelo neural multilíngue: download inicial de cerca de 135 MB. A consulta é processada no dispositivo.":"Modelo leve de associação semântica, treinado no acervo. Não envia tua consulta.");};
+$("mode-word").onclick=()=>{setSearchMode("word");$("search").focus()};$("mode-ai").onclick=()=>{filters.open=false;setSearchMode(searchMode==="ai"?"word":"ai");if(searchMode==="ai")$("ai-query").focus()};$("ai-go").onclick=runAI;$("ai-query").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();runAI()}};$("ai-engine").onchange=()=>{set("ai-status",$("ai-engine").value==="neural"?"Modelo neural multilíngue: download inicial de cerca de 135 MB. A consulta é processada no dispositivo.":"Modelo leve de associação semântica, treinado no acervo. Não envia tua consulta.");};
 $("discipline").onchange=()=>{refreshThemeFilters();applyFilters()};
 $("topic").onchange=applyFilters;
 $("skill").onchange=()=>{renderSelectedSkill();applyFilters()};for(const id of ["difficulty","only-content","only-validated","hide-canceled","sort-bank"])$(id).onchange=applyFilters;$("search").oninput=applyFilters;$("reset-filters").onclick=resetFilters;
-$("prev-page").onclick=()=>{page--;renderList()};$("next-page").onclick=()=>{page++;renderList()};$("detail-add").onclick=()=>{if(current)toggleCart(current.question)};$("edit-current").onclick=openEdit;
+$("prev-page").onclick=()=>stepPage(-1);$("next-page").onclick=()=>stepPage(1);$("prev-item").onclick=()=>stepItem(-1);$("next-item").onclick=()=>stepItem(1);$("detail-add").onclick=()=>{if(current)toggleCart(current.question)};$("edit-current").onclick=openEdit;
 for(const b of document.querySelectorAll("[data-detail-tab]"))b.onclick=()=>switchTab(b.dataset.detailTab);
 for(const b of document.querySelectorAll("[data-mobile]"))b.onclick=()=>mobile(b.dataset.mobile);
-$("jump-exam").onclick=()=>{if(innerWidth<=700)mobile("exam");else $("exam-panel").scrollIntoView({behavior:"smooth",block:"start"})};
+$("jump-exam").onclick=showExam;
+$("close-exam").onclick=()=>drawer.close();
+$("browse-bank").onclick=()=>mobile("bank");
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+$("close-filters").onclick=()=>{filters.open=false;filters.querySelector("summary").focus()};
+$("ai-close").onclick=()=>{$("ai-search-panel").hidden=true;if(!aiEmbed&&!aiBusy)setSearchMode("word");$("mode-ai").focus()};
+$("ai-summary").onclick=()=>{$("ai-search-panel").hidden=false;$("ai-query").focus()};
+document.addEventListener("click",e=>{
+ if(!filters.contains(e.target))filters.open=false;
+ if(!e.target.closest(".search-modes")&&!$("ai-search-panel").hidden){$("ai-search-panel").hidden=true;if(!aiEmbed&&!aiBusy)setSearchMode("word")}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(filters.open)$("close-filters").click();if(!$("ai-search-panel").hidden)$("ai-close").click()}});
+function viewStats(){switchTab("stats");mobile("detail");document.querySelector('[data-detail-tab="stats"]').focus({preventScroll:true})}
+$("expand-curve").onclick=viewStats;$("see-stats").onclick=viewStats;$("preview-curve").onclick=viewStats;
 $("clear-exam").onclick=()=>{if(cart.length&&confirm("Remover todas as questões da prova? As edições locais serão mantidas.")){cart=[];persist();renderCart();renderList();if(current)renderAddButton(current.question)}};
 $("sort-exam").onchange=()=>orderCart($("sort-exam").value);$("exam-title").oninput=()=>{settings.title=$("exam-title").value;persist()};$("profile-slider").oninput=()=>renderMetrics();
 for(const id of ["curve-width","curve-den","curve-note","show-cci"])$(id).oninput=renderChart;$("curve-chart").onclick=e=>{if(!chartScale)return;const rect=$("curve-chart").getBoundingClientRect(),v=(e.clientX-rect.left)/rect.width*720,m=chartScale;const n=Math.min(1999,Math.max(-100,Math.round(m.min+(v-m.X0)/m.W*(m.max-m.min))));$("curve-note").value=n;renderChart()};
