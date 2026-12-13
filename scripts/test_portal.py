@@ -52,6 +52,17 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     page.locator('.classic').click()
     expect(page.locator('#year')).to_have_value('2023')
     page.locator('#area').select_option('CH')
+    if Path('content-fixtures/dados/v2-conteudo/publicados/indice.json').exists():
+        expect(page.locator('#only-content')).to_be_checked()
+        expect(page.locator('.q-row.active .q-excerpt')).to_be_visible()
+        page.goto(root+'/dist/v2/internacional.html?ano=2025&area=CH&id=141102')
+        expect(page.locator('#content-status')).to_have_text('Recorte original',timeout=60000)
+        expect(page.locator('.scan-key')).to_contain_text('Gabarito')
+        page.locator('.transcript summary').click()
+        expect(page.locator('.transcript')).to_contain_text('Macedônia')
+        page.goto(root+'/dist/v2/banco.html')
+        expect(page.locator('#year')).to_have_value('2023')
+        page.locator('#area').select_option('CH')
     # Search source words, accents, and curricular tags. Check a real source item.
     expect(page.locator('#topic-status')).to_contain_text('pesquisáveis por texto')
     page.locator('#search').fill('Foucault')

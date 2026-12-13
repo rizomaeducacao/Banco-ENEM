@@ -113,7 +113,7 @@ function refreshThemeFilters(){
  const untagged=scoped.filter(q=>!q.topicInfo?.assuntos?.length).length;
  if(untagged||oldTopic==="sem_assunto")topics.push(["sem_assunto","Sem assunto identificado ("+fmt(untagged)+")"]);
  countedOptions(ts,topics,oldTopic);
- const indexed=rows.filter(q=>q.topicInfo?.tokens?.length).length,tagged=rows.filter(q=>q.topicInfo?.assuntos?.length).length;
+ const indexed=rows.filter(q=>q.publicado?.tokens?.length||q.topicInfo?.tokens?.length).length,tagged=rows.filter(q=>q.topicInfo?.assuntos?.length).length;
  set("topic-status",fmt(indexed)+" de "+fmt(rows.length)+" itens pesquisáveis por texto / "+fmt(tagged)+" com assuntos sugeridos. Classificação aproximada, não oficial do INEP.");
 }
 function refreshSkills(){
@@ -172,7 +172,7 @@ function applyFilters(){
   if(query){const score=searchScore(q,query,taxonomy,overrides[key(q)]||(q.publicado?{texto_base:q.publicado.inicio}:null),skillText(q,pedagogy.matrix));if(!score)return false;scores.set(key(q),score)}
   return true
  });
- const sort=$("sort-bank").value,b=q=>difficulty(q,pedagogy.scale)?.score,byNumber=(a,c)=>c.ano-a.ano||(a.printed??Number(a.co_item||1e9))-(c.printed??Number(c.co_item||1e9));
+ const sort=$("sort-bank").value,b=q=>difficulty(q,pedagogy.scale)?.score,byNumber=(a,c)=>c.ano-a.ano||(a.printed??Number(a.co_item||1e9))-(c.printed??Number(c.co_item||1e9))||Number(a.publicado?.modo==="facsimile")-Number(c.publicado?.modo==="facsimile");
  if(searchMode==="ai"&&aiScores)filtered.sort((a,c)=>(scores.get(key(c))||0)-(scores.get(key(a))||0)||byNumber(a,c)),filtered=filtered.slice(0,100);
  filtered.sort((a,c)=>sort==="easy"?(b(a)??Infinity)-(b(c)??Infinity)||byNumber(a,c):sort==="hard"?(b(c)??-Infinity)-(b(a)??-Infinity)||byNumber(a,c):sort==="accuracy"?(c.percentual_acerto??-1)-(a.percentual_acerto??-1)||byNumber(a,c):sort==="relevance"&&(query||searchMode==="ai"&&aiScores)?(scores.get(key(c))||0)-(scores.get(key(a))||0)||byNumber(a,c):byNumber(a,c));
  if(searchMode==="ai"&&aiBusy&&!aiScores)filtered=[];
@@ -320,6 +320,7 @@ function renderContent(e){
  if(!c){root.append(node("div","Buscando o enunciado e as alternativas…","empty"))}
  else if(contentReady(c)){
   if(c.modo==="facsimile"){root.append(examImage(c.facsimile));
+   if(q.gabarito&&!q.anulado_ou_abandonado)root.append(node("p","Gabarito "+q.gabarito,"scan-key"));
    if(c.source?.url?.startsWith('https://download.inep.gov.br/')){
     const source=node("a","Ver página no caderno do Inep","api-entry");source.href=c.source.url;source.target="_blank";source.rel="noopener";root.append(source);
    }
@@ -343,7 +344,7 @@ function renderContent(e){
   }
   const origin=(c.referencia||"").split(/\n/).filter(l=>l.startsWith("INEP — ENEM")).join("\n");
   if(origin||c.modo==="facsimile"&&c.referencia)root.append(node("p",origin||c.referencia,"source-ref"));
-  if(c.status!=="revisado_professor")root.append(node("p","Conteúdo consultado da fonte indicada. Revise a separação do texto-base, comando, fórmulas e figuras antes de aplicar.","muted"));
+  if(c.status!=="revisado_professor"&&c.modo!=="facsimile")root.append(node("p","Conteúdo consultado da fonte indicada. Revise a separação do texto-base, comando, fórmulas e figuras antes de aplicar.","muted"));
  }else{
   const box=node("div",null,"pending-box");box.append(node("h3","Conteúdo ainda não vinculado"),node("p","As estatísticas deste item são independentes do texto. Abra a fonte oficial ou edite o conteúdo para incluí-lo na prova."));
   const a=node("a","Acessar cadernos oficiais");a.href=e.refs?.officialPage||PROOFS+"/"+q.ano;a.target="_blank";a.rel="noopener";box.append(a);root.append(box);
@@ -520,13 +521,16 @@ async function init(){
  restore();overrides=await readOverrides();$("exam-title").value=settings.title;renderCart();set("bank-status","Carregando acervo…");
  try{[overview,taxonomy,pedagogy,aiInfo]=await Promise.all([getOverview(),getTaxonomy(),getPedagogy(),semanticAvailable()]);$("ai-engine").querySelector('option[value="neural"]').disabled=!aiInfo.neural;if(!aiInfo.neural)$("ai-engine").querySelector('option[value="neural"]').textContent="Neural E5 / índice indisponível";$("ai-engine").querySelector('option[value="lite"]').disabled=!aiInfo.lite;if(!aiInfo.lite&&aiInfo.neural)$("ai-engine").value="neural";renderCart();set("edition-progress",overview.available.length+"/17 edições com microdados / "+overview.partial.length+(overview.partial.length===1?" parcial / ":" parciais / ")+fmt(overview.published??overview.content.reduce((a,b)=>a+b.n_itens,0))+(overview.published?" itens publicados":" vínculos de origem"));
   if(!overview.years.length)throw Error("Nenhuma edição disponível");
-  $("year").replaceChildren(new Option("Todas as edições","all"),...overview.years.map(y=>new Option("ENEM "+y+(overview.official.some(e=>e.ano===y)?"":overview.partial.some(e=>e.ano===y)?" (parcial)":" (referência)"),String(y))));
+  $("year").replaceChildren(new Option("Todas as edições","all"),...overview.years.map(y=>new Option(overview.official.some(e=>e.ano===y)?"ENEM "+y:y+(overview.partial.some(e=>e.ano===y)?" · Parcial":" · Referência"),String(y))));
   const args=new URLSearchParams(location.search),ano=Number(args.get("ano")),area=args.get("area"),id=args.get("id");
   if(Object.hasOwn(AREAS,area))$("area").value=area;
   $("only-content").checked=!!overview.published&&!id;
   if(id)$("hide-canceled").checked=false;
   $("year").value=String(overview.years.includes(ano)?ano:overview.years.includes(2023)?2023:overview.official.at(0)?.ano||overview.years[0]);refreshSkills();await changeYear();
-  if(id){const idx=filtered.findIndex(q=>q.id===id&&q.area===area);if(idx>=0){page=Math.floor(idx/PAGE_SIZE);await openQuestion(filtered[idx],true);$("question-list").querySelector(".active")?.scrollIntoView({block:"nearest"})}}
+  if(id){
+   const idx=filtered.findIndex(q=>q.id===id&&q.area===area);
+   if(idx<0){toast("O código informado não foi encontrado nesta área e edição.")}
+   else{page=Math.floor(idx/PAGE_SIZE);await openQuestion(filtered[idx],true);$("question-list").querySelector(".active")?.scrollIntoView({block:"nearest"})}}
  }catch(e){showError("Acervo indisponível.",()=>location.reload())}
  $("repo-data-link").href="https://github.com/rizomaeducacao/ENEM/tree/data/microdados-v2/dados/v2";$("catalog-link").href=roots.reference+"/catalogo.csv";hydrateCart()
 }

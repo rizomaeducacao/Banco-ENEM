@@ -38,3 +38,5 @@ html[data-layout=internacional] .q-row.active .q-excerpt{color:white}
 .transcript summary{cursor:pointer;color:var(--accent);font-weight:630}
 .transcript p{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:480px){.list-code{font-size:.92em}}
+
+.question-body .scan-key,#question-body .scan-key{display:inline-block;background:var(--green-wash);color:var(--green);font-weight:670;padding:5px 10px;margin:8px 0 0;font-size:.94rem}
