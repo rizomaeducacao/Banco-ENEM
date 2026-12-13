@@ -47,7 +47,7 @@ function showExam(){
 }
 function scrollReader(){ $("reader").scrollTop=0;$("analysis").scrollTop=0;$("detail-panel").scrollTop=0; }
 let pedagogy={matrix:null,scale:null},aiInfo={lite:null,neural:null},searchMode="word",aiEmbed=null,aiScores=null,aiToken=0,aiBusy=false;
-let overview,taxonomy={disciplinas:{},assuntos:{}},yearData=null,filtered=[],page=0,current=null,currentToken=0,yearToken=0,currentTab="question",chartScale=null;
+let overview,taxonomy={disciplinas:{},assuntos:{}},yearData=null,filtered=[],page=0,current=null,currentToken=0,yearToken=0,currentTab="question",chartScale=null,statsCurve="alternativas",miniCurve="cci";
 let settings={...DEFAULTS},cart=[],overrides={},entries=new Map(),pending=new Map(),editing=null,editDraft=null,toastTimer,dragging=null;
 const PAGE_SIZE=24,STORAGE="enem-professor-v2";
 let dbPromise;
@@ -285,11 +285,11 @@ function renderAddButton(q){
  b.title=selected?"Remover da prova":"Adicionar à prova";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(selected));b.classList.toggle("dark",selected);b.classList.toggle("primary",!selected)
 }
 async function openQuestion(q,changeView){
- const token=++currentToken;current={question:q,content:null,refs:null};$("detail-empty").hidden=true;$("detail-content").hidden=false;
+ const token=++currentToken;miniCurve="cci";current={question:q,content:null,refs:null};$("detail-empty").hidden=true;$("detail-content").hidden=false;
  scrollReader();renderDetail(current);renderList();if(changeView)mobile("detail");
  const e=await hydrate(q);if(token!==currentToken)return;current=e;renderDetail(e);renderList();
 }
-function switchTab(tab){if(tab!==currentTab)scrollReader();currentTab=tab;placeBand(tab);$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","descritores","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart()}
+function switchTab(tab,mode=null){if(tab==="stats"&&(mode||tab!==currentTab)){statsCurve=mode||"alternativas";$("show-cci").checked=false}if(tab!==currentTab)scrollReader();currentTab=tab;placeBand(tab);$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","descritores","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart()}
 function renderDetail(e){
  const q=e.question,c=e.content,refs=e.refs;
  set("detail-tag","ENEM "+q.ano+" / "+AREAS[q.area]);set("quality-name",qualityLabel(q));
@@ -303,7 +303,7 @@ function renderDetail(e){
  set("detail-scale-note",d?"0–10: referência nas proficiências mínima "+fmt(d.min,1)+" e máxima "+fmt(d.max,1)+" dos participantes de "+AREAS[q.area]+" no ENEM 2023. Os níveis usam quintis de b dos itens."+(d.reference?" Parâmetro de referência, ainda não validado.":"")+(d.clamped?" Valor fora do intervalo de referência, limitado a 0 ou 10.":""):"Dificuldade de 0 a 10 indisponível para este item.");
  set("detail-quality",qualityNote(q));$("detail-content").classList.toggle("partial",qualityStatus(q)!==FULL);$("detail-quality").hidden=!qualityNote(q);
  set("detail-acc",q.percentual_acerto==null?"—":fmt(q.percentual_acerto,1)+"%");set("detail-n",q.total_respondentes!=null?fmt(q.total_respondentes)+" registros":"Sem amostra publicada");set("detail-a",fmt(q.tri?.a_discriminacao,3));set("detail-c",pct(q.tri?.c_chute));
- showParameters(q,d);renderThemes(q);renderAddButton(q);renderContent(e);renderSources(e);exibirFicha($("view-descritores"),q,c,skill);renderChart();renderMini(q);switchTab(currentTab)
+ showParameters(q,d);renderThemes(q);renderAddButton(q);renderContent(e);renderSources(e);exibirFicha($("view-descritores"),q,c,skill);renderChart();switchTab(currentTab)
 }
 function renderThemes(q){
  const el=$("themes-detail"),ts=topicLabels(q,taxonomy),ds=disciplineLabels(q,taxonomy);el.replaceChildren();el.hidden=false;
@@ -365,57 +365,109 @@ function renderSources(e){
 }
 const ns="http://www.w3.org/2000/svg";
 function svg(tag,attrs={},t){const x=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);if(t!=null)x.textContent=String(t);return x}
+// A CCI uses the same model in every view. Fill to the 0% baseline.
+function drawCCI(chart,q,x,y,low,high,area){
+ if(chance(q,600)==null)return false;
+ const coords=Array.from({length:161},(_,i)=>{
+  const n=low+(high-low)*i/160;
+  return [x(n),y(chance(q,n))];
+ });
+ const d=coords.map(([px,py],i)=>(i?"L":"M")+px.toFixed(2)+" "+py.toFixed(2)).join(" ");
+ if(area)chart.append(svg("path",{d:"M"+x(low)+" "+y(0)+" "+d.replace(/^M/,"L")+" L"+x(high)+" "+y(0)+" Z",fill:"var(--accent)","fill-opacity":.28,class:"cci-area"}));
+ chart.append(svg("path",{d,fill:"none",stroke:area?"var(--accent)":"#242424","stroke-width":area?2.6:1.8,"stroke-linejoin":"round","stroke-linecap":"round",...(area?{}:{"stroke-dasharray":"5 5"}),class:"cci-curve"}));
+ return true
+}
+function selectCurveButtons(selector,mode){
+ document.querySelectorAll(selector).forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.statsCurve||b.dataset.miniCurve)===mode)));
+}
 function renderMini(q){
- const chart=$("mini-chart"),legend=$("mini-legend"),button=$("preview-curve");
+ const chart=$("mini-chart"),legend=$("mini-legend"),button=$("preview-curve"),cci=miniCurve==="cci";
+ selectCurveButtons("[data-mini-curve]",miniCurve);
+ set("mini-title",cci?"Probabilidade de acerto":"Respostas por alternativa");
+ chart.setAttribute("aria-label",cci?"Curva característica do item. Probabilidade estimada de acerto por proficiência.":"Proporção observada de respostas por alternativa");
+ button.setAttribute("aria-label",cci?"Ampliar a curva característica do item":"Ampliar as curvas por alternativa");
+ button.title="Ampliar gráfico e consultar uma proficiência";
  chart.replaceChildren();legend.replaceChildren();
  const width=[25,10,5,50,1].find(w=>q.proficiencia?.serie?.[String(w)]?.length);
- chart.style.display=width?"block":"none";
- button.disabled=!width;
- set("mini-caption",width?"Faixas de "+width+(width===1?" ponto":" pontos"):"");
- if(!width){legend.append(node("span",current.content?"Sem frequências publicadas para este item.":"Carregando frequências…","muted"));return}
- const rows=q.proficiencia.serie[String(width)].map(r=>band(q,r,width,false)).filter(r=>r.inicio>=150&&r.inicio<1150);
- if(!rows.length){button.disabled=true;set("mini-caption","");chart.style.display="none";legend.textContent="Sem faixas publicadas neste intervalo.";return}
- const low=Math.floor(rows[0].inicio/100)*100,high=Math.ceil(rows.at(-1).fim/100)*100;
+ const rows=width?q.proficiencia.serie[String(width)].map(r=>band(q,r,width,false)).filter(r=>r.inicio>=150&&r.inicio<1150):[];
+ const available=cci?chance(q,600)!=null:rows.length>0;
+ chart.style.display=available?"block":"none";
+ button.disabled=!available;
+ if(!available){
+  set("mini-caption",cci?"Curva característica do item (CCI) indisponível. Consulte as alternativas.":current?.content?"Sem frequências publicadas para este item.":"Carregando frequências…");
+  return
+ }
+ const low=rows.length?Math.min(300,Math.floor(rows[0].inicio/100)*100):200,high=rows.length?Math.max(850,Math.ceil(rows.at(-1).fim/100)*100):1000;
  const X=n=>33+(n-low)/(high-low)*222,Y=p=>114-p*102;
  for(const n of [0,.25,.5,.75,1]){
   chart.append(svg("line",{x1:33,x2:255,y1:Y(n),y2:Y(n),stroke:"var(--line)"}),svg("text",{x:26,y:Y(n)+3,"text-anchor":"end"},(n*100)+"%"))
  }
  const step=high-low>650?200:100;
- for(let n=low;n<=high;n+=step)chart.append(svg("text",{x:X(n),y:133,"text-anchor":"middle"},n));
+ for(let n=Math.ceil(low/step)*step;n<=high;n+=step)chart.append(svg("text",{x:X(n),y:133,"text-anchor":"middle"},n));
+ if(cci){
+  drawCCI(chart,q,X,Y,low,high,true);
+  const note=$("curve-note").valueAsNumber;
+  if(Number.isFinite(note)&&note>=low&&note<=high)chart.append(svg("line",{x1:X(note),x2:X(note),y1:Y(0),y2:Y(chance(q,note)),stroke:"var(--accent)","stroke-dasharray":"3 3"}),svg("circle",{cx:X(note),cy:Y(chance(q,note)),r:3.6,fill:"var(--accent)",stroke:"var(--sheet)","stroke-width":1.5}));
+  if(Number.isFinite(note)){
+   const line=node("span",null,"mini-cci-value");
+   line.append(node("strong",pct(chance(q,note))),node("span","de chance aos "+fmt(note)+" pontos"));legend.append(line)
+  }
+  set("mini-caption","Curva característica do item (CCI) · Estimativa da TRI.");
+  return
+ }
+ set("mini-caption","Marcações observadas · Faixas de "+width+(width===1?" ponto":" pontos")+".");
  for(let i=0;i<5;i++){
   const letter=LETTERS[i],correct=letter===q.gabarito;
   let d="",last=null;
   for(const r of rows){const p=r.values[i];if(p==null){last=null;continue}
    d+=(last==null||r.inicio-last!==width?"M":"L")+X(r.inicio+width/2).toFixed(2)+" "+Y(p).toFixed(2);last=r.inicio
   }
-  chart.append(svg("path",{d,stroke:COLORS[i],"stroke-width":correct?2.8:1.65,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none"}));
+  chart.append(svg("path",{d,stroke:COLORS[i],"stroke-width":correct?2.8:1.65,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none",class:"alternative-curve"}));
   const l=node("span",null,"mini-label"),swatch=node("i");swatch.style.background=COLORS[i];l.append(swatch,letter);if(correct)l.append(icon("check"));legend.append(l)
  }
- button.title="Faixas de "+width+" pontos. Abrir estatísticas.";
 }
 function renderChart(){
- if(!current)return;const q=current.question,w=Number($("curve-width").value),note=$("curve-note").valueAsNumber,valid=$("curve-den").value==="valid";
+ if(!current)return;const q=current.question,w=Number($("curve-width").value),note=$("curve-note").valueAsNumber,valid=$("curve-den").value==="valid",cci=statsCurve==="cci",hasCCI=chance(q,600)!=null;
+ selectCurveButtons("[data-stats-curve]",statsCurve);
+ $("view-stats").dataset.curve=statsCurve;
+ set("stats-curve-title",cci?"Curva característica do item (CCI)":"Marcações por proficiência");
+ set("stats-curve-description",cci?"Veja a chance de acerto estimada pela TRI para cada proficiência.":"Veja a proporção de candidatos que marcou cada alternativa, por faixa de proficiência.");
+ $("compare-cci").hidden=cci;
+ $("show-cci").disabled=!hasCCI;
+ $("cci-reading").hidden=!cci;
+ set("cci-probability",Number.isFinite(note)?pct(chance(q,note)):"—");
+ set("cci-reading-note",!hasCCI?"Parâmetros da TRI indisponíveis ou item anulado.":Number.isFinite(note)?"Para "+fmt(note)+" pontos na escala ENEM. Altere a proficiência ou toque no gráfico.":"Digite uma proficiência para consultar a curva.");
  const rows=(q.proficiencia?.serie?.[String(w)]||[]).map(r=>band(q,r,w,valid));
  const X0=45,X1=706,Y0=15,Y1=266,W=X1-X0,H=Y1-Y0;
  const relevant=rows.filter(r=>r.inicio>=200),min=rows.length?Math.min(300,Math.floor((relevant[0]||rows[0]).inicio/50)*50):250,max=rows.length?Math.max(850,Math.ceil((rows.at(-1).fim)/50)*50):1000;
  const x=n=>X0+(n-min)/(max-min)*W,y=p=>Y1-H*p;chartScale={min,max,X0,W};
- const chart=$("curve-chart");chart.replaceChildren();
+ const chart=$("curve-chart");chart.replaceChildren();chart.setAttribute("aria-label",cci?"Curva característica do item. Probabilidade estimada de acerto por proficiência.":"Curvas de alternativas por proficiência");
  for(let j=0;j<=5;j++){let p=j/5;chart.append(svg("line",{x1:X0,x2:X1,y1:y(p),y2:y(p),stroke:"#deded7"}),svg("text",{x:X0-7,y:y(p)+4,"text-anchor":"end",fill:"#666","font-size":10},Math.round(p*100)+"%"))}
  for(let n=Math.ceil(min/100)*100;n<=max;n+=100)chart.append(svg("line",{x1:x(n),x2:x(n),y1:Y0,y2:Y1,stroke:"#eeeeea"}),svg("text",{x:x(n),y:Y1+20,"text-anchor":"middle",fill:"#555","font-size":10},n));
  chart.append(svg("text",{x:(X0+X1)/2,y:304,"text-anchor":"middle",fill:"#555","font-size":11},"Proficiência na escala ENEM"));
  const clip=svg("clipPath",{id:"plotClip"});clip.append(svg("rect",{x:X0,y:Y0,width:W,height:H}));chart.append(clip);
  const plot=svg("g",{"clip-path":"url(#plotClip)"});chart.append(plot);
- for(let i=0;i<5;i++){let segments=[],part=[],last=null;for(const r of rows){if(r.inicio<min||r.inicio>=max)continue;const p=r.values[i];if(p==null||last!=null&&r.inicio-last!==w){if(part.length)segments.push(part);part=[]}if(p!=null)part.push([x(r.inicio+w/2),y(p)]);last=r.inicio}if(part.length)segments.push(part);for(const segment of segments){if(segment.length===1)plot.append(svg("circle",{cx:segment[0][0],cy:segment[0][1],r:2.5,fill:COLORS[i]}));else plot.append(svg("polyline",{points:segment.map(a=>a.join(",")).join(" "),fill:"none",stroke:COLORS[i],"stroke-width":LETTERS[i]===q.gabarito?3:1.5,"stroke-linejoin":"round"}))}}
- if($("show-cci").checked&&chance(q,600)!=null){let pts=[];for(let n=min;n<=max;n+=5)pts.push(x(n)+","+y(chance(q,n)));plot.append(svg("polyline",{points:pts.join(" "),fill:"none",stroke:"#242424","stroke-dasharray":"5 5","stroke-width":1.8}))}
- if(Number.isFinite(note)&&note>=min&&note<=max)plot.append(svg("line",{x1:x(note),x2:x(note),y1:Y0,y2:Y1,stroke:"#252525","stroke-dasharray":"3 3"}));
- const legend=$("chart-legend");legend.replaceChildren();if(rows.length)LETTERS.forEach((l,i)=>{const sp=node("span"),mark=node("i");mark.style.background=COLORS[i];sp.append(mark,document.createTextNode(l+(q.gabarito===l?" ✓":"")));legend.append(sp)});if($("show-cci").checked&&chance(q,600)!=null)legend.append(node("span","– – CCI teórica"));
- set("chart-caption",(rows.length?"Clique no gráfico ou digite a proficiência. Os arquivos JSON e TSV incluem também as faixas fora do gráfico.":"Sem frequências empíricas publicadas. Uma CCI, quando disponível, é apenas teórica.")+" "+qualityNote(q));
+ if(!cci)for(let i=0;i<5;i++){let segments=[],part=[],last=null;for(const r of rows){if(r.inicio<min||r.inicio>=max)continue;const p=r.values[i];if(p==null||last!=null&&r.inicio-last!==w){if(part.length)segments.push(part);part=[]}if(p!=null)part.push([x(r.inicio+w/2),y(p)]);last=r.inicio}if(part.length)segments.push(part);for(const segment of segments){if(segment.length===1)plot.append(svg("circle",{cx:segment[0][0],cy:segment[0][1],r:2.5,fill:COLORS[i],class:"alternative-curve"}));else plot.append(svg("polyline",{points:segment.map(a=>a.join(",")).join(" "),fill:"none",stroke:COLORS[i],"stroke-width":LETTERS[i]===q.gabarito?3:1.5,"stroke-linejoin":"round",class:"alternative-curve"}))}}
+ const showModel=hasCCI&&(cci||$("show-cci").checked);
+ if(showModel)drawCCI(plot,q,x,y,min,max,cci);
+ if(Number.isFinite(note)&&note>=min&&note<=max){
+  plot.append(svg("line",{x1:x(note),x2:x(note),y1:cci&&hasCCI?y(chance(q,note)):Y0,y2:Y1,stroke:cci?"var(--accent)":"#252525","stroke-dasharray":"3 3"}));
+  if(cci&&hasCCI)plot.append(svg("circle",{cx:x(note),cy:y(chance(q,note)),r:5,fill:"var(--accent)",stroke:"var(--sheet)","stroke-width":2,class:"cci-marker"}))
+ }
+ const legend=$("chart-legend");legend.replaceChildren();
+ if(!cci&&rows.length)LETTERS.forEach((l,i)=>{const sp=node("span"),mark=node("i");mark.style.background=COLORS[i];sp.append(mark,document.createTextNode(l+(q.gabarito===l?" ✓":"")));legend.append(sp)});
+ if(showModel){const sp=node("span",null,"cci-key"),mark=node("i",null,cci?"area-key":"dash-key");sp.append(mark,document.createTextNode("Curva característica do item (CCI)"));legend.append(sp)}
+ set("chart-caption",cci?(hasCCI?"A altura da área indica a probabilidade de acerto estimada pelo modelo. Consulte Por alternativa para ver as marcações reais.":"Curva característica do item indisponível para esta questão."):((rows.length?"Clique no gráfico ou digite a proficiência. Os arquivos JSON e TSV incluem também as faixas fora do gráfico.":"Sem frequências observadas publicadas para este item.")+" "+qualityNote(q)));
  const start=Number.isFinite(note)?Math.floor(note/w)*w:null,r=rows.find(v=>v.inicio===start);
  set("band-label",start==null?"Digite uma proficiência":w===1?"Proficiência "+start:"De "+start+" até menos de "+(start+w));
  set("band-n",r?fmt(r.den)+(valid?" respostas de A a E":" registros"):"Sem dados na faixa");
  $("band-grid").replaceChildren(...LETTERS.map((l,i)=>{const b=node("div");b.style.setProperty("--clr",COLORS[i]);b.append(node("span",l+(q.gabarito===l?" ✓":"")),node("strong",r?pct(r.values[i]):"—"),node("small",r?fmt(r.counts[l])+(r.counts[l]===1?" marca":" marcas"):"sem dado"));return b}));
- set("band-caption",(r?fmt(r.counts.em_branco)+" em branco e "+fmt(r.counts.multipla)+" com mais de uma marcação. ":"")+(Number.isFinite(note)&&$("show-cci").checked&&chance(q,note)!=null?"A CCI prevê "+pct(chance(q,note))+" de acerto em "+fmt(note)+" pontos.":""));
+ set("band-caption",(r?fmt(r.counts.em_branco)+" em branco e "+fmt(r.counts.multipla)+" com mais de uma marcação. ":"")+(Number.isFinite(note)&&showModel?"A CCI estima "+pct(chance(q,note))+" de chance de acerto em "+fmt(note)+" pontos.":""));
  const overall=$("overall-bars");overall.replaceChildren();for(let i=0;i<5;i++){const row=node("div",null,"overall-row"),bar=node("div"),fill=node("span"),p=q.proporcao_alternativas?.[LETTERS[i]];fill.style.width=p==null?"0":p*100+"%";fill.style.background=COLORS[i];bar.append(fill);row.append(node("b",LETTERS[i]),bar,node("span",pct(p)));overall.append(row)}
+ $("band-summary").hidden=cci;
+ $("band-summary").setAttribute("aria-hidden",String(cci));
+ $("overall-bars").hidden=cci;$("overall-bars").previousElementSibling.hidden=cci;
+ renderMini(q)
 }
 function renderCart(){
  const items=cartEntries(),n=cart.length;for(const id of ["top-count","exam-count","mobile-count"])set(id,n);
@@ -557,8 +609,10 @@ document.addEventListener("click",e=>{
  if(!e.target.closest(".search-modes")&&!$("ai-search-panel").hidden){$("ai-search-panel").hidden=true;if(!aiEmbed&&!aiBusy)setSearchMode("word")}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(filters.open)$("close-filters").click();if(!$("ai-search-panel").hidden)$("ai-close").click()}});
-function viewStats(){switchTab("stats");mobile("detail");document.querySelector('[data-detail-tab="stats"]').focus({preventScroll:true})}
-$("expand-curve").onclick=viewStats;$("see-stats").onclick=viewStats;$("preview-curve").onclick=viewStats;
+function viewStats(mode="alternativas"){switchTab("stats",mode);mobile("detail");document.querySelector('[data-detail-tab="stats"]').focus({preventScroll:true})}
+$("expand-curve").onclick=()=>viewStats(miniCurve);$("see-stats").onclick=()=>viewStats();$("preview-curve").onclick=()=>viewStats(miniCurve);
+for(const b of document.querySelectorAll("[data-mini-curve]"))b.onclick=()=>{miniCurve=b.dataset.miniCurve;if(current)renderMini(current.question)};
+for(const b of document.querySelectorAll("[data-stats-curve]"))b.onclick=()=>{statsCurve=b.dataset.statsCurve;renderChart()};
 $("clear-exam").onclick=()=>{if(cart.length&&confirm("Remover todas as questões da prova? As edições locais serão mantidas.")){cart=[];persist();renderCart();renderList();if(current)renderAddButton(current.question)}};
 $("sort-exam").onchange=()=>orderCart($("sort-exam").value);$("exam-title").oninput=()=>{settings.title=$("exam-title").value;persist()};
 for(const id of ["curve-width","curve-den","curve-note","show-cci"])$(id).oninput=renderChart;$("curve-chart").onclick=e=>{if(!chartScale)return;const rect=$("curve-chart").getBoundingClientRect(),v=(e.clientX-rect.left)/rect.width*720,m=chartScale;const n=Math.min(1999,Math.max(-100,Math.round(m.min+(v-m.X0)/m.W*(m.max-m.min))));$("curve-note").value=n;renderChart()};

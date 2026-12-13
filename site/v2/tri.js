@@ -30,6 +30,9 @@ export function showParameters(q,d){
  el('c-meter').style.setProperty('--fill',valid&&Number.isFinite(t.c_chute)?Math.min(100,Math.max(0,t.c_chute*100))+'%':'0%');
  el('b-label').textContent='b = '+num(valid?t.b_dificuldade:null,3);
  const help={
+  cci:['Curva característica do item (CCI)','Probabilidade de acerto por proficiência',
+   'A curva característica do item mostra a probabilidade de um candidato acertar a questão em cada nível de proficiência. No ENEM, ela é estimada pela Teoria de Resposta ao Item (TRI), a partir da discriminação (a), da dificuldade (b) e do limite de acerto casual (c).',
+   'Escolha uma proficiência no eixo horizontal e observe a altura da área preenchida. Por exemplo, se a curva estiver em 80% aos 700 pontos, o modelo estima 80% de chance de acerto nessa proficiência. As curvas de A a E mostram as marcações realmente observadas nos microdados. É possível sobrepor a CCI a essas curvas para comparar as frequências observadas com a estimativa do modelo.'],
   a:['Discriminação',num(valid?t.a_discriminacao:null,3)+(a?' · '+a.label:''),
    'Indica quanto a chance de acertar muda perto da dificuldade da questão. Um valor maior produz uma curva mais inclinada, mantendo os outros parâmetros iguais.',
    a?'Comparamos '+a.total+' itens com parâmetro válido de '+q.area+' em '+q.ano+'. Dividimos os valores de a em cinco faixas de frequência, de muito baixa a muito alta. É uma comparação do banco. Uma discriminação baixa, sozinha, não invalida o item.':'Sem dados para comparar esta questão com as demais.'],

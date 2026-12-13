@@ -330,3 +330,9 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
  .top-actions{gap:0}
  .curve-metrics small{font-size:.75rem}
 }
+
+/* Controles de leitura da CCI e das frequências. */
+.curve-switch,.curve-switch button{border-radius:0}
+.curve-switch{background:var(--soft);border-color:var(--line)}
+.curve-switch button[aria-pressed=true]{background:var(--accent);color:white}
+.cci-reading{border-left-width:5px}
