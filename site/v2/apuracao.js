@@ -1,3 +1,5 @@
+import {itemProprio,criarItemProprio} from "./prova-propria.js";
+import {tabela,normaliza} from "./planilhas.js";
 import {OPCOES,validarProposta,listaDescritores,idItemValido,fichaLocal} from "./descritores.js";
 
 const exigir=(cond,m)=>{if(!cond)throw Error(m)};
@@ -15,6 +17,11 @@ export function validarItens(itens){
  exigir(Array.isArray(itens)&&itens.length>0&&itens.length<=500,"Escolha uma prova de 1 a 500 questões.");
  const chaves=new Set(),vocab=new Map();
  return itens.map(q=>{
+  if(itemProprio(q)){
+   exigir(!chaves.has(q.chave)&&q.ficha?.chave===q.chave&&(q.ficha.gabarito===null||OPCOES.includes(q.ficha.gabarito))&&q.tri===null&&Number.isInteger(q.numero)&&q.numero>=1&&q.numero<=500,"Questão própria inválida ou repetida.");
+   chaves.add(q.chave);
+   return criarItemProprio(q.chave,q.ficha.gabarito,q.numero,typeof q.tema==="string"?q.tema.replace(/[\u0000-\u001f\u007f]/g," "):"")
+  }
   exigir(idItemValido(q?.chave)&&!chaves.has(q.chave)&&q.ficha?.chave===q.chave,"Identificador repetido ou questão inválida.");chaves.add(q.chave);
   const f=q.ficha,p=validarProposta(f);
   exigir(typeof f.ativo==="boolean"&&(!f.ativo||f.gabarito!==null)&&["local","revisada","pendente"].includes(f.origem),"Confira o estado da questão.");
@@ -30,6 +37,7 @@ export function validarItens(itens){
 }
 export function remapear(itens){
  return validarItens(itens.map(q=>{
+  if(itemProprio(q))return q;
   const [ano,area,id]=q.chave.split("/"),f=q.ficha;
   const novo=fichaLocal({ano,area,id,gabarito:f.gabarito,anulado_ou_abandonado:!f.ativo,habilidade:f.habilidade?.codigo.split(".H")[1]},f.habilidade?.texto);
   return novo.origem==="pendente"?q:{...q,ficha:novo}
@@ -53,19 +61,19 @@ function conferirRespostas(linhas,n){
 }
 export function lerRespostas(s,n){
  exigir(typeof s==="string"&&s.length<10000000,"Planilha grande demais.");
- const lines=s.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n").split("\n").filter(x=>x.trim());
- exigir(lines.length>=2,"Inclua o cabeçalho e ao menos um estudante.");
- const sep=["\t",";",","].find(x=>lines[0].includes(x));exigir(sep,"Use o modelo TSV ou CSV.");
- const split=x=>x.split(sep).map(v=>v.trim().replace(/^"([^"]*)"$/,"$1").trim());
- const head=split(lines.shift()).map(v=>v.toUpperCase()),expected=cabecalho(n).map(v=>v.toUpperCase());
- const certeza=head.length===2*n+1;
+ const [raw,...lines]=tabela(s);
+ const head=raw.map(normaliza).map((h,i)=>{
+  if(i===0&&["idaluno","aluno","estudante","codigo","codigoaluno","id","idestudante"].includes(h))return "ID_ALUNO";
+  const m=h.match(/^(q|questao|quest|c|certeza|d|graudecerteza)0*(\d+)$/);
+  if(!m)return h.toUpperCase();
+  return (["q","questao","quest"].includes(m[1])?"Q":"C")+String(Number(m[2])).padStart(2,"0")
+ });
+ const expected=cabecalho(n).map(v=>v.toUpperCase()),certeza=head.length===2*n+1;
  if(certeza)expected.push(...expected.slice(1).map(x=>x.replace("Q","C")));
- exigir(head.join("|")===expected.join("|"),"Cabeçalho ou ordem incompatível com as "+n+" questões. Baixe o modelo desta prova.");
- return conferirRespostas(lines.map((line,i)=>{
-  const [id,...cells]=split(line);
-  exigir(cells.length===head.length-1,"Confira o número de colunas na linha "+(i+2)+".");
-  return {id,respostas:cells.slice(0,n),certeza:certeza?cells.slice(n).map(x=>x===""?null:/^[0-3]$/.test(x)?Number(x):NaN):null}
- }),n)
+ exigir(head.join("|")===expected.join("|"),"Cabeçalho ou ordem incompatível com as "+n+" questões. Use o modelo ou o prompt para organizar a planilha.");
+ return conferirRespostas(lines.map(([id,...cells])=>({
+  id,respostas:cells.slice(0,n),certeza:certeza?cells.slice(n).map(x=>x===""?null:/^[0-3]$/.test(x)?Number(x):NaN):null
+ })),n)
 }
 export function validarAvaliacao(x){
  const itens=validarItens(x?.itens),data=x.data;
@@ -132,6 +140,7 @@ export function estimativas(prova,id){
  const aluno=prova.alunos.find(a=>a.id===id);if(!aluno)return [];
  const areas=new Map();
  prova.itens.forEach((q,i)=>{
+  if(itemProprio(q))return;
   const area=q.chave.split("/")[1],r=aluno.respostas[i];
   if(!areas.has(area))areas.set(area,new Map());
   if(q.tri&&valida(q,r))areas.get(area).set(identidade(q),[...q.tri,q.ficha.gabarito===r])

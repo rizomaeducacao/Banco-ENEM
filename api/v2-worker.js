@@ -2,16 +2,16 @@ import {descrever,BASE_FICHAS} from "../site/v2/descritores.js";
 // API v2, independente da API legada. GET e dados agregados exclusivamente.
 import {annotateDiscrimination} from "../site/v2/tri.js";
 import {skillText,difficulty} from "../site/v2/pedagogy.js";
-const CONTENT="https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/content/microdados-v2/dados";
+const CONTENT="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/content/microdados-v2/dados";
 const VALID = "validado_inep";
 const PUBLIC=new Set([VALID,"validado_inep_parcial"]);
 const quality=(q,v,a)=>q.qualidade_area||v.qualidade_areas?.[a]||{status:v.status===VALID?VALID:"requer_revisao"};
-const DEFAULT_DATA = "https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/data/microdados-v2/dados/v2";
-const DEFAULT_REF = "https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/codex/microdados-v2/dados/v2-referencia";
-const DEFAULT_BOOKLETS="https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/codex/microdados-v2/dados/v2-cadernos";
+const DEFAULT_DATA = "https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2";
+const DEFAULT_REF = "https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/codex/microdados-v2/dados/v2-referencia";
+const DEFAULT_BOOKLETS="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/codex/microdados-v2/dados/v2-cadernos";
 const AREAS = ["CH","LC","CN","MT"], LETTERS = ["A","B","C","D","E"], WIDTHS = [1,5,10,25,50];
 const CORS = {"access-control-allow-origin":"*","access-control-allow-methods":"GET, OPTIONS","access-control-allow-headers":"Content-Type","content-type":"application/json; charset=utf-8"};
-const json = (body,status=200) => new Response(JSON.stringify(body), {status,headers:{...CORS,"cache-control":status===200?"public,max-age=300":"no-store"}});
+const json = (body,status=200) => new Response(JSON.stringify(body).replaceAll("https://raw.githubusercontent.com/rizomaeducacao/ENEM/","https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/"), {status,headers:{...CORS,"cache-control":status===200?"public,max-age=300":"no-store"}});
 class APIError extends Error {constructor(status,message){super(message);this.status=status}}
 function integer(value,lo,hi,label,defaultValue) {
   if(value===null && defaultValue!==undefined)return defaultValue;

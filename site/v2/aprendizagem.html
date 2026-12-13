@@ -10,8 +10,12 @@
  <nav aria-label="Seções do portal"><a href="./banco.html" data-portal="banco">Questões</a><a href="./integrar.html" data-portal="integrar">API e IA</a><a href="./?visual=internacional" data-trocar-visual>Visual tipográfico</a><button id="abrir-arquivos">Meus dados</button></nav>
 </header>
 <main>
- <div class="page-head"><div><h1>Aprendizagem<span>.</span></h1><p class="page-description">Acompanhe as respostas, a proficiência e as evidências de aprendizagem da turma.</p></div><button id="novo" class="primary"><b>+</b> Lançar respostas</button></div>
- <div class="mode" id="mode"><strong>Demonstração</strong><span>Respostas fictícias em questões reais. Abra sua prova para começar.</span></div>
+ <div class="page-head"><div><h1>Aprendizagem<span>.</span></h1><p class="page-description">Acompanhe as respostas, a proficiência e as evidências de aprendizagem da turma.</p></div><div class="head-actions"><button id="abrir-ia" class="copy-btn">Analisar com IA</button><button id="novo" class="primary"><b>+</b> Nova avaliação</button></div></div>
+ <div class="mode" id="mode"><strong>Demonstração</strong><span>Explore um exemplo com respostas fictícias.</span></div>
+ <section class="inicio-avaliacao" id="primeira-avaliacao">
+  <div><h2>Como está a aprendizagem da sua turma?</h2><p>Escolha uma prova, cole ou importe as respostas e veja os resultados por estudante e questão.</p></div>
+  <ol><li><b>1</b> Escolher a prova</li><li><b>2</b> Importar respostas</li><li><b>3</b> Ver resultados</li></ol>
+ </section>
  <p role="status" id="msg"></p>
  <div class="selectors">
   <label>Turma<select id="turma"></select></label>
@@ -36,30 +40,67 @@
 </main>
 <footer><span>Banco ENEM / Portal do professor</span><a href="./integrar.html#descritores" data-portal="integrar">API e documentação</a></footer>
 <dialog id="lancar" aria-labelledby="titulo-lancar">
- <div class="modal-top"><h2 id="titulo-lancar">Lançar respostas</h2><button data-fechar>Fechar</button></div>
+ <div class="modal-top"><h2 id="titulo-lancar">Nova avaliação</h2><button data-fechar>Fechar</button></div>
  <div class="corpo">
-  <div class="acoes"><button id="usar-banco">Usar minha prova</button><button id="usar-json">Abrir prova.json</button><input type="file" id="json" accept=".json" hidden><a href="./banco.html" data-portal="banco" target="_blank" rel="noopener noreferrer">Montar prova</a></div>
-  <div id="origem"></div>
-  <div id="dados" hidden>
-   <div class="campos"><label>Turma<input id="grupo" placeholder="Código da turma" maxlength="48" list="turmas" autocomplete="off"></label><datalist id="turmas"></datalist>
-    <label>Data<input id="dia" type="date"></label><label>Nome da avaliação<input id="nome" maxlength="80"></label></div>
-   <div class="acoes switch"><button id="por-mao" aria-pressed="true">Digitar</button><button id="por-arquivo" aria-pressed="false">Importar planilha</button></div>
-   <p>Use códigos de aluno. Mantenha os mesmos códigos e a mesma turma para acompanhar a evolução.</p>
-   <div id="manual">
+  <section class="passo" id="passo-prova">
+   <div class="step-title"><span>1</span><div><h3>Qual prova você aplicou?</h3><p>Escolha uma das opções para definir as questões e o gabarito.</p></div></div>
+   <div id="origem" class="prova-selecionada"></div>
+   <div id="fontes-prova">
+    <div class="source-options">
+     <button id="usar-banco"><strong>Minha prova do Banco ENEM</strong><small id="cart-info">Use as questões selecionadas no banco.</small></button>
+     <button id="usar-json"><strong>Importar prova ou gabarito</strong><small>PDF, CSV, TSV, TXT ou arquivo do Banco ENEM.</small></button>
+     <button id="usar-gabarito"><strong>Digitar ou colar gabarito</strong><small>Serve também para uma prova própria.</small></button>
+    </div>
+    <input type="file" id="json" accept=".pdf,.json,.csv,.tsv,.txt" hidden>
+    <a class="link" href="./banco.html" data-portal="banco" target="_blank" rel="noopener noreferrer">Montar uma nova prova no banco</a>
+   </div>
+   <button class="link" id="trocar-prova" hidden>Escolher outra prova</button>
+   <div id="importar-prova" hidden>
+    <div class="subpanel">
+     <h4 id="titulo-importar">Cole o gabarito ou a planilha da prova</h4>
+     <p id="status-prova">Exemplo: A B C D E. Também aceitamos CSV com ordem e gabarito.</p>
+     <details id="pdf-texto" hidden><summary>Texto extraído do PDF</summary><textarea id="texto-pdf" rows="6" readonly aria-label="Texto extraído"></textarea></details>
+     <label>Gabarito ou CSV<textarea id="gabarito-texto" rows="4" spellcheck="false" placeholder="A B C D E"></textarea></label>
+     <div class="acoes"><button class="primary" id="confirmar-gabarito">Conferir questões</button><button id="modelo-prova">Baixar modelo de prova</button></div>
+     <details class="prompt-box"><summary>Preparar uma prova com IA</summary><p>Envie a prova e o gabarito a uma IA de sua preferência, junto com o prompt. Cole aqui o CSV retornado.</p><pre id="prompt-prova"></pre><button class="copy-btn" id="copiar-prova">Copiar prompt</button><span role="status" id="copiado-prova"></span></details>
+    </div>
+   </div>
+  </section>
+  <section class="passo" id="dados" hidden>
+   <div class="step-title"><span>2</span><div><h3>Importe as respostas da turma</h3><p>Uma linha por estudante, uma coluna por questão.</p></div></div>
+   <div class="campos"><label>Turma<input id="grupo" placeholder="Ex.: 301" maxlength="48" list="turmas" autocomplete="off"></label><datalist id="turmas"></datalist>
+    <label>Data<input id="dia" type="date"></label><label>Nome da avaliação<input id="nome" maxlength="80" placeholder="Ex.: Avaliação de Geografia"></label></div>
+   <div class="acoes switch"><button id="por-arquivo" aria-pressed="true">Colar ou importar planilha</button><button id="por-mao" aria-pressed="false">Digitar respostas</button></div>
+   <div id="planilha">
+    <div class="acoes"><button id="ler">Abrir CSV ou TSV</button><button id="modelo">Baixar planilha modelo</button><input type="file" id="arquivo" accept=".tsv,.csv,.txt" hidden></div>
+    <label>Ou cole aqui os dados da planilha<textarea id="texto" rows="5" spellcheck="false"></textarea></label>
+    <p id="previa-respostas" role="status" class="preview-msg">Inclua o cabeçalho e as respostas.</p>
+    <details class="prompt-box"><summary>Minha planilha está em outro formato</summary>
+     <p>Copie o prompt abaixo e envie à sua IA com os dados já sem nomes ou matrículas. Depois, cole a planilha convertida acima.</p>
+     <pre id="prompt-respostas"></pre><button class="copy-btn" id="copiar-respostas">Copiar prompt</button><span role="status" id="copiado-respostas"></span>
+    </details>
+   </div>
+   <div id="manual" hidden>
     <div class="table-scroll"><table><thead id="colunas"></thead><tbody id="linhas"></tbody></table></div>
     <button class="link" id="outra-linha">+ Adicionar estudante</button>
    </div>
-   <div id="planilha" hidden>
-    <div class="acoes"><button id="modelo">Baixar modelo TSV</button><button id="ler">Abrir TSV ou CSV</button><input type="file" id="arquivo" accept=".tsv,.csv,.txt" hidden></div>
-    <label>Ou cole a planilha com o cabeçalho<textarea id="texto" rows="6" spellcheck="false"></textarea></label>
-    <p>Use tabulação, ponto e vírgula ou vírgula. Confira a ordem das questões. Colunas opcionais C01, C02… no final aceitam grau de certeza de 0 a 3, sem alterar os cálculos.</p>
-   </div>
-   <p>A–E para resposta única, vazio para branco e * para marcação múltipla.</p>
-   <label class="check"><input type="checkbox" id="guardar">Manter o histórico neste navegador depois de fechar a página</label>
-   <p>Em computador compartilhado, deixe desmarcado e baixe uma cópia em Meus dados. As respostas ficam neste dispositivo.</p>
-  </div>
+   <p class="dica-resposta">Use códigos de estudante, as letras A–E, célula vazia para branco e * para múltiplas marcações.</p>
+   <details class="info storage-options"><summary>Guardar nesta máquina e opções avançadas</summary>
+    <label class="check"><input type="checkbox" id="guardar">Manter o histórico neste navegador depois de fechar a página</label>
+    <p>Em computador compartilhado, deixe desmarcado e baixe uma cópia em Meus dados. Use os mesmos códigos para acompanhar a evolução. Graus de certeza de 0 a 3 são opcionais.</p>
+   </details>
+  </section>
  </div>
- <div class="modal-bottom"><p role="alert" id="erro"></p><button class="primary" id="salvar" disabled>Ver resultados</button></div>
+ <div class="modal-bottom"><div><p class="footer-note" id="proximo-passo">Escolha a prova para começar.</p><p role="alert" id="erro"></p></div><button class="primary" id="salvar" disabled>3 · Ver resultados</button></div>
+</dialog>
+<dialog id="analise-ia" aria-labelledby="titulo-ia">
+ <div class="modal-top"><h2 id="titulo-ia">Análise dos resultados com IA</h2><button data-fechar>Fechar</button></div>
+ <div class="corpo">
+  <p id="ia-escopo"></p>
+  <section class="subpanel"><h3>1. Baixe os dados</h3><p>O arquivo reúne os acertos, as marcações por questão, evidências disponíveis e o histórico. Não inclui nomes, códigos de estudantes ou respostas individuais identificadas.</p><button class="copy-btn" id="baixar-ia">Baixar dados da análise</button></section>
+  <section class="subpanel"><h3>2. Copie o prompt</h3><p>Abra sua IA de preferência, anexe o arquivo e cole este texto. Se precisar, anexe também a prova sem dados pessoais dos estudantes.</p><pre id="prompt-analise"></pre><button class="copy-btn" id="copiar-analise">Copiar prompt de análise</button><button class="copy-btn" id="copiar-tudo">Copiar prompt e dados juntos</button><p role="status" id="copiado-analise"></p></section>
+  <p>Confira as conclusões da IA antes de usá-las no planejamento. A avaliação é um ponto de partida para investigar a aprendizagem.</p>
+ </div>
 </dialog>
 <dialog id="arquivos" aria-labelledby="titulo-arq">
  <div class="modal-top"><h2 id="titulo-arq">Meus dados</h2><button data-fechar>Fechar</button></div>
@@ -67,7 +108,7 @@
   <h3>Histórico de avaliações</h3><p id="memoria"></p><p>O arquivo de histórico contém os códigos, as marcações e as fichas. Guarde-o em local privado. A importação soma novas avaliações e pede confirmação antes de substituir registros coincidentes.</p>
   <div class="acoes"><button id="backup">Baixar histórico</button><button id="recuperar">Importar histórico</button><input type="file" id="voltar" accept=".json" hidden></div>
   <h3>Avaliação selecionada</h3><div class="acoes"><button id="relatorio">Baixar resultados TSV</button><button id="extrato">Evidências TSV</button><button id="corrigir">Editar respostas</button></div>
-  <div class="acoes"><button id="compacto">Resumo numérico JSON</button></div>
+  <div class="acoes"><button id="compacto">Exportar resumo por descritor</button></div>
   <p id="sobre-resumo"></p>
   <p>Se preencheu fichas depois da aplicação, faça uma cópia do histórico antes de recalcular esta avaliação com as fichas disponíveis.</p>
   <div class="acoes"><button id="recalcular">Atualizar fichas desta prova</button><button id="apagar" class="perigo">Excluir avaliação</button><button id="limpar" class="perigo">Apagar histórico local</button></div>

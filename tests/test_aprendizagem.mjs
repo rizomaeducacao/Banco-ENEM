@@ -103,3 +103,20 @@ test("resumo numérico usa somente sinais até o corte, sem identificação ou t
  assert.doesNotMatch(JSON.stringify(r),/PRIVADO|S1|respostas|turma|hipotese/);
  assert.deepEqual(resumoNumerico([a,b],b).descritores[0],["TESTE_1",0,3,0,3,2])
 });
+
+test("prova própria importada por gabarito ou planilha, inclusive anulação",async()=>{
+ const {lerGabarito,montarItens,gabaritoPDF,dadosAnalise}=await import("../site/v2/importacao.js");
+ const rows=lerGabarito('ordem;gabarito;ano;area;id;tema\n1;B;;;;"Rios; clima"\n2;D;;;;Relevo\n3;X;;;;Anulada');
+ assert.equal(rows[0].tema,"Rios; clima");
+ assert.equal(gabaritoPDF("Prova\nGabarito:\n1 - B\n2 - D\n3 - X"),"B D X");
+ assert.equal(gabaritoPDF("Questão 1\nA B C"),"");
+ assert.throws(()=>lerGabarito("ordem,gabarito\n1,A\n3,C"));
+ const itens=await montarItens(rows);
+ const [p]=validarHistorico({versao:1,avaliacoes:[{turma:"T",nome:"P",data:"2026-12-13",itens,alunos:lerRespostas("Aluno;Questão 1;Q2;Q03\nE01;B;D;A\nE02;B;;",3)}]});
+ assert.equal(desempenho(p).acertos,3);assert.equal(desempenho(p).excluidas,2);
+ assert.deepEqual(estimativas(p,"E01"),[]);assert.deepEqual(remapear(p.itens),p.itens);
+ const analise=dadosAnalise([p],p);
+ assert.equal(analise.questoes.length,3);assert.equal(analise.questoes[0].referencia_enem,null);
+ assert.doesNotMatch(JSON.stringify(analise),/E01|E02/);
+ assert.equal(analise.distribuicao_de_acertos.estudantes.reduce((a,b)=>a+b,0),2);
+});

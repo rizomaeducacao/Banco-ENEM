@@ -1,3 +1,4 @@
+import {itemProprio} from "./prova-propria.js";
 import {urlPortal} from "./navegacao.js";
 import {OPCOES,listaDescritores} from "./descritores.js";
 import {desempenho,evidencias,estimativas} from "./apuracao.js";
@@ -11,6 +12,7 @@ function barra(n,t,c=""){
  const b=node("span",null,"barra "+c),v=node("span");v.style.width=t?n*100/t+"%":"0%";b.append(v);b.setAttribute("aria-hidden","true");return b
 }
 export function rotulo(q){
+ if(itemProprio(q))return "Questão própria · "+q.numero;
  const [ano,area,id]=q.chave.split("/");return area+" "+ano+" · "+(q.numero?"Q"+q.numero:"#"+id)
 }
 function linkItem(q,t,aba=""){
@@ -38,7 +40,7 @@ function questoes(box,p,r,id){
   const {n,k,counts}=r.itens[i],f=q.ficha,a=aluno?.respostas[i],ds=listaDescritores(f);
   const wrap=node("details",null,"item"),sum=node("summary"),item=node("div",null,"origem");
   const estado=!f.ativo?"Excluída":!aluno?pc(k,n):a==="*"?"Múltipla":!a?"Branco":a+" · "+(k?"Acerto":"Erro");
-  const titulo=f.principal?.texto||f.habilidade?.codigo||q.chave.split("/")[1];
+  const titulo=itemProprio(q)?q.tema||"Questão própria":f.principal?.texto||f.habilidade?.codigo||q.chave.split("/")[1];
   item.append(node("strong",titulo),node("small",rotulo(q)));
   sum.append(node("span",numero(i),"num"),item,barra(k,n,k===0&&aluno?"sem":""),node("b",estado,aluno&&n&&!k?"erro":""),node("span","+","mais"));
   const corpo=node("div",null,"conteudo");
@@ -59,8 +61,8 @@ function questoes(box,p,r,id){
    linha.append(signo);corpo.append(linha)
   }
   if(f.verificar)corpo.append(node("p","Para verificar · "+f.verificar));
-  if(f.origem==="pendente")corpo.append(node("p","A ficha ainda está em branco. Nenhuma hipótese foi atribuída."));
-  const acoes=node("div",null,"acoes");acoes.append(linkItem(q,"Enunciado"),linkItem(q,"Ficha da questão","descritores"));corpo.append(acoes);
+  if(!itemProprio(q)&&f.origem==="pendente")corpo.append(node("p","A ficha ainda está em branco. Nenhuma hipótese foi atribuída."));
+  if(!itemProprio(q)){const acoes=node("div",null,"acoes");acoes.append(linkItem(q,"Enunciado"),linkItem(q,"Ficha da questão","descritores"));corpo.append(acoes)}
   wrap.append(sum,corpo);box.append(wrap)
  })
 }
@@ -69,7 +71,7 @@ function dominio(box,p,anteriores,id){
  heading(box,"Evidências acumuladas","Até "+dia(p)+" · Última resposta válida por questão e estudante. O índice de 0 a 10 exige sinais em pelo menos três itens distintos.");
  if(!grupos.length){
   const empty=node("div",null,"empty");
-  empty.append(node("h3","Ainda sem evidências por descritor"),node("p","Abra uma ficha no banco. Preencha os descritores e escolha os sinais de cada alternativa. Depois, em Meus dados, atualize as fichas da prova aplicada."));
+  empty.append(node("h3","Ainda sem evidências por descritor"),node("p",p.itens.every(itemProprio)?"Os resultados de uma prova própria estão na aba Questões. Para usar descritores do acervo, importe itens do ENEM com seus códigos.":"Abra uma ficha no banco. Preencha os descritores e escolha os sinais de cada alternativa. Depois, em Meus dados, atualize as fichas da prova aplicada."));
   box.append(empty)
  }
  const etapas=anteriores.filter(a=>a.turma===p.turma&&(!id||a.alunos.some(x=>x.id===id)));
@@ -94,7 +96,7 @@ function dominio(box,p,anteriores,id){
   }
   nota.append(node("strong",g.indice===null?"—":indice(g.indice)+" / 10"),barra(g.indice||0,10));row.append(t,nota);box.append(row)
  }
- const faltam=p.itens.filter(q=>!q.ficha.principal);
+ const faltam=p.itens.filter(q=>!itemProprio(q)&&!q.ficha.principal);
  if(faltam.length){
   const menu=node("details",null,"info"),links=node("div",null,"acoes");
   menu.append(node("summary",faltam.length+" questões sem descritor principal nesta prova"));
@@ -104,6 +106,7 @@ function dominio(box,p,anteriores,id){
 }
 function proficiencia(box,p,id,select){
  heading(box,"Proficiência por área","Estimativa exploratória com intervalo de 90%. São necessárias cinco respostas válidas em itens distintos com parâmetros TRI na mesma área. Não corresponde à nota oficial.");
+ if(p.itens.every(itemProprio)){box.append(node("div","Esta prova usa um gabarito próprio. Consulte os acertos por questão; vincule itens do ENEM para estimar proficiência.","empty"));return}
  for(const a of p.alunos){
   if(id&&a.id!==id)continue;
   for(const e of estimativas(p,a.id)){

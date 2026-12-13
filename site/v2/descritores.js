@@ -3,7 +3,7 @@ export const OPCOES=[..."ABCDE"];
 export const chaveItem=q=>[q.ano,q.area,q.id].join("/");
 export const idItemValido=k=>typeof k==="string"&&/^20[0-9]{2}\/(CH|LC|CN|MT)\/[\da-zA-Z-]{1,80}$/.test(k);
 export const PREFIXO_FICHA="enem-ficha-1:";
-export const BASE_FICHAS="https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/codex/microdados-v2/site/v2";
+export const BASE_FICHAS="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/codex/microdados-v2/site/v2";
 const campoFicha=(x,n)=>{
  if(x==null||x==="")return null;
  if(typeof x!=="string"||x.length>n||/[\u0000-\u001f\u007f]/.test(x))throw Error("Use uma linha por campo e respeite os limites de tamanho.");
@@ -93,7 +93,7 @@ export function vocabulario(){
 }
 export function linkProposta(p){
  const ficha=validarProposta(p),titulo="[Ficha] "+ficha.chave;
- const base="https://github.com/rizomaeducacao/ENEM/issues/new?title="+encodeURIComponent(titulo);
+ const base="https://github.com/rizomaeducacao/Banco-ENEM/issues/new?title="+encodeURIComponent(titulo);
  const corpo="Proposta de revisão pedagógica. Conferir enunciado e gabarito antes de integrar.\n\n~~~json\n"+JSON.stringify(ficha)+"\n~~~";
  const url=base+"&body="+encodeURIComponent(corpo);
  return {url:url.length<6500?url:base,copiar:url.length>=6500,corpo}

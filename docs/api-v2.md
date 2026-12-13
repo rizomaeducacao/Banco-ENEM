@@ -5,7 +5,7 @@
 A base validada pode ser consumida sem servidor intermediário, diretamente
 dos JSONs versionados em GitHub:
 
-Base: `https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/data/microdados-v2/dados/v2`
+Base: `https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2`
 
 - `/indice.json`: edições validadas e total de itens.
 - `/{ano}/manifest.json`: proveniência, auditoria, cobertura.

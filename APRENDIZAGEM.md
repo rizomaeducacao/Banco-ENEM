@@ -1,6 +1,12 @@
 # Aprendizagem no Banco ENEM
 
-[Abrir o painel](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Abrir uma ficha no banco](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?ano=2025&area=CH&id=141102&aba=descritores) · [Revisar propostas no GitHub](https://github.com/rizomaeducacao/ENEM/issues?q=is%3Aissue%20is%3Aopen%20%22%5BFicha%5D%22%20in%3Atitle)
+[Abrir o painel](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Abrir uma ficha no banco](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?ano=2025&area=CH&id=141102&aba=descritores) · [Revisar propostas no GitHub](https://github.com/rizomaeducacao/Banco-ENEM/issues?q=is%3Aissue%20is%3Aopen%20%22%5BFicha%5D%22%20in%3Atitle)
+
+## Começar uma avaliação
+
+Na página Aprendizagem, escolha **Nova avaliação**. A prova selecionada no banco fica pronta para uso. Escolha outra prova para importar CSV/TSV, o arquivo de avaliação do banco, um PDF com texto selecionável ou colar um gabarito simples. Revise a ordem e as alternativas corretas antes de avaliar. PDFs sem gabarito legível podem ser preparados com o prompt disponível na importação. Questões próprias têm estatísticas de acerto, mas só os itens ENEM vinculados a parâmetros válidos permitem estimar proficiência.
+
+Cole a planilha de respostas diretamente, abra CSV/TSV ou baixe o modelo. O prompt de conversão é ajustado à quantidade de questões. Em **Analisar com IA**, copie o prompt de análise e baixe os dados do recorte selecionado, sem identificadores de estudantes, ou copie os dois juntos.
 
 ## Comece pela prova
 
@@ -68,7 +74,7 @@ O resumo traz a ordem dos campos em `colunas`. O índice fica nulo quando há po
 ## Propostas públicas e revisão
 
 1. Após salvar uma ficha, escolha **Propor revisão pelo GitHub**. Confira o texto da prévia e remova qualquer informação sobre pessoas ou turmas. O portal só monta o rascunho com os campos pedagógicos. Para propostas longas, copie o texto com o botão e cole na issue.
-2. Abra o GitHub, entre com a sua conta e confirme a publicação. O texto e o seu usuário ficarão públicos. A proposta pode ser discutida na [fila de issues](https://github.com/rizomaeducacao/ENEM/issues). Abrir o rascunho não altera o acervo.
+2. Abra o GitHub, entre com a sua conta e confirme a publicação. O texto e o seu usuário ficarão públicos. A proposta pode ser discutida na [fila de issues](https://github.com/rizomaeducacao/Banco-ENEM/issues). Abrir o rascunho não altera o acervo.
 3. A manutenção confere o item, as hipóteses, os sinais e o gabarito. O [catálogo de fichas revisadas](site/v2/fichas.json) é um objeto JSON indexado por `ano/area/id`. Quem tem permissão pode editar o arquivo no GitHub, usando a chave da proposta e seu objeto JSON como valor. A revisão pode passar por pull request. Só a versão integrada ao ramo `codex/microdados-v2` é lida como pública.
 4. Para revisão local, o script abaixo lê uma issue pública pelo número ou um arquivo de fichas, compara as versões e confere códigos, dimensões, sinal e gabarito contra o índice publicado. Substitua 123 pelo número real. A primeira execução é só uma simulação.
 

@@ -77,7 +77,7 @@ A integração pessoal do proprietário do site usa o servidor MCP hospedado em 
 Qualquer pessoa pode executar a versão local com Node.js 22 ou superior e acesso à internet. O servidor usa a entrada e a saída padrão e consulta os arquivos públicos no GitHub. Dispensa chave, cadastro e instalação dos pacotes do portal.
 
 ```sh
-git clone --depth 1 --branch codex/microdados-v2 https://github.com/rizomaeducacao/ENEM.git banco-enem
+git clone --depth 1 --branch codex/microdados-v2 https://github.com/rizomaeducacao/Banco-ENEM.git banco-enem
 cd banco-enem
 node api/mcp.mjs
 ```
@@ -108,4 +108,4 @@ As consultas são de leitura de dados públicos agregados. O servidor não acess
 
 - [Inep · provas e gabaritos](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos) e [microdados](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem).
 - [Textos estruturados do enem.dev](https://github.com/yunger7/enem-api) e [Maritaca AI](https://huggingface.co/datasets/maritaca-ai/enem). Consulte a origem indicada em cada registro e as condições de uso das fontes.
-- [Índice de enunciados, imagens e prévias](https://github.com/rizomaeducacao/ENEM/tree/content/microdados-v2/dados/v2-conteudo/publicados) e [dados agregados por edição](https://github.com/rizomaeducacao/ENEM/tree/data/microdados-v2/dados/v2).
+- [Índice de enunciados, imagens e prévias](https://github.com/rizomaeducacao/Banco-ENEM/tree/content/microdados-v2/dados/v2-conteudo/publicados) e [dados agregados por edição](https://github.com/rizomaeducacao/Banco-ENEM/tree/data/microdados-v2/dados/v2).

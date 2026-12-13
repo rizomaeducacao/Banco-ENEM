@@ -105,7 +105,7 @@ def publish(args,commit,dev,hf):
     # per-item official source, including positions and answer agreement.
     official=Path('catalogo-inep')
     if not official.exists():
-        subprocess.run(['git','clone','--quiet','--depth=1','--single-branch','--branch','data/microdados-v2','https://github.com/rizomaeducacao/ENEM.git',str(official)],check=True)
+        subprocess.run(['git','clone','--quiet','--depth=1','--single-branch','--branch','data/microdados-v2','https://github.com/rizomaeducacao/Banco-ENEM.git',str(official)],check=True)
     official=official/'dados/v2' 
     for y in range(2009,2026):
         ref=json.loads((args.referencia/f'{y}.json').read_text());cand=forms(ref)

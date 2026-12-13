@@ -606,7 +606,7 @@ async function init(){
    else{page=Math.floor(idx/PAGE_SIZE);await openQuestion(filtered[idx],true);if(["stats","descritores","source"].includes(args.get("aba")))switchTab(args.get("aba"));$("question-list").querySelector(".active")?.scrollIntoView({block:"nearest"})}}
   if(args.get("busca")==="ia"){setSearchMode("ai");$("ai-query").focus({preventScroll:true})}
  }catch(e){showError("Acervo indisponível.",()=>location.reload())}
- $("repo-data-link").href="https://github.com/rizomaeducacao/ENEM/tree/data/microdados-v2/dados/v2";$("catalog-link").href=roots.reference+"/catalogo.csv";hydrateCart()
+ $("repo-data-link").href="https://github.com/rizomaeducacao/Banco-ENEM/tree/data/microdados-v2/dados/v2";$("catalog-link").href=roots.reference+"/catalogo.csv";hydrateCart()
 }
 $("year").onchange=()=>changeYear();
 $("area").onchange=()=>{refreshBankQuality();refreshThemeFilters();refreshSkills();applyFilters();if(filtered.length&&current?.question.area!==$("area").value&&$("area").value!=="all")openQuestion(filtered[0],false)};

@@ -15,7 +15,7 @@ async function obter(url){
 const issue=/^\d+$/.test(entrada);
 let recebidas;
 if(issue){
- const dado=await obter("https://api.github.com/repos/rizomaeducacao/ENEM/issues/"+entrada);
+ const dado=await obter("https://api.github.com/repos/rizomaeducacao/Banco-ENEM/issues/"+entrada);
  const trecho=dado.body?.match(/~~~json\s*([\s\S]+?)\s*~~~/);
  if(dado.pull_request||!trecho)throw Error("Use uma issue com um bloco de proposta do portal.");
  const p=validarProposta(JSON.parse(trecho[1]));
@@ -28,7 +28,7 @@ if(issue){
 const atual=validarCatalogo({...anterior,...recebidas}),indices=new Map();
 for(const [chave,f] of Object.entries(recebidas)){
  const [ano,area,id]=chave.split("/");
- if(!indices.has(ano))indices.set(ano,await obter("https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/data/microdados-v2/dados/v2/"+ano+"/indice.json"));
+ if(!indices.has(ano))indices.set(ano,await obter("https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2/"+ano+"/indice.json"));
  const item=indices.get(ano).areas?.[area]?.find(q=>String(q.id)===id);
  if(!item||f.gabarito!==(item.gabarito||null))throw Error("Revise a chave e o gabarito em "+chave);
  console.log(JSON.stringify({chave,publicada:anterior[chave]||null,recebida:f},null,2))

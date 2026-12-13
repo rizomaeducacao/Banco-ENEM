@@ -17,7 +17,7 @@ export function qualityNote(q){
  if(s===FULL)return coverage;
  return "Metadados de referência ainda sem validação com o acervo integral do INEP.";
 }
-const raw="https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/";
+const raw="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/";
 const config=globalThis.ENEM_V2_CONFIG||{};
 export const roots={
  data:config.data||raw+"data/microdados-v2/dados/v2",
@@ -32,7 +32,7 @@ export const roots={
 export const PROOFS="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos";
 const memo=new Map();
 export async function json(url,{optional=false}={}){
- if(!memo.has(url))memo.set(url,fetch(url).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).catch(e=>{memo.delete(url);throw e}));
+ if(!memo.has(url))memo.set(url,fetch(url).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.text().then(t=>JSON.parse(t.replaceAll("https://raw.githubusercontent.com/rizomaeducacao/ENEM/","https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/")))}).catch(e=>{memo.delete(url);throw e}));
  try{return await memo.get(url)}catch(e){if(optional)return null;throw e}
 }
 export const key=q=>[q.ano,q.area,q.id].join("/");
