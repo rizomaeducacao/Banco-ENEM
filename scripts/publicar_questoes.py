@@ -40,7 +40,7 @@ def pairs(inventory):
     for i,f in enumerate(fs[:-1]):
         if f['tipo']!='prova':continue
         s=plain(f['contexto'])
-        if re.search('ampliad|braile|libras|ledor|videoprova|digital',s):continue
+        if re.search('ampliad|braile|libras|ledor|videoprova',s):continue
         k=fs[i+1]
         if k['tipo']!='gabarito':continue
         url=f['url'];gab=k['url']
@@ -62,11 +62,14 @@ def from_pdf(data,candidates,y,items,out,inventory):
     with tempfile.TemporaryDirectory() as d:
         keypath=Path(d)/'gb.pdf';keypath.write_bytes(gb);keys=parse_gabarito(keypath)
         mapping={}
+        variant=0 if 'ingles' in url.lower() else 1 if 'espanhol' in url.lower() else None
         for a,start in blocks(y):
             for lang in ([0,1] if a=='LC' and y>2009 else [None]):
-                block={i:keys[start+i][lang if lang and i<5 else 0] for i in range(45) if start+i in keys and len(keys[start+i])>(lang if lang and i<5 else 0)}
+                if a=="LC" and variant is not None and lang!=variant:continue
+                def column(i):return 1 if lang and i<5 and variant is None else 0
+                block={i:keys[start+i][column(i)] for i in range(45) if start+i in keys and len(keys[start+i])>column(i)}
                 for i,(key,pos) in match(candidates,a,lang,block).items():
-                    if key not in items:mapping[(i+start,(lang or 0)+1 if i<5 else 1)]=(key,pos,block[i])
+                    if key not in items:mapping[(i+start,(lang or 0)+1 if i<5 and variant is None else 1)]=(key,pos,block[i])
         # Previously verified pilot pages also require the exact official file hash.
         pilot={(r["numero_caderno"],r["pagina"]):(k,r) for k,rs in inventory.get('referencias_itens',{}).items() for r in rs if r['pdf']==url and r['status']=='posicao_conferida_itens_inep' and k not in items}
         if not mapping and not pilot:return 0
@@ -78,7 +81,7 @@ def from_pdf(data,candidates,y,items,out,inventory):
                 num=r['numero'];pair=(num,r['ocorrencia'])
                 if pair not in mapping:continue
                 if counts[num]>1 and not (y>2009 and (1 if y>=2017 else 91)<=num<=(5 if y>=2017 else 95)):continue
-                if (1 if y>=2017 else 91)<=num<=(5 if y>=2017 else 95) and y>2009 and counts[num]!=2:continue
+                if (1 if y>=2017 else 91)<=num<=(5 if y>=2017 else 95) and y>2009 and counts[num]!=(2 if variant is None else 1):continue
                 key,pos,gabkey=mapping[pair]
                 if key in items:continue
                 if (num,r['pagina']) in pilot and counts[num]==1:
@@ -136,12 +139,18 @@ def publish(args,commit,dev,hf):
             group=re.sub(r'(?i)(cd|caderno)_?0?\d+.*|_0?\d+_(azul|rosa|branc.|amarel.|cinza|verde).*','',pv)
             groups[group].append((pv,gb))
         selected=list(dict.fromkeys(pair for g in groups.values() for pair in g[:1]))
-        if previous.exists():
-            # Retry alternative colors, days and applications only where a gap remains.
-            extra={2009:['dia2_caderno5'],2013:['D1_CD6.'],2016:['P2_05_','D2_CD13.','D2_CD14.'],
-                   2021:['PPL_D2_CD6.','PPL_D2_CD7.','impresso_D2_CD7.'],
-                   2025:['D3_CD1.','D3_CD2.','D1_CD3.','D2_CD7.','D5_CD4.','D6_CD6.']}
-            selected=[pair for pair in pairs(inv) if any(t.lower() in pair[0].lower() for t in extra.get(y,[]))]
+        # Alternate colors and applications resolve gaps from missing or unreadable PDFs.
+        extra={2009:['dia2_caderno5'],2010:['dia1_caderno2','dia2_caderno6'],
+               2013:['D1_CD6.'],2014:['terceira_aplicacao_D2_CD6.'],2016:['P2_05_','D2_CD13.','D2_CD14.'],
+               2017:['P2_02_','P2_06_','PPL_D1_CD4.','PPL_D2_CD8.'],
+               2020:['digital_D1_CD1_','digital_D2_CD5.','digital_D1_CD3_','digital_D2_CD6.'],
+               2021:['digital_D1_CD1_','digital_D2_CD5.','PPL_D2_CD6.','PPL_D2_CD7.','impresso_D2_CD7.'],
+               2025:['D3_CD1.','D3_CD2.','D1_CD3.','D2_CD7.','D5_CD4.','D6_CD6.']}
+        if previous.exists() and any(x.get("anterior") for x in items.values()):
+            selected=[]
+            if y in (2009,2013,2016,2025):extra[y]=[]
+            if y==2021:extra[y]=extra[y][:2]
+        selected=list(dict.fromkeys(selected+[pair for pair in pairs(inv) if any(t.lower() in pair[0].lower() for t in extra.get(y,[]))]))
         queue.append((y,cand,inv,items,selected))
         print(y,len(items),'estruturadas, pares para conferir',len(selected),flush=True)
     with futures.ThreadPoolExecutor(5) as pool:

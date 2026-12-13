@@ -1,4 +1,4 @@
-"""Vincula enunciados por identificador e publica a coleção pedagógica.
+"""Vincula enunciados por identificador e publica a coleção pedagógica, inclusive provas digitais.
 
 Cada bloco de 45 respostas precisa corresponder à sequência do catálogo; não se
 confia na disciplina informada pelo provedor, na cor isolada ou em um único gabarito.
