@@ -13,7 +13,7 @@ def forms(ref):
     for raw in ref["itens"]:
         q=dict(zip(ref["colunas"],raw))
         for code,n,lang,version in q["posicoes"]:
-            for l in ([0,1] if q["area"]=="LC" and lang is None else [lang]):
+            for l in ([0,1] if q["area"]=="LC" and lang is None and ref["ano"]>2009 else [lang]):
                 grouped[(q["area"],code,version,l)][n]=q
     return [(a,c,l,sorted(d.items())) for (a,c,v,l),d in grouped.items() if len(d)==45]
 def match(candidates,area,lang,keys):
@@ -33,6 +33,7 @@ def match(candidates,area,lang,keys):
         out[i]=(area+'/'+q["id"],[dict(co_prova=c,posicao_inep=rs[i][0]) for c,rs in best])
     return out
 def blocks(y):
+    if y==2009:return [("CN",1),("CH",46),("LC",91),("MT",136)]
     return [('LC',1),('CH',46),('CN',91),('MT',136)] if y>=2017 else [('CH',1),('CN',46),('LC',91),('MT',136)]
 def pairs(inventory):
     fs=inventory['arquivos']
@@ -52,8 +53,10 @@ def download(pair):
             if b'%PDF' not in data[:256]:raise ValueError('sem PDF')
             return data
     url,gab=pair
-    try:return url,gab,read(gab),read(url)
-    except Exception as e:print('PDF indisponível',url,str(e)[:70],flush=True);return None
+    for attempt in range(2):
+        try:return url,gab,read(gab),read(url)
+        except Exception as e:print('Tentativa',attempt+1,url,str(e)[:70],flush=True)
+    return None
 def from_pdf(data,candidates,y,items,out,inventory):
     url,gab,gb,pv=data
     with tempfile.TemporaryDirectory() as d:
@@ -95,10 +98,20 @@ def from_pdf(data,candidates,y,items,out,inventory):
 def publish(args,commit,dev,hf):
     out=args.saida/'publicados';out.mkdir(parents=True,exist_ok=True)
     summary=[]; queue=[]
+    # The mirror proposes correspondences. Gate every publication on the actual
+    # per-item official source, including positions and answer agreement.
+    official=Path('catalogo-inep')
+    if not official.exists():
+        subprocess.run(['git','clone','--quiet','--depth=1','--single-branch','--branch','data/microdados-v2','https://github.com/rizomaeducacao/ENEM.git',str(official)],check=True)
+    official=official/'dados/v2' 
     for y in range(2009,2026):
         ref=json.loads((args.referencia/f'{y}.json').read_text());cand=forms(ref)
         inv=json.loads((BASE/f'dados/v2-cadernos/{y}.json').read_text())
         items={};sources={}
+        previous=out/f'{y}.json'
+        if previous.exists():
+            for item,entry in json.loads(previous.read_text()).items():
+                items[item]={**entry,'anterior':True}
         if y<2024:records=dev(args.fonte,y,commit)
         else:
             records=[]
@@ -115,7 +128,7 @@ def publish(args,commit,dev,hf):
                     r=block[i]
                     if lang is not None and i<5 and not r['lingua']:continue
                     doc=json.loads((args.fonte/'public'/r['url'].split('/public/')[-1]).read_text()) if y<2024 else sources.get(r['record_id'])
-                    if not doc:continue
+                    if not doc or key in items:continue
                     items[key]=dict(numero=r['index'],gabarito=r['gabarito'],posicoes=pos,ref={**r,'numero_caderno':r['index']},doc=doc)
         # Prefer one conventional booklet per application and day, with backups.
         groups=defaultdict(list)
@@ -123,6 +136,12 @@ def publish(args,commit,dev,hf):
             group=re.sub(r'(?i)(cd|caderno)_?0?\d+.*|_0?\d+_(azul|rosa|branc.|amarel.|cinza|verde).*','',pv)
             groups[group].append((pv,gb))
         selected=list(dict.fromkeys(pair for g in groups.values() for pair in g[:1]))
+        if previous.exists():
+            # Retry alternative colors, days and applications only where a gap remains.
+            extra={2009:['dia2_caderno5'],2013:['D1_CD6.'],2016:['P2_05_','D2_CD13.','D2_CD14.'],
+                   2021:['PPL_D2_CD6.','PPL_D2_CD7.','impresso_D2_CD7.'],
+                   2025:['D3_CD1.','D3_CD2.','D1_CD3.','D2_CD7.','D5_CD4.','D6_CD6.']}
+            selected=[pair for pair in pairs(inv) if any(t.lower() in pair[0].lower() for t in extra.get(y,[]))]
         queue.append((y,cand,inv,items,selected))
         print(y,len(items),'estruturadas, pares para conferir',len(selected),flush=True)
     with futures.ThreadPoolExecutor(5) as pool:
@@ -131,11 +150,19 @@ def publish(args,commit,dev,hf):
                 if not data:continue
                 try:from_pdf(data,cand,y,items,out,inv)
                 except Exception as e:print(y,'erro de leitura',str(e)[:150],flush=True)
+            for key in list(items):
+                f=official/str(y)/(key+'.json')
+                q=json.loads(f.read_text()) if f.is_file() else {}
+                x=items[key];pos={(p['co_prova'],p['posicao_inep']) for p in q.get('posicoes',[])}
+                if q.get('origem')!='inep_download_integral' or q.get('anulado_ou_abandonado') or q.get('gabarito')!=x['gabarito'] or not any((p['co_prova'],p['posicao_inep']) in pos for p in x['posicoes']):
+                    print('Vínculo pendente',y,key,flush=True)
+                    del items[key]
             with tempfile.TemporaryDirectory() as tmp:
                 f=Path(tmp)/'items.json';write_json(f,items)
                 subprocess.run(['node',str(BASE/'scripts/normalizar_publicacao.mjs'),str(f),str(y),str(out)],check=True)
             saved=json.loads((out/f'{y}.json').read_text())
             total=len(saved);pdfs=sum(x["conteudo"]["modo"]=="facsimile" for x in saved.values())
+            if total==0:raise ValueError(f"Publicação vazia em {y}. Verificar catálogo e fontes.")
             summary.append(dict(ano=y,total=total,recortes=pdfs,editaveis=total-pdfs))
             print('PUBLICADO',summary[-1],flush=True)
     write_json(out/'indice.json',dict(anos=summary,total=sum(x['total'] for x in summary),fontes=['INEP','enem.dev / GPL-2.0 / '+commit,'Maritaca AI / Apache-2.0'],nota='Conteúdo para revisão pedagógica. Verifique fórmulas, figuras e recortes no caderno de origem.'),pretty=True)

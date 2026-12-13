@@ -1,8 +1,8 @@
-"""Vincula fontes abertas de enunciados aos identificadores oficiais, sem copiar conteúdo.
+"""Vincula enunciados por identificador e publica a coleção pedagógica.
 
 Cada bloco de 45 respostas precisa corresponder à sequência do catálogo; não se
 confia na disciplina informada pelo provedor, na cor isolada ou em um único gabarito.
-A saída é uma tabela de referências, não uma republicação de textos/imagens.
+A tabela original é preservada. A publicação final passa por conferência adicional.
 """
 from __future__ import annotations
 import argparse, json, re, subprocess, urllib.request
@@ -121,7 +121,7 @@ def main():
         print(y,"fonte:",len(records),"itens vinculados:",d["n_itens"],flush=True)
     write_json(a.saida/"indice.json",{"anos":indexes,"n_itens":sum(x["n_itens"] for x in indexes),
         "fontes":[{"nome":"enem.dev","url":SOURCE,"licenca":"GPL-2.0","revisao":commit},{"nome":"Maritaca AI","url":"https://huggingface.co/datasets/maritaca-ai/enem","licenca":"Apache-2.0"}],
-        "nota":"Referências a fontes abertas, enunciados consultados diretamente no navegador, sem armazenar microdados individuais."},pretty=True)
+        "nota":"Vínculos da primeira etapa. Veja publicados/indice.json para a cobertura dos enunciados."},pretty=True)
 
     from publicar_questoes import publish
     publish(a,commit,records_enemdev,records_maritaca)
