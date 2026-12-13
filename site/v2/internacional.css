@@ -104,7 +104,7 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
 .question-body .prompt{font-weight:610;line-height:1.45}
 .question-body .source-ref{font-size:.8125rem}
 .alternatives{gap:0;margin-top:var(--space-lg)}
-.alternatives li{font-size:1rem;padding:var(--space-sm) var(--space-xs);border-radius:0;border:0;border-top:1px solid var(--line)}
+.alternatives li{font-size:1rem;padding:var(--space-sm) var(--space-xs);border-radius:0;border:1px solid var(--rule)}
 .alternatives .letter{border:0;border-radius:0;font-weight:710;color:var(--ink);font-size:.9375rem;background:var(--soft)}
 .alternatives .correct{color:var(--green);border-color:var(--green-edge)}
 .alternatives .correct .letter{background:var(--green);color:var(--sheet)}
