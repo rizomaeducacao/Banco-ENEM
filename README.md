@@ -1,6 +1,8 @@
 # ENEM — base aberta de questões e psicometria
 
-[Portal do professor](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/) · [Banco de questões clássico](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco) · [Versão tipográfica](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/internacional) · [Aprendizagem](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Guia de API e MCP](INTEGRACAO.md) · [Cobertura por ano](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/integrar#cobertura)
+**[Acesso para IAs — links JSON/CSV e MCP](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/ia)** · [Índice llms.txt](llms.txt) · [Hospedagem em cPanel/VPS](https://github.com/rizomaeducacao/Banco-ENEM/blob/codex/microdados-v2/HOSPEDAGEM.md)
+
+[Portal do professor](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/) · [Banco de questões clássico](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco) · [Versão tipográfica](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/internacional) · [Aprendizagem](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Guia de API e MCP](https://github.com/rizomaeducacao/Banco-ENEM/blob/codex/microdados-v2/INTEGRACAO.md) · [Cobertura por ano](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/integrar#cobertura)
 
 > **Branch de desenvolvimento v2 (`codex/microdados-v2`)**. Os JSONs antigos em `dados/questoes/2023` são **dados de exemplo de uma amostra**, não estimativas nacionais. Não os utilizar para conclusões psicométricas; preservados apenas para compatibilidade com o protótipo anterior. A v2 usa o código oficial do item, a versão do caderno e o gabarito conferido por registro.
 
