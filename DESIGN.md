@@ -23,3 +23,13 @@ A prévia usa preferencialmente faixas de 25 pontos. A aba de estatísticas perm
 ## Verificação
 
 O teste de navegador em `scripts/test_portal.py` utiliza dados da prova de Humanas de 2023 e confere o fluxo de busca, consulta de proficiências, ordenação e exportação no computador. Em 390 px verifica as escalas, a consulta por faixa e o acesso à montagem e à formatação. A busca neural tem teste próprio em `scripts/test_neural_browser.py`.
+
+## Curvas em Minha prova
+
+As duas versões usam o mesmo modelo logístico de três parâmetros. Para uma proficiência entre 200 e 1.000 pontos, a linha espessa mostra a fração esperada de acertos entre os itens válidos. O total esperado é a soma das probabilidades de cada questão, calculadas antes do arredondamento. O gráfico usa amostras de cinco em cinco pontos. A barra e o campo numérico recalculam as probabilidades no ponto exato. Questões anuladas ou sem parâmetros válidos permanecem na lista, fora do cálculo. Em uma prova mista, a visão geral simula o mesmo valor de proficiência em cada área. O filtro de área preserva a numeração original da seleção.
+
+## Edição tipográfica internacional
+
+A página `site/v2/internacional.html` tem o próprio endereço e carrega `internacional.css` sobre os estilos comuns. A versão original continua em `index.html`. Dados e integração oferece a troca de página. Ambas usam as mesmas funções de busca, curvas e exportação e o mesmo armazenamento local por origem. Carregar outra versão recupera a prova salva no navegador.
+
+A grade alinha os números das questões em uma coluna. Azul identifica seleção, ação e média da prova. Laranja destaca o acesso à montagem e amarelo destaca a habilidade. Use as famílias locais Neue Haas Grotesk ou Helvetica Neue quando disponíveis e Inter Tight como fonte distribuída. O texto-base, as imagens e os documentos exportados preservam o conteúdo e a formatação escolhidos pelo professor.

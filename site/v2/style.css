@@ -261,7 +261,7 @@ dialog h3{font-size:1.125rem}
 .exam-panel{overflow:auto;position:relative;flex:1;display:flex;flex-direction:column}
 .exam-panel>*{flex-shrink:0}
 .panel-head,.dialog-head,.dialog-footer,.exam-footer{background:var(--sheet);padding:var(--space-md) var(--space-lg);border-bottom:1px solid var(--line);flex:none}
-.panel-head{position:sticky;top:0;z-index:1;gap:var(--space-2xs)}
+.panel-head{gap:var(--space-2xs)}
 #clear-exam{margin-left:auto}
 #clear-exam:hover,.reorder-actions button:last-child:hover{background:var(--rose-wash);color:var(--rose)}
 .count-badge{color:var(--muted);font-size:.875rem;vertical-align:middle;margin-left:var(--space-2xs)}
@@ -501,7 +501,7 @@ dialog h3{font-size:1.125rem}
  #jump-exam{padding-inline:var(--space-xs)}
 }
 @media(max-height:580px){
- .panel-head,.exam-footer{position:static}
+ .exam-footer{position:static}
  .filters{padding-block:var(--space-2xs)}
  .topbar{padding-block:var(--space-2xs)}
  .adv-content,.ai-search-panel{position:fixed;inset:8px auto auto 50%;transform:translateX(-50%);width:min(94vw,520px);max-height:95dvh}
@@ -575,7 +575,7 @@ dialog h3{font-size:1.125rem}
 
 /* Simulação da prova e curvas características dos itens */
 .exam-head{position:sticky;top:0;z-index:3;background:var(--sheet);border-bottom:1px solid var(--line)}
-.exam-head .panel-head{position:static;border:0;padding-bottom:var(--space-xs)}
+.exam-head .panel-head{border:0;padding-bottom:var(--space-xs)}
 #exam-views{display:flex;align-items:center;gap:var(--space-lg);margin-inline:var(--space-lg)}
 #exam-views button{display:flex;align-items:center;gap:var(--space-xs);font-size:.90625rem;min-height:44px;font-weight:550;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 #exam-views button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
@@ -630,7 +630,7 @@ dialog h3{font-size:1.125rem}
 .curve-list-head h3{font-size:1.125rem}
 #curve-items{margin-top:var(--space-sm)}
 .curve-item{display:grid;grid-template-columns:minmax(0,1fr) 80px minmax(76px,20%);align-items:center;gap:var(--space-md);width:100%;padding:var(--space-sm);text-align:left;border-radius:var(--radius);color:var(--ink)}
-.curve-item:disabled{opacity:1;cursor:default}
+.curve-item:disabled{opacity:1;cursor:not-allowed;background:var(--soft);color:var(--muted)}
 .curve-item:not(:disabled):hover{background:var(--soft)}
 .curve-item[aria-pressed=true]{background:var(--purple-wash);outline:1px solid var(--purple-edge)}
 .curve-item-name{display:flex;flex-direction:column;gap:var(--space-2xs);padding-left:var(--space-sm);border-left:3px solid var(--item-ink)}

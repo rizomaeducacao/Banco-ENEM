@@ -10,6 +10,7 @@ const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.
 const set=(id,t)=>$(id).textContent=t==null?"—":String(t);
 const fmt=(v,d=0)=>v==null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("pt-BR",{maximumFractionDigits:d});
 const pct=v=>v==null||!Number.isFinite(v)?"—":fmt(v*100,1)+"%";
+const international=document.documentElement.dataset.layout==="internacional";
 const COLORS=["#6955cf","#d47a2e","#069876","#ce5377","#4186ce"];
 function icon(id){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"),u=document.createElementNS(svg.namespaceURI,"use");
@@ -95,7 +96,7 @@ function countedOptions(select,options,previous){select.replaceChildren(...optio
 function refreshThemeFilters(){
  const rows=areaItems(),area=$("area").value,ds=$("discipline"),ts=$("topic"),oldDisc=ds.value,oldTopic=ts.value;
  const count=(arr,field,id)=>arr.reduce((n,q)=>n+Number((q.topicInfo?.[field]||[]).includes(id)),0);
- const disciplines=[["","Todas as disciplinas"]];
+ const disciplines=[["",international?"Disciplinas":"Todas as disciplinas"]];
  for(const [id,d] of Object.entries(taxonomy.disciplinas||{}).sort((a,b)=>a[1].label.localeCompare(b[1].label,"pt-BR"))){
   if(area!=="all"&&d.area!==area)continue;
   const n=count(rows,"disciplinas",id);if(n||id===oldDisc)disciplines.push([id,d.label+" ("+fmt(n)+")"])
@@ -103,7 +104,7 @@ function refreshThemeFilters(){
  const unknown=rows.filter(q=>!q.topicInfo?.disciplinas?.length).length;
  if(unknown||oldDisc==="sem_classificacao")disciplines.push(["sem_classificacao","Sem classificação ("+fmt(unknown)+")"]);
  countedOptions(ds,disciplines,oldDisc);
- const scoped=rows.filter(q=>filterTheme(q,ds.value,"")),topics=[["","Todos os assuntos"]];
+ const scoped=rows.filter(q=>filterTheme(q,ds.value,"")),topics=[["",international?"Assuntos":"Todos os assuntos"]];
  for(const [id,t] of Object.entries(taxonomy.assuntos||{}).sort((a,b)=>a[1].label.localeCompare(b[1].label,"pt-BR"))){
   const d=taxonomy.disciplinas[t.disciplina];if(!d||(area!=="all"&&d.area!==area)||(ds.value&&ds.value!==t.disciplina))continue;
   const n=count(scoped,"assuntos",id);if(n||id===oldTopic)topics.push([id,t.label+" ("+fmt(n)+")"]);
@@ -199,7 +200,12 @@ function renderList(){
   const info=node("button",null,"q-main");info.type="button";info.setAttribute("aria-current",String(!!active));
   const title=q.printed!=null?"Questão "+q.printed:"Item "+(q.co_item??q.id);
   const titleline=node("span",null,"q-title");
-  titleline.append(node("strong",title),node("span",q.ano,"q-year"));
+  if(international){
+   const numeral=node("strong");
+   if(q.printed!=null)numeral.append(node("span","Questão ","visually-hidden"),String(q.printed).padStart(2,"0"));
+   else{numeral.textContent=title;numeral.className="item-reference"}
+   titleline.append(numeral,node("span",[q.ano,q.area,q.habilidade!=null?"H"+String(q.habilidade).padStart(2,"0"):null].filter(Boolean).join(" / "),"q-year"));
+  }else titleline.append(node("strong",title),node("span",q.ano,"q-year"));
   if(q.printed!=null)titleline.append(node("span",q.co_item??q.id,"visually-hidden"));
   info.append(titleline);
   const topics=topicLabels(q,taxonomy),ds=disciplineLabels(q,taxonomy),skill=skillText(q,pedagogy.matrix);
@@ -281,7 +287,8 @@ function switchTab(tab){if(tab!==currentTab)scrollReader();currentTab=tab;placeB
 function renderDetail(e){
  const q=e.question,c=e.content,refs=e.refs;
  set("detail-tag","ENEM "+q.ano+" / "+AREAS[q.area]);set("quality-name",qualityLabel(q));
- set("detail-id",q.printed!=null?"Questão "+q.printed:"Item "+(q.co_item??q.id));
+ if(international&&q.printed!=null)$("detail-id").replaceChildren("Questão ",node("span",q.printed));
+ else set("detail-id",q.printed!=null?"Questão "+q.printed:"Item "+(q.co_item??q.id));
  set("detail-info",["CO_ITEM "+(q.co_item??"—"),q.habilidade!=null?"Habilidade "+q.habilidade:null,q.gabarito?"Gabarito "+q.gabarito:null,q.anulado_ou_abandonado?"Anulado / abandonado":null].filter(Boolean).join(" / "));
  const skill=skillText(q,pedagogy.matrix),d=difficulty(q,pedagogy.scale);
  set("skill-code",q.habilidade!=null?"H"+String(q.habilidade).padStart(2,"0"):"—");set("skill-text",skill||"Texto oficial não disponível para este item.");$("skill-source").href=pedagogy.matrix?.fonte||"https://download.inep.gov.br/enem/outros_documentos/enem_matriz_referencia.pdf";
