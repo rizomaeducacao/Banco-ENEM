@@ -8,9 +8,11 @@
 
 ## Fichas e acompanhamento da aprendizagem
 
-Abra a aba **Descritores** em qualquer questão para cadastrar o principal, os secundários e os sinais de A a E. As fichas começam em branco. A habilidade oficial aparece como referência. É possível guardar as fichas no navegador e propor revisões públicas no GitHub.
+Em [Minha prova](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?tela=prova), confira o **Mapa da prova** antes de exportar. Ele mostra quantas questões cobrem cada conteúdo e habilidade, onde aparecem e qual é a dificuldade média. Você pode marcar habilidades em lote ou por questão e baixar o mapa em TSV.
 
-Em **Minha prova**, use **Analisar respostas da prova** para digitar ou importar dados da turma. O painel acompanha acertos, histórico, evidências por descritor e estimativas exploratórias de proficiência. As respostas ficam no dispositivo. Consulte o [guia do professor e da revisão](APRENDIZAGEM.md) para saber como interpretar os resultados, fazer backup e publicar correções.
+Abra a aba **Descritores** em qualquer questão para cadastrar o principal, os secundários e os pesos de A a E para cada descritor e habilidade. Os pesos admitem valores decimais entre −1 e +1. As fichas começam em branco. A habilidade oficial aparece como referência. É possível guardar as fichas no navegador e propor revisões públicas no GitHub.
+
+Em **Minha prova**, use **Analisar respostas da prova** para digitar ou importar dados da turma. O painel acompanha acertos, histórico, evidências por descritor e habilidade e estimativas exploratórias de proficiência. Selecione um estudante para simular a próxima resposta. [Experimente com dados fictícios](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem?aba=habilidades&exemplo=1). As respostas ficam no dispositivo. Consulte o [guia do professor e da revisão](APRENDIZAGEM.md) para saber como interpretar os resultados, fazer backup e publicar correções.
 
 ## Pipeline v2
 

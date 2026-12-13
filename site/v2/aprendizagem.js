@@ -51,6 +51,11 @@ function atualizar(id=$("aluno").value){
  opcoes("prova",provas.filter(a=>a.turma===atual.turma).reverse().map(a=>[a.nome+" · "+dia(a),idAvaliacao(a)]),idAvaliacao(atual));
  opcoes("aluno",[["Turma inteira",""],...atual.alunos.map(a=>[a.id,a.id])],atual.alunos.some(a=>a.id===id)?id:"");
  renderizar(provas,atual,$("aluno").value,aba,atualizar,p=>{atual=p;aba="itens";atualizar()},{
+  selecionadas:async()=>{
+   await CAT;
+   const itens=cartData().cart;
+   return itens?.length?validarItens(itens.map(q=>questaoParaProva(q))):[]
+  },
   editar:banco.length||simulado.includes(atual)?abrirFicha:null,
   exemplo:!banco.length&&!simulado.includes(atual)?()=>{atual=simulado.at(-1);atualizar("")}:null
  })

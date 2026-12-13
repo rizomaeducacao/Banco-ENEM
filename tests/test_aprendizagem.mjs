@@ -248,3 +248,49 @@ test("mapa conta posições únicas, separa áreas e recalcula após reordenar o
  assert.ok(linhasMapa(inversa).some(l=>l[1]==="MAPA"&&l[5]==="Q03, Q04"));
  assert.equal(sec(mapaProva(entradas.slice(0,2),tax,escala),"habilidades").mapeadas,0)
 });
+
+import {prepararSimulacao,projetarAlternativas} from "../site/v2/previsao.js";
+test("simulação usa somente a turma, a pessoa e as datas anteriores e separa indícios da chance",()=>{
+ const a=prova(Array(6).fill("A")),b=prova(["A"],"2026-02-01");
+ const outra=prova(Array(7).fill("B")),agora=prova(Array(9).fill("D"),b.data);
+ outra.turma="Outra";b.itens=[item(12)];
+ a.alunos.push({id:"S2",respostas:Array(6).fill("C")});
+ const todas=[a,outra,agora,b,prova(["E"],"2026-03-01")];
+ const sim=()=>prepararSimulacao(todas,b,"S1","antes")(b.itens[0]);
+ const x=sim();
+ assert.equal(x.n,6);assert.ok(x.acerto>.5&&x.acerto<1&&x.inferior<x.superior);
+ assert.equal(x.revisar[0].itens,6);assert.ok(x.revisar[0].indice>7);
+ b.alunos[0].respostas[0]="C";assert.deepEqual(sim(),x);
+ a.itens.forEach(q=>q.ficha.alternativas.A.sinais=[0,0]);
+ assert.equal(sim().acerto,x.acerto);assert.equal(sim().revisar[0].indice,null);
+ a.alunos[0].respostas.fill("C");assert.ok(sim().acerto<x.acerto);
+ const futuro=prepararSimulacao([a,b],b,"S1","proxima");
+ assert.equal(futuro(item(15)).n,7);assert.match(futuro(b.itens[0]).motivo,/já respondeu/);
+ assert.match(futuro({...item(11),co_item:2}).motivo,/já respondeu/);
+ assert.match(futuro({...item(11),chave:"2023/CH/11"}).motivo,/0 de 5/);
+ assert.throws(()=>prepararSimulacao([a,b],b,"S2","antes"))
+});
+test("simulação se abstém com poucas respostas válidas ou item inelegível",()=>{
+ const a=prova(["A","B","*","A","","C"]),b=prova(["A"],"2026-02-01");
+ const sim=prepararSimulacao([a,b],b,"S1","antes");
+ assert.match(sim(item(15)).motivo,/4 de 5/);
+ assert.match(sim({...item(15),tri:null}).motivo,/parâmetros/);
+ assert.match(sim({...item(15),ficha:{ativo:false}}).motivo,/excluída/);
+ assert.match(prepararSimulacao([a,b],a,"S1","antes")(item(1)).motivo,/0 de 5/)
+});
+test("a distribuição condicional usa apenas erros A–E com cobertura e gabarito verificados",()=>{
+ const a=prova(Array(7).fill("B")),alvo=item(12);
+ const sim=prepararSimulacao([a],a,"S1","proxima")(alvo);
+ const dados={...q(12),qualidade_area:{status:"validado_inep"},
+  proficiencia:{colunas:["inicio","A","B","C","D","E","em_branco"],serie:{25:Array.from({length:41},(_,i)=>[25*i,111,40,30,20,10,9999])}}};
+ const {valores,cobertura}=projetarAlternativas(sim,alvo,dados);
+ assert.ok(cobertura>.9999);assert.equal(valores.A,sim.acerto);
+ assert.ok(Math.abs(valores.B-.4*(1-sim.acerto))<1e-9);
+ assert.ok(Math.abs(Object.values(valores).reduce((a,b)=>a+b)-1)<1e-9);
+ for(const patch of [{gabarito:"B"},{id:"13"},{anulado_ou_abandonado:true},{qualidade_area:{status:"validado_inep_parcial"}},{origem:"referencia"}])
+  assert.equal(projetarAlternativas(sim,alvo,{...dados,...patch}),null);
+ dados.proficiencia.serie[25].splice(1);
+ assert.equal(projetarAlternativas(sim,alvo,dados),null);
+ dados.proficiencia.serie[25]=Array.from({length:41},(_,i)=>[25*i,200,10,5,5,9,900]);
+ assert.equal(projetarAlternativas(sim,alvo,dados),null)
+});

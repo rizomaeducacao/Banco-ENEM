@@ -1,3 +1,5 @@
+import {identidade,valida,perfilAprendizagem} from "./evidencias.js";
+import {posterior} from "./previsao.js";
 import {itemProprio,criarItemProprio} from "./prova-propria.js";
 import {tabela,normaliza} from "./planilhas.js";
 import {OPCOES,validarProposta,validarFichaDaProva,conferirTermos,idItemValido,fichaLocal} from "./descritores.js";
@@ -88,7 +90,6 @@ export function validarHistorico(obj){
  exigir(new Set(provas.map(idAvaliacao)).size===provas.length,"Avaliação repetida no histórico.");
  return provas.sort((a,b)=>a.data.localeCompare(b.data))
 }
-import {identidade,valida,perfilAprendizagem} from "./evidencias.js";
 export {valida,perfilAprendizagem,evidencias} from "./evidencias.js";
 export function desempenho(avaliacao,id=""){
  const alunos=avaliacao.alunos.filter(a=>!id||a.id===id);
@@ -119,19 +120,8 @@ export function estimativas(prova,id){
  return Array.from(areas,([area,obs])=>{
   const n=obs.size;
   if(n<5)return {area,n,pontos:null};
-  const grade=Array.from({length:201},(_,i)=>i/20-5);
-  const ll=grade.map(theta=>{
-   let v=-theta*theta/2;
-   for(const [a,b,c,ok] of obs.values()){
-    const p=c+(1-c)/(1+Math.exp(-a*(theta-b)));
-    v+=Math.log(Math.max(1e-14,ok?p:1-p))
-   }
-   return v
-  });
-  const max=Math.max(...ll),pesos=ll.map(v=>Math.exp(v-max)),soma=pesos.reduce((a,b)=>a+b);
-  function quantil(p){let acc=0;for(let i=0;i<grade.length;i++){acc+=pesos[i];if(acc>=soma*p)return Math.round(500+100*grade[i])}return 1000}
-  const media=grade.reduce((s,x,i)=>s+x*pesos[i],0)/soma;
-  return {area,n,pontos:Math.round(500+100*media),inferior:quantil(.05),superior:quantil(.95)}
+  const dist=posterior(obs),nota=theta=>Math.round(500+100*theta);
+  return {area,n,pontos:nota(dist.media),inferior:nota(dist.inferior),superior:nota(dist.superior)}
  })
 }
 

@@ -4,6 +4,8 @@ import {OPCOES,listaDescritores} from "./descritores.js";
 import {compararContextos,perfilAprendizagem} from "./evidencias.js";
 import {rotuloPeso,leituraAlternativa,orientar} from "./habilidades.js";
 import {normaliza} from "./planilhas.js";
+import {loadQuestion} from "./data.js";
+import {prepararSimulacao,projetarAlternativas} from "./previsao.js";
 import {desempenho,estimativas} from "./apuracao.js";
 
 export const node=(tag,t,c)=>{const x=document.createElement(tag);if(t!=null)x.textContent=t;if(c)x.className=c;return x};
@@ -244,6 +246,93 @@ export function renderizar(provas,p,id,aba,select,abrir,acoes={}){
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===aba)));
  if(aba==="itens")questoes(box,p,r,id,acoes);
  if(aba==="dominio"||aba==="habilidades")dominio(box,p,provas.slice(0,provas.indexOf(p)+1),id,aba==="habilidades",acoes);
- if(aba==="tri")proficiencia(box,p,id,select);
+ if(aba==="tri"){
+  proficiencia(box,p,id,select);
+  if(id)simulador(box,provas,p,id,acoes);
+  else box.append(node("p","Selecione um estudante para simular a resposta a uma questão.","legenda"))
+ }
  if(aba==="historico")historico(box,provas,p,id,abrir)
+}
+
+function simulador(box,provas,p,id,acoes){
+ const bloco=node("section",null,"simulador");
+ const controles=node("div",null,"sim-filtros"),nota=node("p",null,"legenda"),saida=node("div");
+ const modo=node("select"),questao=node("select"),aluno=p.alunos.find(a=>a.id===id);
+ modo.add(new Option("Antes desta avaliação","antes"));
+ modo.add(new Option("Próxima questão de Minha prova","proxima"));
+ for(const [nome,campo] of [["Histórico usado",modo],["Questão a simular",questao]]){
+  const r=node("label",nome);r.append(campo);controles.append(r)
+ }
+ heading(bloco,"Simular uma resposta","Escolha uma questão para estimar a chance de acerto a partir das respostas anteriores na mesma área.");
+ saida.setAttribute("aria-live","polite");
+ bloco.append(controles,nota,saida);box.append(bloco);
+ let rodada=0;
+ async function carregar(){
+  const atual=++rodada,antes=modo.value==="antes";
+  nota.textContent=antes?"Usamos apenas as avaliações anteriores a "+dia(p)+". As respostas do dia ficam de fora.":"Usamos o histórico desta turma até a avaliação selecionada, inclusive. Escolha uma questão inédita.";
+  questao.disabled=true;questao.replaceChildren();saida.replaceChildren();
+  try{
+   const itens=antes?p.itens:await acoes.selecionadas();
+   if(atual!==rodada||!bloco.isConnected)return;
+   if(!itens.length){
+    const link=node("a","Escolher questões no banco","link");
+    link.href=urlPortal("banco");link.target="_blank";link.rel="noopener";
+    const recarregar=node("button","Atualizar seleção","copy-btn");recarregar.onclick=carregar;
+    saida.append(node("p","Sua prova está vazia. Adicione questões e atualize a seleção."),link,recarregar);
+    return
+   }
+   const simular=prepararSimulacao(provas,p,id,modo.value);
+   itens.forEach((q,i)=>questao.add(new Option("Q"+numero(i)+" · "+rotulo(q),String(i))));
+   questao.disabled=false;
+   const pos=itens.findIndex(q=>q.ficha.ativo&&q.tri);
+   questao.selectedIndex=Math.max(0,pos);
+   questao.onchange=()=>{
+    const i=questao.selectedIndex,alvo=itens[i],sim=simular(alvo);
+    saida.replaceChildren();
+    if(sim.motivo)saida.append(node("p",sim.motivo,"empty"));
+    else{
+     const resultado=node("div",null,"sim-resultado"),destaque=node("div"),contexto=node("div");
+     destaque.append(node("span","Chance de acerto"),node("strong",pc(sim.acerto,1)),barra(sim.acerto,1));
+     contexto.append(node("b","Faixa estimada de "+pc(sim.inferior,1)+" a "+pc(sim.superior,1)),
+      node("p",sim.n+" questões anteriores de "+sim.area+". A faixa reflete a incerteza sobre a proficiência. Uma resposta individual pode surpreender."));
+     resultado.append(destaque,contexto);
+     saida.append(resultado,alternativasSimuladas(alvo,sim));
+     if(antes){
+      const real=node("details"),r=aluno.respostas[i];
+      real.append(node("summary","Conferir a resposta observada"),node("p",(r==="*"?"Marcação múltipla":r?"Alternativa "+r:"Em branco")+" · Gabarito "+alvo.ficha.gabarito));
+      saida.append(real)
+     }
+    }
+    if(sim.revisar?.length){
+     const lista=node("ul");
+     for(const x of sim.revisar)lista.append(node("li",x.texto+" · "+x.estado+(x.indice==null?"":" · "+indice(x.indice)+"/10")));
+     saida.append(node("h3","O que verificar com o estudante"),node("small","Os indícios anteriores ligados à ficha orientam a conversa e ficam fora do cálculo da chance."),lista)
+    }
+   };
+   questao.onchange()
+  }catch{if(atual===rodada)saida.textContent="Confira a seleção de questões e as fichas em Minha prova."}
+ }
+ modo.onchange=carregar;carregar()
+}
+function alternativasSimuladas(alvo,sim){
+ const secao=node("div",null,"sim-opcoes"),btn=node("button","Estimar alternativas de A a E","copy-btn"),relato=node("div");
+ const [ano,area,id]=alvo.chave.split("/");
+ btn.onclick=async()=>{
+  btn.disabled=true;relato.textContent="Consultando as frequências públicas da questão…";
+  try{
+   const dados=await loadQuestion({ano:Number(ano),area,id});
+   if(!secao.isConnected)return;
+   const estimativa=projetarAlternativas(sim,alvo,dados);
+   if(!estimativa){relato.textContent="As faixas verificadas têm dados insuficientes para estimar a distribuição das alternativas.";return}
+   relato.replaceChildren();
+   for(const l of OPCOES){
+    const v=estimativa.valores[l],correta=l===alvo.ficha.gabarito;
+    const linha=node("div",null,"sim-letra"+(correta?" correta":""));
+    linha.append(node("b",l+(correta?" · Gabarito":"")),barra(v,1),node("span",indice(v*100)+"%"));
+    relato.append(linha)
+   }
+   relato.append(node("p","Simulação exploratória para uma resposta válida. A chance de erro foi distribuída conforme as escolhas de participantes do ENEM por proficiência. As faixas disponíveis cobrem "+pc(estimativa.cobertura,1)+" do erro estimado. Confirme o raciocínio com o estudante.","legenda"))
+  }catch{relato.textContent="Não foi possível consultar as frequências agora. Tente novamente.";btn.disabled=false}
+ };
+ secao.append(btn,relato);return secao
 }

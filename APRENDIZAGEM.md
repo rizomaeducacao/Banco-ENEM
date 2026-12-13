@@ -2,6 +2,18 @@
 
 [Abrir o painel](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Abrir uma ficha no banco](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?ano=2025&area=CH&id=141102&aba=descritores) · [Revisar propostas no GitHub](https://github.com/rizomaeducacao/Banco-ENEM/issues?q=is%3Aissue%20is%3Aopen%20%22%5BFicha%5D%22%20in%3Atitle)
 
+## Montar e revisar a prova
+
+Abra [Minha prova](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?tela=prova) no mesmo navegador em que selecionou as questões. Os dois visuais do portal incluem a página completa.
+
+- **Questões** permite abrir o enunciado, editar a ficha, reordenar e remover questões. Confira a dificuldade de 0 a 10 e a posição na escala TRI.
+- **Mapa da prova** mostra quantas questões avaliam cada habilidade oficial, conteúdo, habilidade necessária e descritor. Também separa disciplinas e áreas. Clique em Q01, Q02 e assim por diante para localizar cada item na ordem atual.
+- **Adicionar habilidade em lote** associa uma habilidade às questões selecionadas. Os novos sinais começam em zero. As escolhas e os pesos existentes são preservados.
+- **Baixar mapa TSV** exporta as contagens, as posições, as funções de cada habilidade ou descritor e a dificuldade média disponível. A média em pontos da TRI é separada por área. As questões anuladas ou sem gabarito válido aparecem à parte. Cada questão pode entrar em vários grupos. A soma das linhas pode superar o total da prova.
+- **Curvas de acerto** permite examinar como a chance de acerto varia com a proficiência.
+
+Na primeira visita, [abra o exemplo de habilidades](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem?aba=habilidades&exemplo=1) para explorar fichas, pesos e respostas fictícias. As alterações do exemplo duram só até a página ser recarregada. Se houver histórico salvo, o painel dá prioridade a ele.
+
 ## Começar uma avaliação
 
 Na página Aprendizagem, escolha **Nova avaliação**. A prova selecionada no banco fica pronta para uso. Escolha outra prova para importar CSV/TSV, o arquivo de avaliação do banco, um PDF com texto selecionável ou colar um gabarito simples. Revise a ordem e as alternativas corretas antes de avaliar. PDFs sem gabarito legível podem ser preparados com o prompt disponível na importação. Questões próprias têm estatísticas de acerto, mas só os itens ENEM vinculados a parâmetros válidos permitem estimar proficiência.
@@ -16,7 +28,7 @@ Cole a planilha de respostas diretamente, abra CSV/TSV ou baixe o modelo. O prom
 4. Cole ou importe a planilha de respostas. Use **Minha planilha está em outro formato** para copiar o prompt de conversão. Confira a correspondência com a prova original. Duas provas diferentes com a mesma quantidade de questões podem ter cabeçalhos idênticos.
 5. Em **Ver resultados**, alterne entre turma e estudante. Abra uma questão para ver a distribuição e o gabarito. Selecione **Histórico** para escolher uma aplicação anterior. Use os mesmos códigos de turma e aluno ao longo do tempo.
 
-A primeira visita ao painel mostra respostas fictícias de uma turma de demonstração. Os itens e seus parâmetros vêm do banco. A demonstração não preenche fichas e fica separada dos dados reais.
+O exemplo de Humanas usa itens e parâmetros do banco com respostas fictícias. O exemplo de habilidades usa apenas questões fictícias. Nenhum exemplo altera o catálogo real.
 
 ### Como preencher a planilha
 
@@ -26,7 +38,7 @@ A primeira visita ao painel mostra respostas fictícias de uma turma de demonstr
 | `Q01`, `Q02`… | Letras de A a E na ordem da prova montada. Vazio ou traço para branco e asterisco para múltipla. Preserve as últimas colunas vazias. |
 | `C01`, `C02`… | Opcional. Acrescente o bloco completo ao fim da planilha, na mesma ordem, com certeza de 0 a 3 ou vazio. Zero é uma resposta válida. |
 
-O importador aceita tabulação, ponto e vírgula ou vírgula. Os códigos não podem ter espaços. Há limite de 500 itens e 3.000 estudantes por avaliação e de 30 MB por arquivo de entrada. Para turmas grandes, prefira a planilha. A certeza é registrada e exibida por item, sem participar da correção. A etapa de metacognição poderá usar essa informação após validação.
+O importador aceita tabulação, ponto e vírgula ou vírgula. Os códigos não podem ter espaços. Há limite de 500 itens e 3.000 estudantes por avaliação e de 30 MB por arquivo de entrada. Para turmas grandes, prefira a planilha. A certeza é registrada e exibida por item, sem participar da correção. O painel destaca erros com certeza máxima e acertos com certeza 0 ou 1 para orientar a conversa. A certeza não altera o peso das evidências.
 
 ## Preencha a ficha quando quiser
 
@@ -34,27 +46,42 @@ Na questão, abra **Descritores** e **Preencher ficha**. A habilidade da matriz 
 
 - Informe um código e o texto do descritor principal. Adicione até cinco secundários. Reutilize o mesmo código com o mesmo significado em questões diferentes. O editor recupera o texto associado a códigos conhecidos.
 - Os campos de tarefa, hipóteses de A a E e pergunta de verificação são opcionais. Uma hipótese descreve uma possibilidade a investigar com o estudante. A alternativa escolhida por si só não revela a causa da resposta.
-- Para cada par de alternativa e descritor, registre um sinal. O valor inicial é neutro, inclusive para o gabarito. Uma mesma marcação pode apoiar um descritor e deixar outro sem evidência.
+- Marque até 12 habilidades necessárias, como interpretação de mapas, gráficos ou vocabulário. Há 14 opções de base e o professor pode cadastrar outras. Defina o papel de cada habilidade como central ou de apoio. Sugestões baseadas no texto da questão exigem confirmação. Também é possível registrar habilidades sem preencher descritores.
+- Em gabaritos de planilha, use a coluna opcional `habilidades`. Por exemplo, `MAPA|LEITURA:apoio` combina a interpretação de mapas como habilidade central com a leitura como apoio. Para preservar pesos e textos próprios, use a ficha completa no arquivo de avaliação.
+- Para cada par de alternativa e descritor ou habilidade, registre um peso entre −1 e +1. Use uma das sete opções do seletor ou ajuste o valor decimal. O valor inicial é neutro, inclusive para o gabarito. Uma mesma marcação pode apoiar um descritor e deixar outro sem evidência.
 - Salve no navegador. **Baixar minhas fichas** e **Importar fichas** permitem transportar edições independentemente do histórico de alunos. O professor pode usar a própria edição imediatamente.
-- Cada aplicação mantém uma cópia das fichas usadas. Para aplicar edições posteriores a uma prova antiga, faça um backup e use **Meus dados → Atualizar fichas desta prova**. A atualização é explícita, uma avaliação de cada vez. Havendo versões local e pública, prevalece a local. Sem versão disponível, permanece a cópia da prova. Para usar uma revisão pública no lugar de uma local, descarte a edição local após salvá-la em arquivo.
+- Cada aplicação mantém uma cópia das fichas usadas. Uma edição feita no painel da avaliação altera apenas essa cópia, mesmo em uma prova própria. Para aplicar edições posteriores a uma prova antiga, faça um backup e use **Meus dados → Atualizar fichas desta prova**. A atualização é explícita, uma avaliação de cada vez. Havendo versões local e pública, prevalece a local. Sem versão disponível, permanece a cópia da prova. Para usar uma revisão pública no lugar de uma local, descarte a edição local após salvá-la em arquivo.
 
 ### O que entra no cálculo
 
 | Sinal | Tratamento |
 | --- | --- |
-| +1 | Evidência favorável para o descritor escolhido. |
+| Acima de 0 até +1 | Evidência favorável de intensidade variável. |
 | 0 | Sem inferência. Fica fora do numerador e do denominador do índice. |
-| −1 | Evidência contrária que sugere investigar a aprendizagem. |
+| De −1 até abaixo de 0 | Evidência contrária. Quanto maior o módulo, maior o peso. |
 
 **Acertos.** A proporção considera respostas únicas de A a E em itens ativos. Brancos, múltiplas, itens anulados ou abandonados e itens sem gabarito válido ficam fora desse denominador. Em uma turma, calcula-se a razão entre totais de acertos e de respostas válidas.
 
-**Descritores.** Até a avaliação escolhida, conta-se a última resposta válida por estudante e item, dentro da mesma turma. A identidade usa CO_ITEM quando disponível e, nos outros casos, a chave completa do banco. A ordem de lançamento resolve empates de data. Uma nova marcação válida substitui a anterior no cálculo acumulado. A resposta anterior permanece na aplicação original. O texto e o código definem juntos a versão do conceito.
+**Descritores e habilidades.** Até a avaliação escolhida, conta-se a última resposta válida por estudante e item, dentro da mesma turma. A identidade usa CO_ITEM quando disponível e, nos outros casos, a chave completa do banco. A ordem de lançamento resolve empates de data. Uma nova marcação válida substitui a anterior no cálculo acumulado. A resposta anterior permanece na aplicação original. O texto e o código definem juntos a versão do conceito.
 
-O índice é calculado somente com sinais em ao menos três itens distintos. O mínimo também se aplica à turma, mesmo se muitos alunos responderam à mesma questão. Com P sinais favoráveis e N contrários, o índice de evidência é `10 × (P + 1) / (P + N + 2)`. A suavização reduz saltos com poucos registros. Até 4, o painel sugere retomar. A partir de 7, indica sinais favoráveis. Entre ambos, mostra aprendizagem em construção. Sem base suficiente, mostra pouca evidência. O cálculo não distingue a dificuldade dos itens nem atribui maior peso automático ao descritor principal. Os rótulos e cortes são convenções exploratórias do projeto, sujeitas a validação. A visão da turma agrega marcações e pode dar maior peso a quem respondeu mais itens.
+O índice é calculado somente com sinais em ao menos três itens distintos. O mínimo também se aplica à turma, mesmo se muitos alunos responderam à mesma questão. Com P igual à soma dos pesos positivos e N à soma dos valores absolutos dos negativos, o índice de evidência é `10 × (P + 1) / (P + N + 2)`. A suavização reduz saltos com poucos registros. Até 4, o painel sugere retomar. A partir de 7, indica sinais favoráveis. Entre ambos, mostra aprendizagem em construção. Sem base suficiente, mostra pouca evidência. O cálculo não distingue a dificuldade dos itens nem atribui maior peso automático ao descritor principal. Os rótulos e cortes são convenções exploratórias do projeto, sujeitas a validação. A visão da turma agrega marcações e pode dar maior peso a quem respondeu mais itens.
+
+A partir de quatro itens com sinal, o painel retira um item por vez e mostra a faixa dos índices recalculados. Se a classificação muda, confira a influência das questões. A taxa de acerto nas tarefas associadas a uma habilidade inclui também as marcações sem sinal. Ela informa como o estudante se saiu nesse contexto e não mede isoladamente o domínio da habilidade. Ao abrir um descritor, compare os acertos em tarefas que exigem uma habilidade com os de outras tarefas mapeadas.
 
 **Proficiência.** A estimativa individual usa somente a avaliação escolhida, separa as áreas e exige pelo menos cinco itens distintos com parâmetros e respostas válidas. Aplica o modelo logístico de três parâmetros do portal com a probabilidade `c + (1 − c) / (1 + exp(−a × (θ − b)))`. Integra a distribuição posterior em uma grade de −5 a 5 com passo 0,05 e distribuição inicial normal padrão. Mostra a média posterior e os percentis 5 e 95 na escala `500 + 100 × θ`. A faixa expressa incerteza sob o modelo. O cálculo local não reproduz a nota oficial do ENEM.
 
 Use esses resultados para orientar perguntas e novas atividades. A amostra de itens, o contexto e a influência da distribuição inicial em provas curtas limitam a interpretação. Evite decisões individuais baseadas só nesses números. Uma mudança de percentual entre provas diferentes pode refletir a seleção de itens.
+
+## Simular uma resposta
+
+Em [Proficiência](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem?aba=tri), selecione um estudante. Na demonstração de Humanas, use a segunda avaliação e o código E01.
+
+1. Em **Antes desta avaliação**, escolha uma questão para simular com as respostas de datas anteriores. Nenhuma resposta da mesma data entra no cálculo. Confira a resposta observada só depois de examinar a estimativa.
+2. Em **Próxima questão de Minha prova**, selecione uma questão do banco no mesmo navegador. O histórico vai até a aplicação selecionada, inclusive. Itens que já têm uma resposta válida desse estudante ficam de fora.
+3. A chance de acerto é a média da curva do item ponderada pela distribuição posterior estimada a partir de pelo menos cinco respostas válidas em itens distintos da mesma área com TRI. As chances nos percentis 5 e 95 da proficiência delimitam a faixa mostrada. Os descritores e habilidades anteriores aparecem separadamente para orientar a revisão. Não alimentam essa chance.
+4. **Estimar alternativas de A a E** consulta as contagens públicas do item. A parcela prevista de erro é repartida conforme a distribuição dos erros observados em cada faixa de 25 pontos, ponderada pela probabilidade posterior da faixa e de erro. Exigimos área verificada integralmente, gabarito compatível, ao menos 30 erros válidos em cada faixa usada e cobertura de 80% ou mais da massa de erro prevista. A distribuição é normalizada sobre as faixas elegíveis.
+
+A simulação considera respostas A a E. Os cortes são escolhas exploratórias do projeto. Os erros da população do ENEM podem diferir dos de uma turma e a proficiência publicada pode incluir o próprio item. A simulação ainda precisa de validação com novas aplicações. Evite usar essa estimativa para atribuir notas ou inferir a intenção de um estudante.
 
 ## Privacidade e exportação
 
@@ -66,10 +93,10 @@ Em **Meus dados** ficam disponíveis os arquivos seguintes.
 | --- | --- |
 | Histórico JSON | Cópia privada de todas as avaliações, respostas, fichas e graus de certeza. A restauração permite unir históricos e confirma as substituições. |
 | Resultados TSV | Acertos, contagens, estimativas por área e respostas dos estudantes da avaliação selecionada. |
-| Evidências TSV | Dados acumulados por descritor dos estudantes da avaliação selecionada. |
-| Resumo por descritor | Apenas o recorte selecionado, de uma pessoa ou da turma. Traz acertos e respostas válidas da prova e vetores de evidência acumulada por código. Omite identificação, datas, hipóteses, enunciados e respostas item a item. Mantenha também esse resumo em caráter privado. |
+| Evidências TSV | Dados acumulados por descritor e habilidade dos estudantes da avaliação selecionada. |
+| Resumo de descritores e habilidades | Apenas o recorte selecionado, de uma pessoa ou da turma. Traz acertos e respostas válidas da prova e vetores de evidência acumulada por código. Omite identificação, datas, hipóteses, enunciados e respostas item a item. Mantenha também esse resumo em caráter privado. |
 
-O resumo traz a ordem dos campos em `colunas`. O índice fica nulo quando há poucos itens. Não há treinamento de IA, classificação demográfica ou estimativa de motivos psicológicos. Para uma análise futura, o vocabulário de códigos pode ser fornecido separadamente, uma vez por conjunto de dados.
+O resumo traz a ordem dos campos em `colunas` e `colunas_detalhes`. O índice fica nulo quando há poucos itens. Não há treinamento de IA, classificação demográfica ou estimativa de motivos psicológicos. Para uma análise futura, o vocabulário de códigos pode ser fornecido separadamente, uma vez por conjunto de dados.
 
 ## Propostas públicas e revisão
 
@@ -90,6 +117,6 @@ O script altera apenas o arquivo local quando recebe `--aplicar`. Revise a difer
 
 ## Integração
 
-A [API de descritores](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/descritores?ano=2025&area=CH&id=141102) expõe só a versão pública. A mesma estrutura aparece em `descritores` nas consultas de questão e no MCP. A chave mantém ano, área e identificador, inclusive entre cadernos. A ordem de `alternativas[letra].sinais` corresponde ao principal seguido dos secundários. A ausência de ficha resulta em `origem: "pendente"`, campos nulos e vetores vazios. O editor usa `local` no dispositivo e a versão publicada tem origem `revisada`. Consulte o [guia de integração](INTEGRACAO.md).
+A [API de descritores](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/descritores?ano=2025&area=CH&id=141102) expõe só a versão pública. A mesma estrutura aparece em `descritores` nas consultas de questão e no MCP. A chave mantém ano, área e identificador, inclusive entre cadernos. A ordem de `alternativas[letra].sinais` corresponde ao principal seguido dos secundários. Em fichas de versão 2, `alternativas[letra].sinais_habilidades` segue a ordem de `habilidades`. A ausência de ficha resulta em `origem: "pendente"`, campos nulos e vetores vazios. O editor usa `local` no dispositivo e a versão publicada tem origem `revisada`. Consulte o [guia de integração](INTEGRACAO.md).
 
-As funções de cálculo estão em [apuracao.js](site/v2/apuracao.js) e o esquema validado em [descritores.js](site/v2/descritores.js). Execute os testes com Node.js 22 ou superior. O teste do portal em navegador também percorre edição, importação, exportação, persistência e diferentes larguras de tela.
+As funções de cálculo estão em [apuracao.js](site/v2/apuracao.js), [evidencias.js](site/v2/evidencias.js) e [previsao.js](site/v2/previsao.js) e o esquema validado em [descritores.js](site/v2/descritores.js). Execute os testes com Node.js 22 ou superior. O teste do portal em navegador também percorre edição, importação, exportação, persistência e diferentes larguras de tela.
