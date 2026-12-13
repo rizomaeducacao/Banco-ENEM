@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Ultraviolet (deal 1/3, seed portal-quest-enem-para-88ca·b7187f39·2026-12-13·r0)
- * nav: bank search and exam drawer · signature: ENEM answer curves in the paper margin · states: loading, error, empty, ready, selected · ultraviolet: lavender
+ * nav: bank search and exam page · signature: ENEM answer curves in the paper margin · states: loading, error, empty, ready, selected · ultraviolet: lavender
  * axes: light/geometric-sans/cool · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: R, moved provenance details and document settings behind named controls */
 @import url("./tokens.css");
@@ -262,9 +262,6 @@ dialog::backdrop{background:var(--backdrop)}
 dialog[open]{display:flex;flex-direction:column}
 dialog h2{font-size:1.5rem}
 dialog h3{font-size:1.125rem}
-#exam-drawer{inset:0 0 0 auto;margin:0;width:min(510px,100%);height:100dvh;max-height:none;border:none;border-radius:0}
-.exam-panel{overflow:auto;position:relative;flex:1;display:flex;flex-direction:column}
-.exam-panel>*{flex-shrink:0}
 .panel-head,.dialog-head,.dialog-footer,.exam-footer{background:var(--sheet);padding:var(--space-md) var(--space-lg);border-bottom:1px solid var(--line);flex:none}
 .panel-head{gap:var(--space-2xs)}
 #clear-exam{margin-left:auto}
@@ -573,8 +570,6 @@ dialog h3{font-size:1.125rem}
 #curve-preview-chart,.curve-item svg,#exam-curve-chart{overflow:visible}
 .curve-item path,#curve-preview-chart path,.exam-mean,.curve-halo,.item-cci{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:2;vector-effect:non-scaling-stroke}
 .curve-item circle,#curve-preview-chart circle{fill:currentColor;stroke:var(--sheet);stroke-width:1}
-#exam-drawer.with-curves{width:min(580px,100%)}
-.with-curves .exam-footer{display:none}
 #exam-curves{padding:var(--space-20) var(--space-lg) max(var(--space-lg),env(safe-area-inset-bottom))}
 #curve-area-wrap{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:var(--space-md);margin-bottom:var(--space-sm)}
 #curve-mixed-note,#curve-coverage{border-radius:var(--radius);background:var(--soft);padding:var(--space-xs) var(--space-sm)}

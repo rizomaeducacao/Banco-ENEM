@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#ffffff"><title>Aprendizagem · Banco ENEM</title>
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="./fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./aprendizagem.css"><script>document.documentElement.dataset.layout=new URLSearchParams(location.search).get("visual")==="internacional"?"internacional":"classico";</script><link rel="stylesheet" href="./portal-classico.css"></head><body>
+<link rel="stylesheet" href="./aprendizagem.css"><script>document.documentElement.dataset.layout=new URLSearchParams(location.search).get("visual")==="internacional"?"internacional":"classico";</script><link rel="stylesheet" href="./portal-classico.css"><link rel="stylesheet" href="./descritores.css"><link rel="stylesheet" href="./perfil.css"></head><body>
 <header class="mast">
  <a class="brand" href="./" data-portal="inicio"><svg class="logo-classico" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M3 10.5 18.5 17v20L3 30.5zM21.5 17 37 10.5v20L21.5 37zM4 7.4 20 1l16 6.4-16 6.5z"/><path d="m8 19 3 4 5-6" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="logo-tipografico" width="35" height="35" viewBox="0 0 48 48" aria-hidden="true"><path fill="#143eef" d="M0 0h24v24H0z"/><circle fill="#ff582e" cx="36" cy="12" r="12"/><path fill="#ffda29" d="M0 24a24 24 0 0 1 24 24H0z"/><path fill="currentColor" d="M24 48 48 24v24z"/></svg><span>Banco <b>ENEM</b></span></a>
  <nav aria-label="Seções do portal"><a href="./banco.html" data-portal="banco">Questões</a><a href="./integrar.html" data-portal="integrar">API e IA</a><a href="./?visual=internacional" data-trocar-visual>Visual tipográfico</a><button id="abrir-arquivos">Meus dados</button></nav>
@@ -26,14 +26,17 @@
  <nav id="abas" aria-label="Visões da avaliação">
   <button data-tab="itens" aria-pressed="true">Questões</button>
   <button data-tab="dominio" aria-pressed="false">Descritores</button>
+  <button data-tab="habilidades" aria-pressed="false">Habilidades</button>
   <button data-tab="tri" aria-pressed="false">Proficiência</button>
   <button data-tab="historico" aria-pressed="false">Histórico</button>
  </nav>
  <section id="painel"></section>
  <details class="info"><summary>Como interpretar os indicadores</summary>
   <h3>Acertos</h3><p>O percentual considera apenas marcações de A a E em itens com gabarito válido. Brancos, múltiplas e anulações ficam separados. A turma usa o total de marcações válidas como denominador.</p>
-  <h3>Evidências por descritor</h3><p>O professor configura cada alternativa na ficha da questão. O sinal +1 apoia a hipótese de domínio, −1 sugere retomar e 0 fica fora do cálculo. Os sinais são independentes para cada descritor. O gabarito, por si só, não atribui sinais.</p>
-  <p>Contamos a última resposta válida por estudante e item até a avaliação selecionada. A partir de três itens distintos com sinal, o índice vale 10 × (favoráveis + 1) ÷ (favoráveis + contrárias + 2). Resultados a partir de 7 são favoráveis, até 4 sugerem retomar e os demais indicam aprendizagem em construção. Na turma, cada resposta com sinal tem o mesmo peso.</p>
+  <h3>Descritores e habilidades</h3><p>O descritor indica o que se quer avaliar. As habilidades indicam o que a tarefa exige, como ler um mapa ou compreender o vocabulário. Marque cada uma como central ou de apoio. A mesma questão pode aparecer em mais de um grupo. O percentual de acertos em tarefas com mapas, por exemplo, não mede isoladamente a leitura de mapas.</p>
+  <h3>Índice de evidência</h3><p>O professor escolhe o que cada alternativa sugere. Um indício leve vale 0,25, um moderado vale 0,5 e um forte vale 1. Pesos personalizados vão de −1 a +1. Um indício contrário soma seu valor absoluto ao peso contrário. O zero fica de fora, inclusive no gabarito. Uma escolha pode apoiar uma habilidade e ser inconclusiva para outra.</p>
+  <p>Consideramos a última resposta válida por estudante e questão na turma até a avaliação selecionada. Com sinais em pelo menos três questões distintas, o índice vale 10 × (peso favorável + 1) ÷ (peso favorável + peso contrário + 2). Até 4 sugerimos retomar. A partir de 7 há sinais favoráveis. Entre esses valores, a aprendizagem está em construção. Quem responde mais questões pode contribuir mais para o índice da turma.</p>
+  <p>A partir de quatro questões com sinal, retiramos uma por vez e mostramos o menor e o maior índice recalculado. Essa variação indica a influência das questões. Uma mudança de faixa merece atenção. A certeza declarada ajuda a escolher o que conversar com a turma e não muda os pesos.</p>
   <h3>Proficiência</h3><p>Com pelo menos cinco itens distintos e parâmetros válidos na mesma área e avaliação, estimamos a média posterior da habilidade pelo modelo logístico de três parâmetros, com distribuição inicial normal padrão. A faixa mostra os percentis 5 e 95 dessa distribuição posterior, na escala 500 + 100 × habilidade.</p>
   <p>Estes critérios exploratórios precisam de validação pedagógica. O índice não é probabilidade de domínio e a proficiência não equivale a uma nota oficial do ENEM. Provas, condições de aplicação e dificuldades diferentes limitam comparações. Confirme as hipóteses com o estudante.</p>
  </details>
@@ -62,7 +65,11 @@
      <details id="pdf-texto" hidden><summary>Texto extraído do PDF</summary><textarea id="texto-pdf" rows="6" readonly aria-label="Texto extraído"></textarea></details>
      <label>Gabarito ou CSV<textarea id="gabarito-texto" rows="4" spellcheck="false" placeholder="A B C D E"></textarea></label>
      <div class="acoes"><button class="primary" id="confirmar-gabarito">Conferir questões</button><button id="modelo-prova">Baixar modelo de prova</button></div>
-     <details class="prompt-box"><summary>Preparar uma prova com IA</summary><p>Envie a prova e o gabarito a uma IA de sua preferência, junto com o prompt. Cole aqui o CSV retornado.</p><pre id="prompt-prova"></pre><button class="copy-btn" id="copiar-prova">Copiar prompt</button><span role="status" id="copiado-prova"></span></details>
+     <details class="prompt-box"><summary>Como importar habilidades na planilha?</summary>
+     <p>Na coluna opcional <b>habilidades</b>, use códigos separados por uma barra vertical. Em <b>MAPA|LEITURA:apoio</b>, a interpretação de mapas é central e a leitura serve de apoio. Você também pode preencher as fichas depois da correção.</p>
+     <p>MAPA, GRAFICO, LEITURA, VOCAB, TABELA, IMAGEM, COMANDO, FONTES, INFERENCIA, CAUSA, ESCALA, TEMPO, PROPORCAO, CALCULO.</p>
+    </details>
+    <details class="prompt-box"><summary>Preparar uma prova com IA</summary><p>Envie a prova e o gabarito a uma IA de sua preferência, junto com o prompt. Cole aqui o CSV retornado.</p><pre id="prompt-prova"></pre><button class="copy-btn" id="copiar-prova">Copiar prompt</button><span role="status" id="copiado-prova"></span></details>
     </div>
    </div>
   </section>
@@ -97,7 +104,7 @@
  <div class="modal-top"><h2 id="titulo-ia">Análise dos resultados com IA</h2><button data-fechar>Fechar</button></div>
  <div class="corpo">
   <p id="ia-escopo"></p>
-  <section class="subpanel"><h3>1. Baixe os dados</h3><p>O arquivo reúne os acertos, as marcações por questão, evidências disponíveis e o histórico. Não inclui nomes, códigos de estudantes ou respostas individuais identificadas.</p><button class="copy-btn" id="baixar-ia">Baixar dados da análise</button></section>
+  <section class="subpanel"><h3>1. Baixe os dados</h3><p>O arquivo inclui temas, descritores, habilidades, marcações, indicadores e histórico. O código do estudante fica de fora. Em uma consulta individual, o arquivo mostra as escolhas de uma pessoa. Revise os textos e preserve a privacidade antes de compartilhar.</p><button class="copy-btn" id="baixar-ia">Baixar dados da análise</button></section>
   <section class="subpanel"><h3>2. Copie o prompt</h3><p>Abra sua IA de preferência, anexe o arquivo e cole este texto. Se precisar, anexe também a prova sem dados pessoais dos estudantes.</p><pre id="prompt-analise"></pre><button class="copy-btn" id="copiar-analise">Copiar prompt de análise</button><button class="copy-btn" id="copiar-tudo">Copiar prompt e dados juntos</button><p role="status" id="copiado-analise"></p></section>
   <p>Confira as conclusões da IA antes de usá-las no planejamento. A avaliação é um ponto de partida para investigar a aprendizagem.</p>
  </div>
@@ -107,8 +114,8 @@
  <div class="corpo">
   <h3>Histórico de avaliações</h3><p id="memoria"></p><p>O arquivo de histórico contém os códigos, as marcações e as fichas. Guarde-o em local privado. A importação soma novas avaliações e pede confirmação antes de substituir registros coincidentes.</p>
   <div class="acoes"><button id="backup">Baixar histórico</button><button id="recuperar">Importar histórico</button><input type="file" id="voltar" accept=".json" hidden></div>
-  <h3>Avaliação selecionada</h3><div class="acoes"><button id="relatorio">Baixar resultados TSV</button><button id="extrato">Evidências TSV</button><button id="corrigir">Editar respostas</button></div>
-  <div class="acoes"><button id="compacto">Exportar resumo por descritor</button></div>
+  <h3>Avaliação selecionada</h3><div class="acoes"><button id="relatorio">Baixar resultados TSV</button><button id="extrato">Evidências TSV</button><button id="reusar">Baixar prova com fichas</button><button id="corrigir">Editar respostas</button></div>
+  <div class="acoes"><button id="compacto">Resumo de descritores e habilidades</button></div>
   <p id="sobre-resumo"></p>
   <p>Se preencheu fichas depois da aplicação, faça uma cópia do histórico antes de recalcular esta avaliação com as fichas disponíveis.</p>
   <div class="acoes"><button id="recalcular">Atualizar fichas desta prova</button><button id="apagar" class="perigo">Excluir avaliação</button><button id="limpar" class="perigo">Apagar histórico local</button></div>

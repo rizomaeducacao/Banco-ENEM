@@ -1,14 +1,16 @@
 import {lerGabarito,montarItens,textoPDF,gabaritoPDF,promptProva,promptRespostas,promptAnalise,dadosAnalise} from "./importacao.js";
 import {visualAtual} from "./navegacao.js";
 import {carregarFichas,questaoParaProva,OPCOES} from "./descritores.js";
-import {cabecalho,lerRespostas,validarItens,validarHistorico,idAvaliacao,desempenho,estimativas,evidencias,remapear,resumoNumerico} from "./apuracao.js";
-import {demonstracao} from "./demonstracao.js";
+import {cabecalho,lerRespostas,validarItens,validarHistorico,idAvaliacao,desempenho,estimativas,perfilAprendizagem,remapear,resumoNumerico} from "./apuracao.js";
+import {editarFicha} from "./editor-ficha.js";
+import {demonstracao,laboratorio} from "./demonstracao.js";
 import {renderizar,node,numero,dia,rotulo} from "./painel.js";
 import {saveFile} from "./export.js";
 
 const $=id=>document.getElementById(id),KEY="enem-aprendizagem-1",CAT=carregarFichas();
-const demo=demonstracao();
-let banco=[],provas=demo,atual=demo.at(-1),aba="itens",persistir=false,copiaLocal=null;
+const simulado=laboratorio(),demo=[...simulado,...demonstracao()],params=new URLSearchParams(location.search);
+const tabInicial=["habilidades","dominio","tri","historico"].includes(params.get("aba"))?params.get("aba"):"itens";
+let banco=[],provas=demo,atual=params.get("exemplo")==="1"?simulado.at(-1):demo.at(-1),aba=tabInicial,persistir=false,copiaLocal=null;
 let itens=[],modoManual=false,edicao=null,semCopia=false,operacao=0,iaDados=null;
 window.addEventListener("beforeunload",event=>{
  if(semCopia){event.preventDefault();event.returnValue=true}
@@ -24,24 +26,41 @@ const arquivo=async input=>{
  const file=input.files?.[0];input.value="";if(!file)return;
  if(file.size>30000000)throw Error("Use um arquivo menor que 30 MB.");return (await file.text()).replace(/^\uFEFF/,"")
 };
+function abrirFicha(i){
+ const p=atual,q=p.itens[i],id=$("aluno").value,menu=document.querySelector(".mapear")?.open;
+ const fichas=provas.filter(a=>a.turma===p.turma).flatMap(a=>a.itens.map(x=>x.ficha));
+ editarFicha(q.ficha,{tema:q.tema},()=>{
+  const ficha=document.querySelector(".mapear");if(ficha)ficha.open=menu;
+  const linha=document.querySelectorAll("#painel .item")[i];if(linha)linha.open=true;
+  const destino=linha||ficha?.querySelectorAll("button")[p.itens.slice(0,i).filter(q=>q.ficha.ativo).length]||$("painel");
+  destino.scrollIntoView({block:"nearest"});destino.focus({preventScroll:true})
+ },{fichas,titulo:"Q"+numero(i),salvar:ficha=>{
+  const itens=validarItens(p.itens.map((item,j)=>i===j?{...item,ficha}:item));
+  if(simulado.includes(p)){p.itens=itens;atualizar(id);return}
+  gravar(banco.map(a=>a===p?{...p,itens}:a),persistir,idAvaliacao(p),id)
+ }})
+}
 function atualizar(id=$("aluno").value){
  provas=banco.length?banco:demo;
  if(!provas.includes(atual))atual=provas.at(-1);
  const turmas=[...new Set(provas.map(a=>a.turma))];
  $("mode").classList.toggle("real",!!banco.length);$("primeira-avaliacao").hidden=!!banco.length;
- if(!banco.length)$("mode").textContent="Demonstração · Dados fictícios para explorar o painel. Crie uma avaliação para usar suas próprias respostas.";
+ if(!banco.length)$("mode").textContent=simulado.includes(atual)?"Demonstração · Questões, respostas e pesos fictícios. Teste as fichas à vontade. As edições deste exemplo se perdem ao recarregar.":"Demonstração · Dados fictícios para explorar o painel. Crie uma avaliação para usar suas próprias respostas.";
  else $("mode").textContent=persistir?"Histórico salvo neste navegador. Mantenha uma cópia privada em Meus dados.":"Somente nesta sessão. Baixe o histórico em Meus dados antes de sair.";
  opcoes("turma",turmas.map(x=>[x,x]),atual.turma);
  opcoes("prova",provas.filter(a=>a.turma===atual.turma).reverse().map(a=>[a.nome+" · "+dia(a),idAvaliacao(a)]),idAvaliacao(atual));
  opcoes("aluno",[["Turma inteira",""],...atual.alunos.map(a=>[a.id,a.id])],atual.alunos.some(a=>a.id===id)?id:"");
- renderizar(provas,atual,$("aluno").value,aba,atualizar,p=>{atual=p;aba="itens";atualizar()})
+ renderizar(provas,atual,$("aluno").value,aba,atualizar,p=>{atual=p;aba="itens";atualizar()},{
+  editar:banco.length||simulado.includes(atual)?abrirFicha:null,
+  exemplo:!banco.length&&!simulado.includes(atual)?()=>{atual=simulado.at(-1);atualizar("")}:null
+ })
 }
 $("turma").onchange=()=>{atual=provas.filter(a=>a.turma===$("turma").value).at(-1);atualizar("")};
 $("prova").onchange=()=>{atual=provas.find(a=>idAvaliacao(a)===$("prova").value);atualizar()};
 $("aluno").onchange=()=>atualizar();
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{aba=b.dataset.tab;atualizar()});
 document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
-function gravar(novas,guardar,alvo){
+function gravar(novas,guardar,alvo,id=""){
  const limpas=validarHistorico({versao:1,avaliacoes:novas});
  const proximo=guardar&&limpas.length?JSON.stringify({versao:1,avaliacoes:limpas}):null;
  if(proximo!==null||copiaLocal!==null){
@@ -49,7 +68,7 @@ function gravar(novas,guardar,alvo){
   if(!proximo)localStorage.removeItem(KEY);else try{localStorage.setItem(KEY,proximo)}catch{throw Error("Sem espaço para guardar no navegador. Baixe uma cópia e use o modo de sessão.")}
  }
  copiaLocal=proximo;banco=limpas;persistir=proximo!==null;
- atual=banco.find(a=>idAvaliacao(a)===alvo)||banco.at(-1);semCopia=banco.length>0&&!persistir;dizer("");atualizar("")
+ atual=banco.find(a=>idAvaliacao(a)===alvo)||banco.at(-1);semCopia=banco.length>0&&!persistir;dizer("");atualizar(id)
 }
 function modo(manual){
  modoManual=manual;$("por-mao").setAttribute("aria-pressed",String(manual));$("por-arquivo").setAttribute("aria-pressed",String(!manual));
@@ -166,7 +185,7 @@ $("confirmar-gabarito").onclick=async()=>{
  }catch(e){if(token===operacao){$("erro").textContent=e.message;$("status-prova").textContent="Confira o arquivo e corrija o que for necessário."}}
  finally{btn.disabled=false}
 };
-$("modelo-prova").onclick=()=>saveFile("ordem;gabarito;ano;area;id;tema\n1;B;;;;Urbanização\n2;D;;;;Clima\n","modelo-prova.csv","text/csv;charset=utf-8");
+$("modelo-prova").onclick=()=>saveFile("ordem;gabarito;ano;area;id;tema;habilidades\n1;B;;;;Urbanização;MAPA|LEITURA:apoio\n2;D;;;;Clima;GRAFICO\n","modelo-prova.csv","text/csv;charset=utf-8");
 function previa(){
  if(!itens.length||modoManual)return;
  const p=$("previa-respostas"),v=$("texto").value.trim();
@@ -232,8 +251,8 @@ $("salvar").onclick=()=>{
 $("abrir-arquivos").onclick=()=>{
  $("erro-arq").textContent="";
  $("memoria").textContent=banco.length?banco.length+" avaliações · "+(persistir?"Salvas neste navegador.":"Somente nesta sessão."):"A demonstração não faz parte do seu histórico. Importe uma cópia ou lance respostas para começar.";
- $("sobre-resumo").textContent="Exporta "+($("aluno").value?"o estudante selecionado":"a turma inteira")+" até esta avaliação. Inclui códigos, contagens e índices, sem nomes, IDs de estudantes, hipóteses ou respostas individuais. Mantenha o arquivo privado.";
- for(const key of ["compacto","backup","corrigir","recalcular","apagar","limpar","relatorio","extrato"])$(key).disabled=!banco.length;
+ $("sobre-resumo").textContent="Exporta "+($("aluno").value?"o estudante selecionado":"a turma inteira")+" até esta avaliação. Inclui códigos de descritores e habilidades, contagens, pesos e índices, sem nomes, IDs de estudantes, hipóteses ou respostas individuais. Mantenha o arquivo privado.";
+ for(const key of ["compacto","backup","reusar","corrigir","recalcular","apagar","limpar","relatorio","extrato"])$(key).disabled=!banco.length;
  $("arquivos").showModal()
 };
 $("backup").onclick=()=>{
@@ -278,11 +297,15 @@ $("relatorio").onclick=()=>{
  });
  tsv([head,...rows],"resultados")
 };
+$("reusar").onclick=()=>saveFile(JSON.stringify({versao:1,nome:atual.nome,itens:atual.itens},null,2),"prova-com-fichas.json","application/json");
 $("extrato").onclick=()=>{
  const periodo=banco.slice(0,banco.indexOf(atual)+1);
- const rows=atual.alunos.flatMap(a=>evidencias(periodo,atual.turma,a.id).map(g=>[atual.turma,atual.data,a.id,g.codigo,g.texto,g.itens,g.positivos,g.negativos,g.neutros,g.indice?.toFixed(2),g.estado]));
- if(!rows.length){$("erro-arq").textContent="Ainda sem evidências por descritor nesta turma.";return}
- tsv([["turma","ate","id_aluno","codigo","descritor","itens","favoraveis","contrarias","neutras","indice","estado"],...rows],"evidencias")
+ const rows=atual.alunos.flatMap(a=>{
+  const perfil=perfilAprendizagem(periodo,atual.turma,a.id);
+  return Object.entries(perfil).flatMap(([tipo,grupos])=>grupos.map(g=>[atual.turma,atual.data,a.id,tipo,g.codigo,g.texto,g.itens,g.positivos,g.negativos,g.neutros,g.pesoFavoravel,g.pesoContrario,g.indice?.toFixed(2),g.estado,g.sensibilidade?.min.toFixed(2),g.sensibilidade?.max.toFixed(2),g.itensContexto,g.acertos,g.validas,g.central.acertos,g.central.validas,g.apoio.acertos,g.apoio.validas,g.comCerteza,g.errosCertos,g.acertosIncertos]))
+ });
+ if(!rows.length){$("erro-arq").textContent="Ainda sem evidências por descritor ou habilidade nesta turma.";return}
+ tsv([["turma","ate","id_aluno","tipo","codigo","texto","itens_com_sinal","favoraveis","contrarias","neutras","peso_favoravel","peso_contrario","indice","estado","min_sem_um_item","max_sem_um_item","itens_contexto","acertos","validas","acertos_central","validas_central","acertos_apoio","validas_apoio","com_certeza_informada","erros_certeza_3","acertos_certeza_0_1"],...rows],"evidencias")
 };
 try{
  const saved=localStorage.getItem(KEY);

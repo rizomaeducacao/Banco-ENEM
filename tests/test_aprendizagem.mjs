@@ -120,3 +120,131 @@ test("prova própria importada por gabarito ou planilha, inclusive anulação",a
  assert.doesNotMatch(JSON.stringify(analise),/E01|E02/);
  assert.equal(analise.distribuicao_de_acertos.estudantes.reduce((a,b)=>a+b,0),2);
 });
+
+import {HABILIDADES_BASE,validarFichaDaProva,PREFIXO_FICHA} from "../site/v2/descritores.js";
+import {incluirHabilidades,sugerirHabilidades,rotuloPeso} from "../site/v2/habilidades.js";
+import {perfilAprendizagem,compararContextos} from "../site/v2/evidencias.js";
+import {laboratorio} from "../site/v2/demonstracao.js";
+import {dadosAnalise,lerGabarito,montarItens} from "../site/v2/importacao.js";
+import {mapaProva,linhasMapa} from "../site/v2/exam-map.js";
+
+const habilidade=(codigo="MAPA",exigencia="central")=>({...HABILIDADES_BASE.find(x=>x.codigo===codigo),exigencia});
+function fichaFlexivel(f){
+ const nova=incluirHabilidades(f,[habilidade(),habilidade("VOCAB","apoio")]);
+ nova.alternativas.A.sinais=[.5,.25];nova.alternativas.B.sinais=[-.25,.3];
+ nova.alternativas.A.sinais_habilidades=[.25,0];nova.alternativas.B.sinais_habilidades=[-.75,.5];
+ return nova
+}
+test("ficha v2 permite pesos contínuos, veta vetores trocados e protege a matriz oficial",()=>{
+ const f=fichaFlexivel(item(1).ficha),normal=validarProposta(f);
+ assert.equal(normal.alternativas.B.sinais[1],.3);
+ assert.ok(rotuloPeso(.3).includes("0,3"));
+ assert.ok(!Object.hasOwn(normal,"habilidade"));
+ for(const erro of [[NaN,0],[Infinity,0],[null,0],[false,1],[1,-1.01],[.4],["1",0]]){
+  const invalida=structuredClone(f);invalida.alternativas.E.sinais_habilidades=erro;
+  assert.throws(()=>validarProposta(invalida))
+ }
+ assert.throws(()=>validarProposta({...f,versao:1}));
+ assert.throws(()=>validarProposta({...f,habilidades:[habilidade(),habilidade()]}));
+ assert.throws(()=>validarProposta({...f,habilidades:[habilidade("MAPA","opcional"),habilidade("VOCAB")]}));
+ const outra=fichaFlexivel(item(2).ficha);outra.habilidades[0].texto="Outro sentido";
+ assert.throws(()=>validarCatalogo({[f.chave]:f,[outra.chave]:outra}));
+ assert.deepEqual(sugerirHabilidades({comando:"Consulte o mapa e o gráfico."}),["MAPA","GRAFICO"]);
+ assert.deepEqual(sugerirHabilidades({comando:"Há algum problema?"}),[])
+});
+test("acertos nas tarefas e evidência direta de cada habilidade são independentes",()=>{
+ const a=prova(["A","B","B","D"]);
+ a.itens.forEach(q=>q.ficha=fichaFlexivel(q.ficha));
+ a.alunos[0].certeza=[0,3,null,2];
+ const r=perfilAprendizagem([a],"T"),x=r.descritores.find(g=>g.codigo==="TESTE_1");
+ assert.equal(x.pesoFavoravel,.5);assert.equal(x.pesoContrario,.5);assert.equal(x.indice,5);
+ const m=r.habilidades.find(g=>g.codigo==="MAPA"),v=r.habilidades.find(g=>g.codigo==="VOCAB");
+ assert.equal(m.indice,10*1.25/3.75);
+ assert.equal(m.sensibilidade,null);
+ assert.deepEqual([m.comCerteza,m.errosCertos,m.acertosIncertos],[3,1,1]);
+ assert.deepEqual(m.central,{acertos:1,validas:4});assert.deepEqual(v.apoio,{acertos:1,validas:4});
+ assert.equal(v.indice,null);assert.equal(v.neutros,2);
+ assert.equal(v.positivos,2);assert.equal(v.negativos,0);
+ assert.equal(r.descritores[0].fontes.length,4);
+ assert.equal(desempenho(a).acertos,1)
+});
+test("a sensibilidade retira todas as respostas do item e não altera a contagem do histórico",()=>{
+ const a=prova(["A","A","A","B"]);a.alunos.push({id:"S2",respostas:["A","A","A","B"]});
+ const g=evidencias([a],"T")[0];
+ assert.equal(g.itens,4);assert.equal(g.sensibilidade.min,6.25);assert.equal(g.sensibilidade.max,8.75);
+ assert.equal(g.sensibilidade.mudaLeitura,true);
+ const b=structuredClone(a);b.data="2026-01-12";b.alunos[0].respostas[3]="";
+ assert.deepEqual(evidencias([a,b],"T")[0].sensibilidade,g.sensibilidade)
+});
+test("a comparação no descritor não trata ficha sem habilidades como ausência da habilidade",()=>{
+ const a=prova(["A","B","B","A"]);
+ a.itens.slice(0,3).forEach((q,j)=>q.ficha=incluirHabilidades(q.ficha,[habilidade(j?"MAPA":"GRAFICO")]));
+ const p=perfilAprendizagem([a],"T"),x=compararContextos(p.descritores[0]).find(h=>h.codigo==="MAPA");
+ assert.deepEqual(x.com,{acertos:0,validas:2,itens:2});assert.deepEqual(x.outras,{acertos:1,validas:1,itens:1});
+ assert.ok(p.habilidades.every(h=>h.indice===null&&h.itens===0));
+ assert.equal(p.habilidades.reduce((n,g)=>n+g.validas,0),3)
+});
+test("edição em lote conserva pesos, papéis e ordem ao acrescentar uma habilidade",()=>{
+ const f=fichaFlexivel(item(1).ficha);
+ const g=validarProposta(incluirHabilidades(f,[habilidade("VOCAB"),habilidade("GRAFICO")]));
+ assert.deepEqual(g.habilidades.map(x=>x.codigo),["MAPA","VOCAB","GRAFICO"]);
+ assert.equal(g.habilidades[1].exigencia,"apoio");
+ assert.deepEqual(g.alternativas.B.sinais_habilidades,[-.75,.5,0]);assert.equal(f.habilidades.length,2)
+});
+test("fichas de questões próprias e CSV sobrevivem ao backup sem publicação ou TRI",async()=>{
+ const itens=await montarItens(lerGabarito("ordem;gabarito;habilidades\n1;A;MAPA|VOCAB:apoio\n2;B;LEITURA\n3;X;MAPA"));
+ const [x,y,z]=itens;
+ assert.equal(x.ficha.habilidades[1].exigencia,"apoio");assert.equal(z.ficha.ativo,false);
+ assert.throws(()=>lerGabarito("ordem;gabarito;habilidades\n1;A;INEXISTENTE"));
+ assert.throws(()=>validarProposta(x.ficha));assert.throws(()=>linkProposta(x.ficha));
+ x.ficha.alternativas.A.sinais_habilidades=[.65,-.42];x.ficha.verificar="Pergunta privada";
+ assert.equal(validarFichaDaProva(x.ficha).alternativas.A.sinais_habilidades[1],-.42);
+ const a={...prova(["A","B","D"]),itens};
+ const [copia]=validarHistorico(JSON.parse(JSON.stringify({versao:1,avaliacoes:[a]})));
+ assert.deepEqual(copia.itens,itens);assert.deepEqual(remapear(itens),itens);
+ assert.deepEqual(estimativas(copia,"S1"),[]);assert.equal(y.ficha.habilidades.length,1);
+ const perfil=perfilAprendizagem([copia],"T");
+ assert.equal(perfil.habilidades.find(h=>h.codigo==="MAPA").itensContexto,1);
+ for(const r of [dadosAnalise([copia],copia),resumoNumerico([copia],copia,"S1")]){
+  assert.equal(r.habilidades.length,3);
+  assert.doesNotMatch(JSON.stringify(r),/Pergunta privada|S1|local\/prova|hipotese/)
+ }
+});
+test("demonstração separada contém apenas itens fictícios e respeita cortes e turmas",()=>{
+ const demo=laboratorio(),p=demo[0];
+ assert.ok(demo.every(t=>t.itens.every(q=>q.chave.startsWith("local/")&&!q.tri)));
+ assert.equal(dadosAnalise([...demonstracao(),...demo],p,"F01").descritores[0].contexto.validas,6);
+ assert.equal(dadosAnalise(demo,demo[1],"F01").descritores[0].contexto.validas,12);
+ assert.deepEqual(demonstracao().flatMap(t=>t.itens.filter(q=>q.ficha.principal)),[])
+});
+test("o pacote de prova e o TSV de questões conservam a ficha validada",()=>{
+ const anterior=Object.getOwnPropertyDescriptor(globalThis,"localStorage");
+ const f=fichaFlexivel(item(1).ficha);
+ try{
+  Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{getItem:k=>k===PREFIXO_FICHA+f.chave?JSON.stringify(f):null}});
+  const files=dataFiles([{question:q(1)}],DEFAULTS);
+  assert.deepEqual(lerGabarito(files["questoes.tsv"])[0].ficha,validarProposta(f));
+  assert.deepEqual(validarItens(JSON.parse(files["prova.json"]).itens)[0].ficha.habilidades,f.habilidades)
+ }finally{if(anterior)Object.defineProperty(globalThis,"localStorage",anterior);else delete globalThis.localStorage}
+});
+test("mapa conta posições únicas, separa áreas e recalcula após reordenar ou excluir",()=>{
+ const tax={disciplinas:{geo:{label:"Geografia"}},assuntos:{local:{label:"Território"}}};
+ const escala={areas:{CH:{min:200,max:800},MT:{min:200,max:800}}};
+ const entradas=[1,2,3,4].map(i=>{
+  const question={...q(i),area:i===2?"CH":"MT",anulado_ou_abandonado:i===4,topicInfo:{assuntos:["local","local"],disciplinas:["geo"]}};
+  question.tri.b_em_pontos_enem=500;
+  let ficha=descrever(question,"Referência");
+  if(i!==3)ficha=incluirHabilidades(ficha,[habilidade("MAPA",i===2?"apoio":"central")]);
+  return {question,ficha}
+ });
+ const mapa=mapaProva(entradas,tax,escala),sec=(m,k)=>m.secoes.find(s=>s.tipo===k);
+ assert.equal(mapa.ativas,3);assert.equal(sec(mapa,"matriz").grupos.length,2);
+ assert.equal(sec(mapa,"conteudos").grupos[0].n,3);
+ const h=sec(mapa,"habilidades");
+ assert.equal(h.mapeadas,2);assert.deepEqual(h.faltam,[2]);assert.equal(h.grupos[0].dificuldade,5);
+ assert.deepEqual(h.grupos[0].papeis,{central:1,apoio:1});assert.deepEqual(h.grupos[0].posicoes,[0,1]);
+ const inversa=mapaProva(entradas.reverse(),tax,escala);
+ assert.deepEqual(sec(inversa,"habilidades").grupos[0].posicoes,[2,3]);
+ assert.ok(linhasMapa(inversa).some(l=>l[1]==="MAPA"&&l[5]==="Q03, Q04"));
+ assert.equal(sec(mapaProva(entradas.slice(0,2),tax,escala),"habilidades").mapeadas,0)
+});

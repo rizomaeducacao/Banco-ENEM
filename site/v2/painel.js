@@ -1,7 +1,10 @@
 import {itemProprio} from "./prova-propria.js";
 import {urlPortal} from "./navegacao.js";
 import {OPCOES,listaDescritores} from "./descritores.js";
-import {desempenho,evidencias,estimativas} from "./apuracao.js";
+import {compararContextos,perfilAprendizagem} from "./evidencias.js";
+import {rotuloPeso,leituraAlternativa,orientar} from "./habilidades.js";
+import {normaliza} from "./planilhas.js";
+import {desempenho,estimativas} from "./apuracao.js";
 
 export const node=(tag,t,c)=>{const x=document.createElement(tag);if(t!=null)x.textContent=t;if(c)x.className=c;return x};
 export const numero=i=>String(i+1).padStart(2,"0");
@@ -28,12 +31,12 @@ function resumo(p,r,id){
  const mapeados=p.itens.filter(q=>q.ficha.principal).length;
  document.getElementById("resumo").replaceChildren(top,
   card(id?"Respostas válidas":"Estudantes",id?r.total:r.alunos,r.brancos+" em branco · "+r.multiplas+" múltiplas","pessoas"),
-  card("Questões",p.itens.length,mapeados+" com descritor principal","questoes"))
+  card("Questões",p.itens.length,mapeados+" com descritor · "+p.itens.filter(q=>q.ficha.habilidades?.length).length+" com habilidades","questoes"))
 }
 function heading(box,title,note){
  box.append(node("h2",title),node("p",note,"legenda"))
 }
-function questoes(box,p,r,id){
+function questoes(box,p,r,id,acoes){
  const aluno=id?p.alunos.find(a=>a.id===id):null;
  heading(box,"Desempenho por questão",id?"Abra uma questão para conferir a marcação, o gabarito e as evidências.":"Abra uma questão para ver a distribuição entre A e E. A barra mostra a proporção de acertos.");
  p.itens.forEach((q,i)=>{
@@ -45,6 +48,12 @@ function questoes(box,p,r,id){
   sum.append(node("span",numero(i),"num"),item,barra(k,n,k===0&&aluno?"sem":""),node("b",estado,aluno&&n&&!k?"erro":""),node("span","+","mais"));
   const corpo=node("div",null,"conteudo");
   if(f.habilidade?.texto)corpo.append(node("p",f.habilidade.codigo+" · "+f.habilidade.texto));
+  if(f.habilidades?.length){
+   const hs=node("div",null,"f-chips");
+   for(const h of f.habilidades)hs.append(node("span",h.texto+" · "+(h.exigencia==="apoio"?"Apoio":"Central"),"f-tag"));
+   corpo.append(hs)
+  }
+  if(ds.length)for(const [j,d] of ds.entries())corpo.append(node("p",(j?"Secundário":"Principal")+" · "+d.codigo+" · "+d.texto));
   if(f.tarefa)corpo.append(node("p",f.tarefa));
   if(!f.ativo)corpo.append(node("strong","Item sem gabarito válido ou anulado. Excluído dos cálculos."));
   if(!aluno)corpo.append(node("p",k+" acertos em "+n+" respostas válidas · "+counts[""]+" em branco · "+counts["*"]+" múltiplas"));
@@ -57,52 +66,152 @@ function questoes(box,p,r,id){
    const signo=node("div",null,"sinal");
    if(a===l||l===f.gabarito)signo.append(node("strong",[a===l?"Escolhida":"",l===f.gabarito?"Gabarito":""].filter(Boolean).join(" · ")));
    if(alt.hipotese)signo.append(node("p","Hipótese · "+alt.hipotese));
-   if(f.ativo&&ds.length)signo.append(node("small",ds.map((d,j)=>d.codigo+" "+(alt.sinais[j]>0?"+1":alt.sinais[j])).join(" / ")));
+   if(f.ativo)for(const leitura of leituraAlternativa(f,l,ds))signo.append(node("small",leitura));
    linha.append(signo);corpo.append(linha)
   }
   if(f.verificar)corpo.append(node("p","Para verificar · "+f.verificar));
   if(!itemProprio(q)&&f.origem==="pendente")corpo.append(node("p","A ficha ainda está em branco. Nenhuma hipótese foi atribuída."));
   if(!itemProprio(q)){const acoes=node("div",null,"acoes");acoes.append(linkItem(q,"Enunciado"),linkItem(q,"Ficha da questão","descritores"));corpo.append(acoes)}
+  if(acoes.editar&&f.ativo){
+   const editar=node("button",f.origem==="pendente"?"Preencher ficha":"Editar ficha desta avaliação","copy-btn");
+   editar.onclick=()=>acoes.editar(i);corpo.append(editar)
+  }
   wrap.append(sum,corpo);box.append(wrap)
  })
 }
-function dominio(box,p,anteriores,id){
- const grupos=evidencias(anteriores,p.turma,id);
- heading(box,"Evidências acumuladas","Até "+dia(p)+" · Última resposta válida por questão e estudante. O índice de 0 a 10 exige sinais em pelo menos três itens distintos.");
+function proporcao(g){return pc(g.acertos,g.validas)+" · "+g.acertos+" de "+g.validas}
+const peso=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:3});
+function contextos(t,g,habilidades){
+ if(habilidades){
+  const partes=[];
+  for(const [tipo,x] of [["Central",g.central],["Apoio",g.apoio]])if(x.validas)partes.push(tipo+" · "+proporcao(x));
+  t.append(node("p",partes.join("   /   ")));
+  return
+ }
+ const dados=compararContextos(g);
+ if(!dados.length)return;
+ const d=node("details",null,"comparar");
+ d.append(node("summary","Comparar habilidades no mesmo descritor"),node("p","Acertos em questões com a habilidade marcada e em outras questões mapeadas para o mesmo descritor. As dificuldades podem variar. A diferença não identifica uma causa."));
+ for(const h of dados){
+  const r=node("div",null,"contraste"),x=node("div"),y=node("div");
+  x.append(node("b",proporcao(h.com)),node("small","Com a habilidade · "+h.com.itens+" quest."))
+  y.append(node("b",proporcao(h.outras)),node("small","Outras · "+h.outras.itens+" quest."))
+  r.append(node("strong",h.texto),x,y);d.append(r)
+ }
+ t.append(d)
+}
+function mostrarFontes(t,g,acoes,p){
+ const detalhe=node("details",null,"fontes-perfil");
+ detalhe.append(node("summary","Conferir questões e alternativas"));
+ detalhe.ontoggle=()=>{
+  if(!detalhe.open||detalhe.children.length>1)return;
+  const conteudo=node("div");detalhe.append(conteudo);
+  conteudo.append(node("p","Pesos acumulados · "+peso(g.pesoFavoravel)+" a favor e "+peso(g.pesoContrario)+" contra. Cada linha mostra as marcações que entraram na análise."));
+  for(const x of g.fontes){
+   const bloco=node("article"),f=x.q.ficha,top=node("div",null,"fonte-top");
+   top.append(node("b",x.nome+" · Q"+numero(x.i)),node("span",x.papel+" · "+proporcao(x)));
+   bloco.append(top,node("small",dia(x)+" · "+(x.q.tema||rotulo(x.q))));
+   for(const l of OPCOES){
+    const a=x.alternativas[l];if(!a)continue;
+    const p=node("p",l+(f.gabarito===l?" ✓":"")+" × "+a.n+" · "+rotuloPeso(a.peso),"peso-rotulo");
+    p.dataset.sinal=Math.sign(a.peso);bloco.append(p);
+    if(f.alternativas[l].hipotese)bloco.append(node("small","Hipótese · "+f.alternativas[l].hipotese))
+   }
+   if(f.verificar)bloco.append(node("p","Para verificar · "+f.verificar));
+   if(acoes.editar&&p.itens[x.i]===x.q){
+    const editar=node("button","Editar ficha desta avaliação","link");editar.onclick=()=>acoes.editar(x.i);bloco.append(editar)
+   }else if(!itemProprio(x.q))bloco.append(linkItem(x.q,"Ver no banco","descritores"));
+   conteudo.append(bloco)
+  }
+ };
+ t.append(detalhe)
+}
+function evolucao(t,g,etapas,serie){
+ if(etapas.length<2)return;
+ const detalhe=node("details",null,"trajetoria");
+ detalhe.append(node("summary","Ver evolução por avaliação"));
+ detalhe.ontoggle=()=>{
+  if(!detalhe.open||detalhe.children.length>1)return;
+  const valores=serie();
+  etapas.forEach((a,i)=>{
+   const valor=valores[i].find(v=>v.codigo===g.codigo&&v.texto===g.texto);
+   const item=node("div");
+   item.append(node("span",dia(a)+" · "+a.nome),node("b",!valor?"Sem registro":valor.indice===null?"Pouca evidência":indice(valor.indice)+" / 10"));
+   if(valor)item.firstChild.append(node("small",proporcao(valor)+" · acumulado"));
+   detalhe.append(item)
+  })
+ };
+ t.append(detalhe)
+}
+function listarFichas(box,p,acoes,habilidades,expandir){
+ const itemMapeado=q=>habilidades?q.ficha.habilidades?.length:q.ficha.principal;
+ const ativos=p.itens.filter(q=>q.ficha.ativo),mapeados=ativos.filter(itemMapeado).length;
+ if(!ativos.length)return;
+ const menu=node("details",null,"mapear");
+ menu.open=expandir;
+ menu.append(node("summary","Fichas desta avaliação · "+mapeados+" de "+ativos.length+" questões mapeadas"));
+ const lista=node("div",null,"mapa-fichas");
+ p.itens.forEach((q,i)=>{
+  if(!q.ficha.ativo)return;
+  const linha=node("div"),tit=node("div"),f=q.ficha,txt=habilidades?f.habilidades?.map(h=>h.texto).join(" · "):listaDescritores(f).map(x=>x.codigo).join(" · ");
+  tit.append(node("strong","Q"+numero(i)+" · "+(q.tema||rotulo(q))),node("small",txt||"A preencher"));
+  linha.append(tit);
+  if(acoes.editar){
+   const b=node("button",itemMapeado(q)?"Editar ficha":"Preencher ficha","link");
+   b.onclick=()=>acoes.editar(i);b.setAttribute("aria-label",b.textContent+" da questão "+numero(i));linha.append(b)
+  }else if(!itemProprio(q))linha.append(linkItem(q,"Ver ficha","descritores"));
+  lista.append(linha)
+ });
+ menu.append(lista);box.append(menu)
+}
+function dominio(box,p,anteriores,id,habilidades,acoes){
+ const campo=habilidades?"habilidades":"descritores",grupos=perfilAprendizagem(anteriores,p.turma,id)[campo];
+ heading(box,habilidades?"Habilidades necessárias":"Evidências por descritor","Até "+dia(p)+" · "+(id?"Estudante "+id:"Turma inteira")+". "+(habilidades?"Os acertos mostram o desempenho em tarefas que exigem cada habilidade. Só as evidências registradas para A–E alimentam o índice.":"Compare as escolhas em questões diferentes. O índice considera a direção e a intensidade de cada evidência."));
+ if(acoes.exemplo){
+  const b=node("button","Explorar exemplo fictício","copy-btn");b.onclick=acoes.exemplo;box.append(b)
+ }
  if(!grupos.length){
   const empty=node("div",null,"empty");
-  empty.append(node("h3","Ainda sem evidências por descritor"),node("p",p.itens.every(itemProprio)?"Os resultados de uma prova própria estão na aba Questões. Para usar descritores do acervo, importe itens do ENEM com seus códigos.":"Abra uma ficha no banco. Preencha os descritores e escolha os sinais de cada alternativa. Depois, em Meus dados, atualize as fichas da prova aplicada."));
+  empty.append(node("h3",habilidades?"Quais habilidades a prova exige?":"Ainda sem evidências por descritor"),node("p",habilidades?"Marque as habilidades nas fichas abaixo. O painel calcula os acertos mesmo quando você ainda não definiu pesos para as alternativas.":"Escolha uma questão, cadastre o descritor e indique o que as alternativas sugerem. Para comparar questões, reutilize o mesmo código e texto."));
   box.append(empty)
  }
+ listarFichas(box,p,acoes,habilidades,!grupos.length);
+ if(!grupos.length)return;
  const etapas=anteriores.filter(a=>a.turma===p.turma&&(!id||a.alunos.some(x=>x.id===id)));
  let serie;
- for(const g of grupos){
-  const row=node("section",null,"grupo"),t=node("div"),nota=node("div");
-  t.append(node("small",g.codigo+" · "+g.estado),node("h3",g.texto),node("p",g.itens+" itens com sinal · "+g.positivos+" favoráveis · "+g.negativos+" contrárias · "+g.neutros+" neutras"+(id?"":" · "+g.alunos+" estudantes com sinal")));
-  if(etapas.length>1){
-   const detalhe=node("details",null,"trajetoria");
-   detalhe.append(node("summary","Ver evolução por avaliação"));
-   detalhe.ontoggle=()=>{
-    if(!detalhe.open||detalhe.children.length>1)return;
-    serie??=etapas.map((a,i)=>evidencias(etapas.slice(0,i+1),p.turma,id));
-    etapas.forEach((a,i)=>{
-     const valor=serie[i].find(v=>v.codigo===g.codigo&&v.texto===g.texto);
-     const item=node("div");
-     item.append(node("span",dia(a)+" · "+a.nome),node("b",!valor?"Sem registro":valor.indice===null?"Pouca evidência":indice(valor.indice)+" / 10"));
-     detalhe.append(item)
-    })
-   };
-   t.append(detalhe)
-  }
-  nota.append(node("strong",g.indice===null?"—":indice(g.indice)+" / 10"),barra(g.indice||0,10));row.append(t,nota);box.append(row)
- }
- const faltam=p.itens.filter(q=>!itemProprio(q)&&!q.ficha.principal);
- if(faltam.length){
-  const menu=node("details",null,"info"),links=node("div",null,"acoes");
-  menu.append(node("summary",faltam.length+" questões sem descritor principal nesta prova"));
-  for(const q of faltam)links.append(linkItem(q,rotulo(q),"descritores"));
-  menu.append(links);box.append(menu)
- }
+ const obterSerie=()=>serie??=etapas.map((a,i)=>perfilAprendizagem(etapas.slice(0,i+1),p.turma,id)[campo]);
+ const linha=node("div",null,"perfil-filtro"),lista=node("div",null,"perfil-lista");
+ const busca=node("input");busca.type="search";busca.placeholder=habilidades?"Filtrar habilidades":"Filtrar descritores";busca.setAttribute("aria-label",busca.placeholder);
+ const filtro=node("select");filtro.setAttribute("aria-label","Filtrar por leitura");
+ for(const k of ["Todas as leituras","Vale retomar","Em construção","Sinais favoráveis","Pouca evidência"])filtro.add(new Option(k,k));
+ const contador=node("span",null,"muted");contador.setAttribute("role","status");
+ linha.append(busca,filtro,contador);box.append(linha,lista);
+ const cartoes=grupos.map(g=>{
+  const row=node("section",null,"grupo perfil-grupo"),t=node("div",null,"conceito"),nota=node("div",null,"medidas");
+  const status=node("span",g.estado,"estado");status.dataset.tipo=g.indice==null?"sem":g.indice<=4?"retomar":g.indice>=7?"positivo":"meio";
+  const topo=node("div",null,"conceito-top");topo.append(status,node("small",g.codigo));
+  t.append(topo,node("h3",g.texto));
+  const resumo=node("div",null,"contagem");
+  for(const [v,nome] of [[g.positivos,"favoráveis"],[g.negativos,"contrárias"],[g.neutros,"sem evidência"]])resumo.append(node("span",v+" "+nome));
+  t.append(resumo,node("p",orientar(g),"orientacao"));
+  if(g.comCerteza)t.append(node("p","Certeza informada em "+g.comCerteza+" respostas. Erros com certeza máxima (3) · "+g.errosCertos+". Acertos com pouca certeza (0 ou 1) · "+g.acertosIncertos+".","meta-sinais"));
+  const ind=node("div"),taxa=node("div");
+  ind.append(node("small","Índice de evidência"),node("strong",g.indice===null?"—":indice(g.indice)+" / 10"));
+  if(g.indice!==null)ind.append(barra(g.indice,10));
+  ind.append(node("small",g.itens+" questões com sinal"+(!id?" · "+g.alunos+" estudantes":"")));
+  if(g.sensibilidade)ind.append(node("small","Sem uma questão por vez · "+indice(g.sensibilidade.min)+" a "+indice(g.sensibilidade.max)));
+  taxa.append(node("small","Acertos nessas tarefas"),node("strong",pc(g.acertos,g.validas)),barra(g.acertos,g.validas,"contexto"),node("small",g.acertos+" de "+g.validas+" respostas em "+g.itensContexto+" questões"));
+  nota.append(ind,taxa);contextos(t,g,habilidades);mostrarFontes(t,g,acoes,p);evolucao(t,g,etapas,obterSerie);
+  row.append(t,nota);lista.append(row);return row
+ });
+ const atualizar=()=>{
+  const termo=normaliza(busca.value);let n=0;
+  grupos.forEach((g,i)=>{
+   const visivel=(!filtro.selectedIndex||filtro.value===g.estado)&&normaliza(g.codigo+" "+g.texto).includes(termo);
+   cartoes[i].hidden=!visivel;if(visivel)n++
+  });contador.textContent=n+" de "+grupos.length
+ };
+ busca.oninput=filtro.onchange=atualizar;atualizar()
 }
 function proficiencia(box,p,id,select){
  heading(box,"Proficiência por área","Estimativa exploratória com intervalo de 90%. São necessárias cinco respostas válidas em itens distintos com parâmetros TRI na mesma área. Não corresponde à nota oficial.");
@@ -130,11 +239,11 @@ function historico(box,provas,p,id,abrir){
   row.onclick=()=>abrir(a);box.append(row)
  }
 }
-export function renderizar(provas,p,id,aba,select,abrir){
+export function renderizar(provas,p,id,aba,select,abrir,acoes={}){
  const box=document.getElementById("painel"),r=desempenho(p,id);box.replaceChildren();resumo(p,r,id);
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===aba)));
- if(aba==="itens")questoes(box,p,r,id);
- if(aba==="dominio")dominio(box,p,provas.slice(0,provas.indexOf(p)+1),id);
+ if(aba==="itens")questoes(box,p,r,id,acoes);
+ if(aba==="dominio"||aba==="habilidades")dominio(box,p,provas.slice(0,provas.indexOf(p)+1),id,aba==="habilidades",acoes);
  if(aba==="tri")proficiencia(box,p,id,select);
  if(aba==="historico")historico(box,provas,p,id,abrir)
 }

@@ -1,6 +1,6 @@
 import {itemProprio,criarItemProprio} from "./prova-propria.js";
 import {tabela,normaliza} from "./planilhas.js";
-import {OPCOES,validarProposta,listaDescritores,idItemValido,fichaLocal} from "./descritores.js";
+import {OPCOES,validarProposta,validarFichaDaProva,conferirTermos,idItemValido,fichaLocal} from "./descritores.js";
 
 const exigir=(cond,m)=>{if(!cond)throw Error(m)};
 export const cabecalho=n=>["id_aluno",...Array.from({length:n},(_,i)=>"Q"+String(i+1).padStart(2,"0"))];
@@ -20,14 +20,15 @@ export function validarItens(itens){
   if(itemProprio(q)){
    exigir(!chaves.has(q.chave)&&q.ficha?.chave===q.chave&&(q.ficha.gabarito===null||OPCOES.includes(q.ficha.gabarito))&&q.tri===null&&Number.isInteger(q.numero)&&q.numero>=1&&q.numero<=500,"Questão própria inválida ou repetida.");
    chaves.add(q.chave);
-   return criarItemProprio(q.chave,q.ficha.gabarito,q.numero,typeof q.tema==="string"?q.tema.replace(/[\u0000-\u001f\u007f]/g," "):"")
+   const propria=criarItemProprio(q.chave,q.ficha.gabarito,q.numero,typeof q.tema==="string"?q.tema.replace(/[\u0000-\u001f\u007f]/g," "):"")
+   const ficha=validarFichaDaProva(q.ficha);
+   conferirTermos(vocab,ficha);
+   return {...propria,ficha:{...propria.ficha,...ficha,origem:q.ficha.origem==="local"?"local":"pendente"}}
   }
   exigir(idItemValido(q?.chave)&&!chaves.has(q.chave)&&q.ficha?.chave===q.chave,"Identificador repetido ou questão inválida.");chaves.add(q.chave);
   const f=q.ficha,p=validarProposta(f);
   exigir(typeof f.ativo==="boolean"&&(!f.ativo||f.gabarito!==null)&&["local","revisada","pendente"].includes(f.origem),"Confira o estado da questão.");
-  for(const d of listaDescritores(p)){
-   exigir(!vocab.has(d.codigo)||vocab.get(d.codigo)===d.texto,"Há significados diferentes para "+d.codigo+" na mesma prova.");vocab.set(d.codigo,d.texto)
-  }
+  conferirTermos(vocab,p);
   const h=f.habilidade?{codigo:texto(f.habilidade.codigo,12),texto:f.habilidade.texto?texto(f.habilidade.texto,1400):null}:null;
   const t=q.tri;
   exigir(t===null||Array.isArray(t)&&t.length===3&&t.every(Number.isFinite)&&t[0]>0&&t[2]>=0&&t[2]<1,"Parâmetros TRI inválidos.");
@@ -87,7 +88,8 @@ export function validarHistorico(obj){
  exigir(new Set(provas.map(idAvaliacao)).size===provas.length,"Avaliação repetida no histórico.");
  return provas.sort((a,b)=>a.data.localeCompare(b.data))
 }
-export const valida=(q,r)=>q.ficha.ativo&&OPCOES.includes(r);
+import {identidade,valida,perfilAprendizagem} from "./evidencias.js";
+export {valida,perfilAprendizagem,evidencias} from "./evidencias.js";
 export function desempenho(avaliacao,id=""){
  const alunos=avaliacao.alunos.filter(a=>!id||a.id===id);
  let acertos=0,total=0,brancos=0,multiplas=0,excluidas=0;
@@ -103,37 +105,6 @@ export function desempenho(avaliacao,id=""){
   total+=n;acertos+=k;return {counts,n,k}
  });
  return {acertos,total,brancos,multiplas,excluidas,itens,alunos:alunos.length}
-}
-// Um único voto por estudante e item, mesmo em reaplicações.
-// Semântica versionada pelo par código/texto. Revisões não alteram o passado.
-const identidade=q=>q.co_item?("inep/"+q.co_item):q.chave;
-export function evidencias(provas,turma,id=""){
- const ultimas=new Map(),grupos=new Map();
- for(const p of provas.filter(p=>p.turma===turma).sort((a,b)=>a.data.localeCompare(b.data))){
-  for(const aluno of p.alunos){
-   if(id&&aluno.id!==id)continue;
-   p.itens.forEach((q,i)=>{
-    const r=aluno.respostas[i];
-    if(valida(q,r))ultimas.set(aluno.id+"/"+identidade(q),{q,r,id:aluno.id})
-   })
-  }
- }
- for(const {q,r,id} of ultimas.values()){
-  const f=q.ficha;
-  listaDescritores(f).forEach((d,i)=>{
-   const key=JSON.stringify([d.codigo,d.texto]);
-   const g=grupos.get(key)||{...d,positivos:0,negativos:0,neutros:0,itens:new Set(),alunos:new Set()};
-   const sinal=f.alternativas[r].sinais[i];
-   if(sinal===0)g.neutros++;
-   else{if(sinal===1)g.positivos++;else g.negativos++;g.itens.add(identidade(q));g.alunos.add(id)}
-   grupos.set(key,g)
-  })
- }
- return Array.from(grupos.values(),g=>{
-  const n=g.positivos+g.negativos,distintos=g.itens.size;
-  const indice=distintos<3?null:10*(g.positivos+1)/(n+2);
-  return {...g,itens:distintos,alunos:g.alunos.size,n,indice,estado:indice===null?"Pouca evidência":indice>=7?"Sinais favoráveis":indice<=4?"Vale retomar":"Em construção"}
- }).sort((a,b)=>(a.indice??11)-(b.indice??11)||a.codigo.localeCompare(b.codigo))
 }
 // EAP didática 3PL por área e aplicação. Prior N(0,1) e integração em log.
 export function estimativas(prova,id){
@@ -169,9 +140,14 @@ export function estimativas(prova,id){
 export function resumoNumerico(provas,prova,id=""){
  const indice=provas.indexOf(prova);
  exigir(indice>=0&&(!id||prova.alunos.some(a=>a.id===id)),"Selecione uma avaliação e um estudante válidos.");
- const r=desempenho(prova,id),grupos=evidencias(provas.slice(0,indice+1),prova.turma,id);
- exigir(new Set(grupos.map(g=>g.codigo)).size===grupos.length,"Códigos com mais de uma definição no histórico. Confira os textos antes de exportar só os códigos.");
- return {versao:1,escopo:id?"individual":"turma",acertos:r.acertos,validas:r.total,
+ const r=desempenho(prova,id),perfil=perfilAprendizagem(provas.slice(0,indice+1),prova.turma,id);
+ for(const grupos of Object.values(perfil))exigir(new Set(grupos.map(g=>g.codigo)).size===grupos.length,"Códigos com mais de uma definição no histórico. Confira os textos antes de exportar só os códigos.");
+ const arredonda=v=>v==null?null:Number(v.toFixed(3));
+ const compacto=g=>[g.codigo,g.positivos,g.negativos,g.neutros,g.itens,arredonda(g.indice)];
+ const pesos=g=>[g.codigo,arredonda(g.pesoFavoravel),arredonda(g.pesoContrario),g.itensContexto,g.acertos,g.validas,g.comCerteza,g.errosCertos,g.acertosIncertos,arredonda(g.sensibilidade?.min),arredonda(g.sensibilidade?.max)];
+ return {versao:2,escopo:id?"individual":"turma",acertos:r.acertos,validas:r.total,
   colunas:["codigo","favoraveis","contrarias","neutras","itens_distintos","indice_0_10"],
-  descritores:grupos.map(g=>[g.codigo,g.positivos,g.negativos,g.neutros,g.itens,g.indice===null?null:Number(g.indice.toFixed(2))])}
+  descritores:perfil.descritores.map(compacto),habilidades:perfil.habilidades.map(compacto),
+  colunas_detalhes:["codigo","peso_favoravel","peso_contrario","itens_contexto","acertos","validas","com_certeza_informada","erros_certeza_3","acertos_certeza_0_1","min_sem_um_item","max_sem_um_item"],
+  detalhes:{descritores:perfil.descritores.map(pesos),habilidades:perfil.habilidades.map(pesos)}}
 }

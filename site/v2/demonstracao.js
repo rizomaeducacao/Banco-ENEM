@@ -35,3 +35,35 @@ export function demonstracao(){
   return validarAvaliacao({data:p?"2026-05-20":"2026-03-18",turma:"Exemplo · 3º ano",nome:p?"Humanas II":"Humanas I",itens:itensProva,alunos})
  })
 }
+
+import {criarItemProprio} from "./prova-propria.js";
+import {HABILIDADES_BASE,OPCOES} from "./descritores.js";
+
+// Laboratório isolado. Os códigos locais e pesos inventados não correspondem
+// a questões reais nem podem ser incorporados ao catálogo do ENEM.
+export function laboratorio(){
+ const categorias=[["MAPA","LEITURA"],["GRAFICO","VOCAB"],["MAPA","VOCAB"],["GRAFICO","LEITURA"],["LEITURA"],["VOCAB","MAPA"]];
+ return [0,1].map(etapa=>{
+  const itens=categorias.map((codigos,i)=>{
+   const gabarito=OPCOES[(i+etapa)%5];
+   const q=criarItemProprio("local/prova/00000000-0000-4000-8000-00000000000"+etapa+"-q"+(i+1),gabarito,i+1,"Tarefa simulada "+(i+1));
+   const f=q.ficha;f.versao=2;f.origem="local";
+   f.principal={codigo:"DEMO",texto:"Descritor de demonstração"};
+   f.habilidades=codigos.map((codigo,j)=>({...HABILIDADES_BASE.find(h=>h.codigo===codigo),exigencia:j?"apoio":"central"}));
+   OPCOES.forEach((letra,k)=>{
+    const pos=(k-OPCOES.indexOf(gabarito)+5)%5;
+    f.alternativas[letra].sinais=[[1,-.5,.25,-1,0][pos]];
+    f.alternativas[letra].sinais_habilidades=codigos.map((_,j)=>(j?[.25,0,-.5,.25,0]:[1,-1,.25,-.5,0])[pos])
+   });
+   return q
+  });
+  const alunos=Array.from({length:12},(_,j)=>({
+   id:"F"+String(j+1).padStart(2,"0"),
+   respostas:itens.map((q,i)=>{
+    const erro=(i*7+j*3+etapa*4)%12>=[3,9,4,8,9,5][i]+etapa;
+    return erro?OPCOES[(i+etapa+1+(j%3))%5]:q.ficha.gabarito
+   }),certeza:itens.map((q,i)=>(i+j*3+etapa)%4)
+  }));
+  return validarAvaliacao({nome:etapa?"Segunda atividade":"Primeira atividade",turma:"Simulação · Habilidades",data:etapa?"2026-05-21":"2026-03-19",itens,alunos})
+ })
+}

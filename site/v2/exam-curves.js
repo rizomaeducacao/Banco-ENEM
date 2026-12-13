@@ -39,7 +39,7 @@ export function examSeries(questions,area="all"){
 
 export function bindExamCurves(){
  const $=id=>document.getElementById(id);
- const panel=$("exam-panel"),drawer=$("exam-drawer"),builder=$("exam-builder"),view=$("exam-curves");
+ const panel=$("exam-panel"),page=$("exam-drawer"),mapa=$("exam-map"),builder=$("exam-builder"),view=$("exam-curves");
  const chart=$("exam-curve-chart"),slider=$("profile-slider"),number=$("profile-value"),area=$("exam-curve-area");
  const list=$("curve-items"),mode=$("curve-mode"),reset=$("curve-reset"),preview=$("curve-preview-chart");
  let items=[],data=null,focused=null,showItems=true,position=Number(slider.value);
@@ -48,7 +48,7 @@ export function bindExamCurves(){
  const source=row=>row.q.area+" / "+row.q.ano+" / "+(row.q.printed!=null?"Q"+row.q.printed:"Item "+(row.q.co_item??row.q.id));
 
  function previewCurve(){
-  if(!items.length||!drawer.open||!view.hidden||!$("exam-metrics").open)return;
+  if(!items.length||page.hidden||!view.hidden||!$("exam-metrics").open)return;
   const point=examProfile(items,position);
   $("curve-preview-text").textContent=point.count?percent(point.mean)+" de acerto em "+position+" pontos":"Sem parâmetros válidos";
   preview.replaceChildren();
@@ -58,12 +58,14 @@ export function bindExamCurves(){
   preview.append(svg("path",{d:path(curve,108,36)}),svg("circle",{cx:toX(position)*108/width,cy:(1-point.mean)*36,r:3}));
  }
 
- function selectView(curves){
+ function selectView(curves,showMap=false){
   const active=curves&&items.length>0;
-  builder.hidden=active;view.hidden=!active;
-  $("show-builder").setAttribute("aria-pressed",String(!active));
+  const mapActive=showMap&&items.length>0;
+  builder.hidden=active||mapActive;view.hidden=!active;mapa.hidden=!mapActive;
+  $("show-builder").setAttribute("aria-pressed",String(!active&&!mapActive));
+  $("show-map").setAttribute("aria-pressed",String(mapActive));
   $("show-curves").setAttribute("aria-pressed",String(active));
-  drawer.classList.toggle("with-curves",active);
+
   if(active){if(!data)draw()}else previewCurve();
   panel.scrollTop=0;
  }
@@ -75,7 +77,7 @@ export function bindExamCurves(){
   $("curve-area-wrap").hidden=areas.length<2;
   area.replaceChildren(new Option("Prova inteira","all"),...areas.map(a=>new Option(AREAS[a],a)));
   area.value=areas.length>1&&areas.includes(previous)?previous:"all";
-  if(!drawer.open)return;
+  if(page.hidden)return;
   if(!view.hidden)draw();else previewCurve();
  }
 
@@ -200,7 +202,8 @@ export function bindExamCurves(){
  reset.onclick=()=>{focused=null;showItems=true;emphasize()};
  $("exam-metrics").addEventListener("toggle",previewCurve);
  $("show-builder").onclick=()=>selectView(false);
+ $("show-map").onclick=()=>selectView(false,true);
  $("show-curves").onclick=()=>selectView(true);
  $("exam-open-curve").onclick=()=>{selectView(true);$("show-curves").focus({preventScroll:true})};
- return {update,open(){selectView(false)}};
+ return {update,open(){selectView(false)},mapa(){selectView(false,true)}};
 }

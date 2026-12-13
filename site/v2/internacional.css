@@ -150,7 +150,6 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
 .graph-controls label{font-weight:640}
 
 /* Prova e simulação */
-#exam-drawer{border-left:1px solid var(--ink)}
 .panel-head h2{font-size:1.75rem}
 .count-badge{background:var(--signal);color:var(--ink)}
 .exam-head,.exam-toolbar,.exam-footer,.dialog-head,.dialog-footer{border-color:var(--ink)}
@@ -293,7 +292,6 @@ button,.btn,.icon-btn,.close-btn,.q-add,.advanced summary,.ctrl,.search-modes,.l
  .question-body{font-size:1.0625rem}
  .curve-metrics strong{font-size:1.75rem}
  .exam-head .panel-head{padding-bottom:var(--space-2xs)}
- #exam-drawer{border-left:none}
  #exam-views button{font-size:.875rem}
  .curve-item-prob{font-size:1rem}
  .curve-item-name strong{font-size:.9375rem}

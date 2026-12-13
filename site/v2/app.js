@@ -1,6 +1,7 @@
 import {iniciarNavegacao,atualizarTrocaBanco} from "./navegacao.js";
-import {carregarFichas} from "./descritores.js";
-import {exibirFicha} from "./editor-ficha.js";
+import {mapaProva,renderMapa,resumoQuestao,linhasMapa} from "./exam-map.js";
+import {carregarFichas,fichaLocal,PREFIXO_FICHA} from "./descritores.js";
+import {exibirFicha,editarFicha,editarLote} from "./editor-ficha.js";
 import {showParameters} from './tri.js';
 import {bindExamCurves} from './exam-curves.js';
 import {AREAS,LETTERS,WIDTHS,roots,PROOFS,key,loadYear,loadQuestion,contentRefs,getOverview,getTaxonomy,getItemTopics,getPedagogy,band,chance,examMetrics,FULL,PARTIAL,qualityStatus,qualityLabel,qualityNote} from './data.js';
@@ -8,7 +9,7 @@ import {LEVELS,skillText,difficulty,examDifficulty} from './pedagogy.js';
 import {semanticAvailable,embedLight,embedNeural,rankSemantic} from './semantic.js';
 import {searchScore,filterTheme,topicLabels,disciplineLabels} from './search.js';
 import {emptyContent,contentReady,getContent,importPDF} from './content.js';
-import {DEFAULTS,marker,numberLabel,filename,documentModel,missingItems,keyModel,plainDocument,makeDocx,makePdf,makeZip,makeSQLite,dataFiles,saveFile,copyDocument} from './export.js';
+import {tsv,DEFAULTS,marker,numberLabel,filename,documentModel,missingItems,keyModel,plainDocument,makeDocx,makePdf,makeZip,makeSQLite,dataFiles,saveFile,copyDocument} from './export.js';
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e};
 const set=(id,t)=>$(id).textContent=t==null?"—":String(t);
@@ -22,21 +23,62 @@ function icon(id){
  svg.setAttribute("class","ic");svg.setAttribute("aria-hidden","true");u.setAttribute("href","#i-"+id);svg.append(u);return svg
 }
 const compact=matchMedia("(max-width: 1080px)");
-const filters=document.querySelector(".advanced"), drawer=$("exam-drawer");
+const filters=document.querySelector(".advanced"), paginaProva=$("exam-drawer");
 function placeMetrics(){
  const block=$("difficulty-block");
  if(compact.matches)$("compact-analysis").prepend(block);
  else $("analysis").insertBefore(block,document.querySelector(".performance"))
 }
 placeMetrics();compact.addEventListener("change",placeMetrics);
-$("exam-metrics").open=matchMedia("(min-width: 761px) and (min-height: 900px)").matches;
+$("exam-metrics").open=matchMedia("(min-width: 761px)").matches;
 const smallSearch=matchMedia("(max-width: 1030px)"),fullHint=$("search").placeholder;
 function searchHint(){$("search").placeholder=smallSearch.matches?"Buscar questões":fullHint}
 searchHint();smallSearch.addEventListener("change",searchHint);
 const examCurves=bindExamCurves();
-function showExam(){
+const tituloBanco=document.title,emProva=()=>new URLSearchParams(location.search).get("tela")==="prova";
+let plano=null;
+function mostrarPaginaProva(){
  filters.open=false;
- if(!drawer.open){drawer.showModal();examCurves.open()}
+ document.querySelector(".shell").hidden=true;paginaProva.hidden=false;
+ document.title="Minha prova · Banco ENEM";
+ renderCart();examCurves.open();$("prova-titulo").focus({preventScroll:true})
+}
+function showExam(){
+ if(!emProva()){
+  const u=new URL(location.href);u.searchParams.set("tela","prova");
+  history.pushState({banco:true},"",u)
+ }
+ mostrarPaginaProva()
+}
+function voltarBanco(voltar=true){
+ if(paginaProva.hidden)return;
+ paginaProva.hidden=true;document.querySelector(".shell").hidden=false;document.title=tituloBanco;
+ if(emProva()){
+  if(voltar&&history.state?.banco)history.back();
+  else{const u=new URL(location.href);u.searchParams.delete("tela");history.replaceState(null,"",u)}
+ }
+ $("jump-exam").focus({preventScroll:true})
+}
+window.addEventListener("popstate",()=>{if(emProva())mostrarPaginaProva();else voltarBanco(false)});
+window.addEventListener("storage",e=>{if(!paginaProva.hidden&&(!e.key||e.key.startsWith(PREFIXO_FICHA)))renderCart()});
+function abrirMapa(tipo){
+ examCurves.mapa();
+ const alvo=tipo?$("mapa-"+tipo):$("show-map");
+ alvo?.focus({preventScroll:true});if(tipo)alvo?.scrollIntoView({block:"start"})
+}
+function localizarQuestao(i){
+ examCurves.open();const linha=$("exam-list").children[i];if(!linha)return;
+ linha.querySelector(".exam-row-main").focus({preventScroll:true});linha.scrollIntoView({block:"center"})
+}
+function editarNaProva(i){
+ const linha=plano.linhas[i],e=cartEntries()[i],sec=document.activeElement?.closest(".mapa-secao")?.id;
+ if(!linha||!e)return;
+ editarFicha(linha.f,e.content,()=>{
+  renderCart();
+  if(current&&key(linha.q)===key(current.question))exibirFicha($("view-descritores"),current.question,current.content,linha.f.habilidade?.texto);
+  const alvo=sec?$(sec):$("exam-list").children[i]?.querySelector(".editar-prova");
+  alvo?.focus({preventScroll:true});alvo?.scrollIntoView({block:"nearest"})
+ })
 }
 function scrollReader(){ $("reader").scrollTop=0;$("analysis").scrollTop=0;$("detail-panel").scrollTop=0; }
 let pedagogy={matrix:null,scale:null},aiInfo={lite:null,neural:null},searchMode="word",aiEmbed=null,aiScores=null,aiToken=0,aiBusy=false;
@@ -53,7 +95,7 @@ function restore(){try{const d=JSON.parse(localStorage.getItem(STORAGE)||"{}");s
 function toast(message){set("toast",message);$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,4500)}
 function mobile(view){
  if(view==="exam"){showExam();return}
- if(drawer.open)drawer.close();
+ if(!paginaProva.hidden)voltarBanco();
  $("workspace").dataset.mobileView=view;
  document.querySelector(".shell").dataset.view=view;
  document.querySelectorAll("[data-mobile]").forEach(b=>{b.classList.toggle("active",b.dataset.mobile===view);b.setAttribute("aria-pressed",String(b.dataset.mobile===view))});
@@ -487,14 +529,21 @@ function renderChart(){
  renderMini(q)
 }
 function renderCart(){
- const items=cartEntries(),n=cart.length;for(const id of ["top-count","exam-count","mobile-count"])set(id,n);
+ const items=cartEntries(),n=cart.length;
+ plano=mapaProva(items.map(e=>({...e,ficha:fichaLocal(e.question,skillText(e.question,pedagogy.matrix)||e.question.pedagogy?.habilidade_texto)})),taxonomy,pedagogy.scale);
+ $("more-items").hidden=!n;$("analisar-prova").hidden=!n;
+ renderMapa(plano,{abrirMapa,ir:localizarQuestao,editar:editarNaProva});
+ for(const id of ["top-count","exam-count","mobile-count"])set(id,n);
  $("exam-empty").hidden=n>0;$("exam-summary").hidden=!n;document.querySelector(".exam-toolbar").hidden=!n;const ready=items.filter(e=>contentReady(e.content)).length,totalStats=items.filter(e=>e.question.origem==="inep_download_integral"&&e.question.total_respondentes!=null).length;
  set("ready-count",n?ready+"/"+n+" com conteúdo":"0 questões");$("open-format").disabled=!n;$("open-data").disabled=!n;$("clear-exam").disabled=!n;
  renderMetrics(items);examCurves.update(items.map(e=>e.question));
  $("exam-list").replaceChildren(...items.map((e,i)=>{
-  const q=e.question,c=e.content,li=node("li",null,"exam-row");li.draggable=true;li.dataset.index=i;const handle=node("span",null,"drag-handle");handle.append(icon("grip"));handle.setAttribute("aria-hidden","true");const b=node("button",null,"exam-row-main");b.type="button";b.append(node("strong",q.ano+" / "+q.area+" / "+(q.printed!=null?"Q"+q.printed:"#"+(q.co_item??q.id))),node("small",(difficulty(q,pedagogy.scale)?fmt(difficulty(q,pedagogy.scale).score,1)+"/10 / ":"")+"TRI "+fmt(q.tri?.b_em_pontos_enem,1),"exam-row-difficulty"),node("small",(difficulty(q,pedagogy.scale)?difficulty(q,pedagogy.scale).label+" / ":"")+statusContent(c)));const diff=node("span",null,"row-diff");const d=difficulty(q,pedagogy.scale);if(d){diff.style.setProperty("--diff",d.color);diff.style.setProperty("--amount",d.score*10+"%");b.append(diff)};b.onclick=()=>openQuestion(q,true);
+  const q=e.question,c=e.content,li=node("li",null,"exam-row");li.draggable=true;li.dataset.index=i;const handle=node("span",null,"drag-handle");handle.append(icon("grip"));handle.setAttribute("aria-hidden","true");const b=node("button",null,"exam-row-main");b.type="button";resumoQuestao(plano.linhas[i],b);b.title="Abrir enunciado no banco";b.onclick=()=>{switchTab("question");openQuestion(q,true)};
+  const ferramentas=node("div",null,"prova-ferramentas"),editar=node("button",plano.linhas[i].f.origem==="pendente"?"Preencher ficha":"Editar ficha","editar-prova");
+  editar.type="button";editar.setAttribute("aria-label",editar.textContent+" da questão "+(i+1));editar.onclick=()=>editarNaProva(i);
   const actions=node("div",null,"reorder-actions");for(const [label,fn,dis,aria] of [["↑",()=>move(i,i-1),i===0,"Subir questão"],["↓",()=>move(i,i+1),i===n-1,"Descer questão"],["×",()=>removeAt(i),false,"Remover questão"]]){const a=node("button");a.append(icon(label==="↑"?"up":label==="↓"?"down":"close"));a.type="button";a.disabled=dis;a.setAttribute("aria-label",aria);a.onclick=fn;actions.append(a)}
-  li.append(handle,node("span",String(i+1).padStart(2,"0"),"exam-order"),b,actions);
+  ferramentas.append(actions,editar,node("small",statusContent(c)));
+  li.append(handle,node("span",String(i+1).padStart(2,"0"),"exam-order"),b,ferramentas);
   li.ondragstart=ev=>{dragging=i;li.classList.add("dragging");ev.dataTransfer.setData("text/plain",String(i));ev.dataTransfer.effectAllowed="move"};
   li.ondragover=ev=>{ev.preventDefault();li.classList.add("dragover")};li.ondragleave=()=>li.classList.remove("dragover");li.ondrop=ev=>{ev.preventDefault();li.classList.remove("dragover");if(dragging!=null)move(dragging,i);dragging=null};li.ondragend=()=>{dragging=null;li.classList.remove("dragging");document.querySelectorAll(".dragover").forEach(x=>x.classList.remove("dragover"))};return li
  }));
@@ -505,7 +554,7 @@ function renderMetrics(items=cartEntries()){
  set("exam-b",d.mean==null?"—":fmt(d.mean,1)+"/10");
  const eligible=qs.map(q=>({q,d:difficulty(q,pedagogy.scale)})).filter(x=>x.d),areas=new Set(eligible.map(x=>x.q.area));
  const triMean=areas.size===1&&eligible.length?eligible.reduce((sum,x)=>sum+x.d.b,0)/eligible.length:null;
- set("exam-tri-b",fmt(triMean,1));set("exam-tri-area",areas.size===1?AREAS[[...areas][0]]+" / pontos ENEM":areas.size>1?"Áreas diferentes":"");
+ set("exam-tri-b",fmt(triMean,1));set("exam-tri-area",areas.size===1?" · "+AREAS[[...areas][0]]:areas.size>1?" · TRI por área no mapa":"");
  set("exam-b-coverage",d.count+" de "+d.total+(d.total===1?" item":" itens")+(d.reference?" / "+d.reference+" de referência":""));
  set("exam-scale-note",d.count?"Média da escala de 0 a 10. Os níveis usam os quintis de cada área.":"Selecione questões com parâmetro b válido.");
  set("exam-accuracy",m.accuracy==null?"—":fmt(m.accuracy,1)+"%");set("exam-a",fmt(m.aMean,2));
@@ -589,7 +638,7 @@ async function exportData(type){
  }catch(e){set("data-status","Não foi possível exportar: "+String(e.message||e))}
 }
 async function init(){
- restore();overrides=await readOverrides();$("exam-title").value=settings.title;renderCart();set("bank-status","Carregando acervo…");
+ restore();overrides=await readOverrides();$("exam-title").value=settings.title;renderCart();set("bank-status","Carregando acervo…");if(emProva())mostrarPaginaProva();
  try{[overview,taxonomy,pedagogy,aiInfo]=await Promise.all([getOverview(),getTaxonomy(),getPedagogy(),semanticAvailable(),carregarFichas()]);$("ai-engine").querySelector('option[value="neural"]').disabled=!aiInfo.neural;if(!aiInfo.neural)$("ai-engine").querySelector('option[value="neural"]').textContent="Neural E5 / índice indisponível";$("ai-engine").querySelector('option[value="lite"]').disabled=!aiInfo.lite;if(!aiInfo.lite&&aiInfo.neural)$("ai-engine").value="neural";renderCart();set("edition-progress",overview.available.length+"/17 edições com microdados / "+overview.partial.length+(overview.partial.length===1?" parcial / ":" parciais / ")+fmt(overview.published??overview.content.reduce((a,b)=>a+b.n_itens,0))+(overview.published?" itens publicados":" vínculos de origem"));
   if(!overview.years.length)throw Error("Nenhuma edição disponível");
   $("year").replaceChildren(new Option("Todas as edições","all"),...overview.years.map(y=>new Option(overview.official.some(e=>e.ano===y)?"ENEM "+y:y+(overview.partial.some(e=>e.ano===y)?" · Parcial":" · Referência"),String(y))));
@@ -603,7 +652,7 @@ async function init(){
   if(id){
    const idx=filtered.findIndex(q=>q.id===id&&q.area===area);
    if(idx<0){toast("O código informado não foi encontrado nesta área e edição.")}
-   else{page=Math.floor(idx/PAGE_SIZE);await openQuestion(filtered[idx],true);if(["stats","descritores","source"].includes(args.get("aba")))switchTab(args.get("aba"));$("question-list").querySelector(".active")?.scrollIntoView({block:"nearest"})}}
+   else{page=Math.floor(idx/PAGE_SIZE);await openQuestion(filtered[idx],paginaProva.hidden);if(["stats","descritores","source"].includes(args.get("aba")))switchTab(args.get("aba"));$("question-list").querySelector(".active")?.scrollIntoView({block:"nearest"})}}
   if(args.get("busca")==="ia"){setSearchMode("ai");$("ai-query").focus({preventScroll:true})}
  }catch(e){showError("Acervo indisponível.",()=>location.reload())}
  $("repo-data-link").href="https://github.com/rizomaeducacao/Banco-ENEM/tree/data/microdados-v2/dados/v2";$("catalog-link").href=roots.reference+"/catalogo.csv";hydrateCart()
@@ -618,9 +667,13 @@ $("prev-page").onclick=()=>stepPage(-1);$("next-page").onclick=()=>stepPage(1);$
 for(const b of document.querySelectorAll("[data-detail-tab]"))b.onclick=()=>switchTab(b.dataset.detailTab);
 for(const b of document.querySelectorAll("[data-mobile]"))b.onclick=()=>mobile(b.dataset.mobile);
 $("jump-exam").onclick=showExam;
-$("close-exam").onclick=()=>drawer.close();
-$("browse-bank").onclick=()=>mobile("bank");
-drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+$("close-exam").onclick=()=>voltarBanco();
+$("browse-bank").onclick=$("more-items").onclick=()=>mobile("bank");
+$("lote-habilidades").onclick=()=>editarLote(plano.linhas,()=>{
+ renderCart();abrirMapa("habilidades");
+ if(current)exibirFicha($("view-descritores"),current.question,current.content,skillText(current.question,pedagogy.matrix))
+});
+$("baixar-mapa").onclick=()=>saveFile(tsv(linhasMapa(plano)),"mapa-da-prova.tsv","text/tab-separated-values;charset=utf-8");
 $("close-filters").onclick=()=>{filters.open=false;filters.querySelector("summary").focus()};
 $("ai-close").onclick=()=>{$("ai-search-panel").hidden=true;if(!aiEmbed&&!aiBusy)setSearchMode("word");$("mode-ai").focus()};
 $("ai-summary").onclick=()=>{$("ai-search-panel").hidden=false;$("ai-query").focus()};
@@ -642,7 +695,8 @@ document.addEventListener("click",e=>{
  if(!e.target.closest(".search-modes")&&!$("ai-search-panel").hidden){$("ai-search-panel").hidden=true;if(!aiEmbed&&!aiBusy)setSearchMode("word")}
 });
 document.addEventListener("keydown",e=>{
- if(e.key!=="Escape")return;
+ if(e.key!=="Escape"||document.querySelector("dialog[open]"))return;
+ if(!paginaProva.hidden){voltarBanco();return}
  if(!portalNav.hidden){setPortalOpen(false);portalToggle.focus();return}
  if(filters.open)$("close-filters").click();
  if(!$("ai-search-panel").hidden)$("ai-close").click()

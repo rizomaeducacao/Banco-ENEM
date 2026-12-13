@@ -1,4 +1,4 @@
-// Um sinal por par alternativa × descritor. Zero é sempre abstenção.
+// Um peso por alternativa e dimensão pedagógica. Zero é sempre abstenção.
 export const OPCOES=[..."ABCDE"];
 export const chaveItem=q=>[q.ano,q.area,q.id].join("/");
 export const idItemValido=k=>typeof k==="string"&&/^20[0-9]{2}\/(CH|LC|CN|MT)\/[\da-zA-Z-]{1,80}$/.test(k);
@@ -15,20 +15,63 @@ export function validarDescritor(d){
  return {codigo,texto}
 }
 export const listaDescritores=f=>f.principal?[f.principal,...f.secundarios]:[];
-// Lista explícita de campos públicos. Nenhuma identificação da turma entra na proposta.
-export function validarProposta(p){
- if(p?.versao!==1||!idItemValido(p?.chave)||!Array.isArray(p.secundarios)||p.secundarios.length>5||
+// A matriz do INEP permanece separada das habilidades escolhidas na ficha.
+export const HABILIDADES_BASE=[
+ ["MAPA","Interpretação de mapas"],["GRAFICO","Interpretação de gráficos"],
+ ["LEITURA","Compreensão de textos"],["VOCAB","Vocabulário em contexto"],
+ ["TABELA","Leitura de tabelas"],["IMAGEM","Análise de imagens"],
+ ["COMANDO","Compreensão do comando"],["FONTES","Comparação de fontes"],
+ ["INFERENCIA","Inferência"],["CAUSA","Relações de causa e efeito"],
+ ["ESCALA","Escala e distância"],["TEMPO","Ordenação temporal"],
+ ["PROPORCAO","Proporcionalidade"],["CALCULO","Cálculo numérico"]
+].map(([codigo,texto])=>({codigo,texto}));
+export const MAX_HABILIDADES=12;
+export const chavePropria=k=>typeof k==="string"&&/^local\/prova\/[a-f0-9-]{36}-q[1-9]\d{0,2}$/.test(k);
+export function validarHabilidades(lista){
+ if(!Array.isArray(lista)||lista.length>MAX_HABILIDADES)throw Error("Selecione até "+MAX_HABILIDADES+" habilidades por questão.");
+ const codigos=new Set();
+ return lista.map(d=>{
+  const {codigo,texto}=validarDescritor(d),base=HABILIDADES_BASE.find(x=>x.codigo===codigo);
+  if(base&&base.texto!==texto)throw Error("O código "+codigo+" já identifica “"+base.texto+"”.");
+  if(codigos.has(codigo))throw Error("Habilidade repetida na questão. Confira "+codigo+".");
+  if(!["central","apoio"].includes(d.exigencia))throw Error("Informe se a habilidade é central ou de apoio.");
+  codigos.add(codigo);return {codigo,texto,exigencia:d.exigencia}
+ })
+}
+export function conferirTermos(vocab,ficha){
+ for(const [tipo,lista] of [["D",listaDescritores(ficha)],["H",ficha.habilidades||[]]]){
+  for(const d of lista){
+   const key=tipo+"/"+d.codigo;
+   if(vocab.has(key)&&vocab.get(key)!==d.texto)throw Error("O código "+d.codigo+" já tem outro texto. Reutilize o texto ou crie outro código.");
+   vocab.set(key,d.texto)
+  }
+ }
+}
+function sinaisValidos(v,n,versao,letra){
+ if(!Array.isArray(v)||v.length!==n||!Array.from(v).every(x=>Number.isFinite(x)&&Math.abs(x)<=1&&(versao===2||Number.isInteger(x))))
+  throw Error("Confira as evidências da alternativa "+letra+". Informe um peso entre −1 e +1 por campo.");
+ return [...v]
+}
+// O catálogo público aceita apenas chaves do ENEM. Questões próprias ficam no histórico.
+export const validarProposta=p=>validarCamposFicha(p,false);
+export const validarFichaDaProva=p=>validarCamposFicha(p,true);
+function validarCamposFicha(p,aceitarPropria){
+ if(![1,2].includes(p?.versao)||!(idItemValido(p?.chave)||aceitarPropria&&chavePropria(p?.chave))||!Array.isArray(p.secundarios)||p.secundarios.length>5||
     !(p.gabarito===null||OPCOES.includes(p.gabarito)))throw Error("Ficha inválida ou versão incompatível.");
  const principal=p.principal==null?null:validarDescritor(p.principal),secundarios=p.secundarios.map(validarDescritor);
  if(!principal&&secundarios.length)throw Error("Comece pelo descritor principal.");
  const codigos=listaDescritores({principal,secundarios}).map(d=>d.codigo);
  if(new Set(codigos).size!==codigos.length)throw Error("Use códigos diferentes para os descritores da questão.");
+ const v2=p.versao===2;
+ if(!v2&&(p.habilidades?.length||OPCOES.some(l=>p.alternativas?.[l]?.sinais_habilidades?.length)))throw Error("Use a versão 2 para salvar habilidades.");
+ const habilidades=v2?validarHabilidades(p.habilidades):[];
  const alternativas=Object.fromEntries(OPCOES.map(l=>{
-  const alt=p.alternativas?.[l],s=alt?.sinais;
-  if(!Array.isArray(s)||s.length!==codigos.length||!s.every(v=>[-1,0,1].includes(v)))throw Error("Confira os sinais da alternativa "+l+".");
-  return [l,{hipotese:campoFicha(alt.hipotese,320),sinais:[...s]}]
+  const alt=p.alternativas?.[l],sinais=sinaisValidos(alt?.sinais,codigos.length,p.versao,l);
+  const a={hipotese:campoFicha(alt.hipotese,320),sinais};
+  if(v2)a.sinais_habilidades=sinaisValidos(alt.sinais_habilidades,habilidades.length,2,l);
+  return [l,a]
  }));
- return {versao:1,chave:p.chave,gabarito:p.gabarito,principal,secundarios,tarefa:campoFicha(p.tarefa,300),verificar:campoFicha(p.verificar,240),alternativas}
+ return {versao:p.versao,chave:p.chave,gabarito:p.gabarito,principal,secundarios,...(v2?{habilidades}:{}),tarefa:campoFicha(p.tarefa,300),verificar:campoFicha(p.verificar,240),alternativas}
 }
 export function validarCatalogo(fichas){
  if(!fichas||typeof fichas!=="object"||Array.isArray(fichas))throw Error("Catálogo inválido.");
@@ -36,10 +79,7 @@ export function validarCatalogo(fichas){
  for(const [k,value] of Object.entries(fichas)){
   const f=validarProposta(value);
   if(k!==f.chave)throw Error("Chave divergente em "+k);
-  for(const d of listaDescritores(f)){
-   if(termos.has(d.codigo)&&termos.get(d.codigo)!==d.texto)throw Error("O código "+d.codigo+" já tem outro texto. Reutilize o texto ou crie outro código.");
-   termos.set(d.codigo,d.texto)
-  }
+  conferirTermos(termos,f);
   out[k]=f
  }
  return out
@@ -59,7 +99,7 @@ export function descrever(q,texto=q.pedagogy?.habilidade_texto||q.habilidade_tex
  const h=Number(q.habilidade),habilidade=Number.isInteger(h)&&h>=1&&h<=30?
   {codigo:q.area+".H"+String(h).padStart(2,"0"),texto:texto||null}:null;
  const ativo=Boolean(gabarito&&!q.anulado_ou_abandonado);
- const vazia={versao:1,chave,gabarito,principal:null,secundarios:[],tarefa:null,verificar:null,
+ const vazia={versao:1,chave,gabarito,habilidades:[],principal:null,secundarios:[],tarefa:null,verificar:null,
   alternativas:Object.fromEntries(OPCOES.map(l=>[l,{hipotese:null,sinais:[]}]))};
  for(const [origem,p] of [["local",local],["revisada",conteudo?.[chave]]]){
   if(p?.chave===chave&&p.gabarito===gabarito)try{return {...validarProposta(p),ativo,origem,habilidade}}catch{}
@@ -87,8 +127,8 @@ export function salvarFichas(fichas){
   const id=PREFIXO_FICHA+k;anteriores.push([id,localStorage.getItem(id)]);localStorage.setItem(id,JSON.stringify(v))
  }}catch(e){for(const [k,v] of anteriores)if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);throw e}
 }
-export function vocabulario(){
- const itens=Object.values({...catalogo,...minhasFichas()}).flatMap(listaDescritores);
+export function vocabulario(habilidades=false){
+ const itens=Object.values({...catalogo,...minhasFichas()}).flatMap(habilidades?f=>f.habilidades||[]:listaDescritores);
  return new Map(itens.map(d=>[d.codigo,d.texto]))
 }
 export function linkProposta(p){
