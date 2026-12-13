@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "banco-enem",
+  "main": "api/hosting-worker.js",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist/v2",
+    "binding": "ASSETS",
+    "run_worker_first": ["/v2", "/v2/*", "/mcp", "/mcp/*", "/ia", "/questoes", "/banco", "/aprendizagem", "/internacional", "/integrar"]
+  },
+  "vars": {
+    "PORTAL_URL": "https://austral.lat/banco/"
+  }
+}

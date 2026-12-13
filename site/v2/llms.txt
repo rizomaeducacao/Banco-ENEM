@@ -1,0 +1,45 @@
+# Banco ENEM — dados abertos para assistentes de IA
+> Questões do ENEM, parâmetros TRI, habilidades, e respostas agregadas por faixa de proficiência, a partir dos microdados do Inep. Acesso somente de leitura. Não contém resultados individuais de estudantes.
+
+## Comece aqui
+- [Portal e exemplos para IA](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/ia)
+- [Documentação da API e MCP](https://github.com/rizomaeducacao/Banco-ENEM/blob/codex/microdados-v2/INTEGRACAO.md)
+- [OpenAPI](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/openapi.json)
+- [Repositório](https://github.com/rizomaeducacao/Banco-ENEM)
+- [Índice das edições (JSON)](https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2/indice.json)
+- [Cobertura de enunciados e recortes (JSON)](https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/content/microdados-v2/dados/v2-conteudo/publicados/indice.json)
+
+## Acesso direto sem instalar MCP
+As edições vão de 2009 a 2025. Consulte o índice para saber quais áreas têm dados validados. Os arquivos estão na branch **data/microdados-v2**, não no ramo main.
+Base de arquivos brutos: https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2
+- /{ano}/indice.json — itens resumidos por área (CH, LC, CN, MT).
+- /{ano}/{area}/{id}.json — item, gabarito, parâmetros TRI, contagens e séries agrupadas.
+- /{ano}/itens.csv — catálogo anual em planilha.
+- /{ano}/curvas.csv.gz — curvas anuais em CSV compactado (baixe e descompacte).
+- /{ano}/manifest.json — proveniência e validação.
+- [Questão 46, Humanas 2023, ID 140612, JSON bruto](https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2/2023/CH/140612.json)
+- [Itens de 2023 em CSV](https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2/2023/itens.csv)
+
+Textos e imagens estão na branch content/microdados-v2:
+- https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/content/microdados-v2/dados/v2-conteudo/publicados/{ano}.json — objeto indexado por "area/id". Prefira consultar um único item pela API abaixo para reduzir o volume.
+
+## API pública HTTPS (sem chave)
+Base: https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2
+- [Buscar questões de Humanas sobre trabalho](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/questoes?ano=2023&area=CH&q=trabalho&limite=5)
+- [Consultar questão, enunciado, alternativas e TRI](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/questao?ano=2023&area=CH&id=140612&compacta=1)
+- [Curva inteira, faixas de 10 pontos, JSON](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&area=CH&id=140612&faixa=10)
+- [Curva inteira em CSV](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&area=CH&id=140612&faixa=10&formato=csv)
+- [Curva inteira em tabela HTML](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&area=CH&id=140612&faixa=10&formato=html)
+- [Faixa de 750 a menos de 760](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&area=CH&id=140612&nota=750&faixa=10)
+- Identifique o item pelo trio ano, area, id. Número impresso da questão varia entre cadernos.
+- Faixas válidas: 1, 5, 10, 25 ou 50. Omitir nota retorna série completa. use formato=csv ou html para tabela.
+
+## Como interpretar e construir gráficos
+Eixo X: ponto médio (nota_cci) ou início das faixas; eixo Y: 100 vezes proporcao_A a proporcao_E (frações de 0 a 1).
+A proporção observada inclui brancos e múltiplas marcações no denominador. Para usar só A–E, consulte proporcoes_validas no JSON. A CCI teórica (probabilidade_teorica_3pl) é calculada em nota_cci a partir de a, b e c. Não confundir com a frequência observada. Faixas ausentes ou suprimidas são dados ausentes, não zero. Não interpole entre trechos ausentes sem indicar a escolha. Sempre informe gabarito, edição, área e cobertura. 2025 tem cobertura parcial. A ficha de descritores pode estar pendente; não invente descritores nem hipóteses para distratores.
+Cite a URL efetivamente consultada. Se o assistente não conseguir abrir uma URL, informe e peça o arquivo baixado; não invente números.
+
+## MCP
+- GitHub oficial: https://api.githubcopilot.com/mcp/x/repos/readonly (requer autenticação GitHub; leia a branch e o caminho indicados acima).
+- Banco ENEM especializado: https://banco-enem-professor.dimpledsequoia16.chatgpt.site/mcp (a hospedagem atual exige autenticação do ChatGPT Sites). Ferramentas de busca, consulta, faixa e curva inteira. Deploy independente de leitura: veja HOSPEDAGEM.md no repositório.
+- Os arquivos e a API são alternativas para clientes sem suporte a MCP.

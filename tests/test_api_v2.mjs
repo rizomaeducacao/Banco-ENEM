@@ -19,3 +19,19 @@ test("rota inválida",async()=>{assert.equal((await get("/v2/questao?ano=2023&ar
 test("filtrar por habilidade",async()=>{const r=await get("/v2/questoes?ano=2023&area=CH&habilidade=7");assert.equal((await r.json()).total,1)});
 test("edição parcial mantém dados e explicita cobertura",async()=>{const r=await get("/v2/curva?ano=2025&area=CH&id=12&nota=729");assert.equal(r.status,200);const v=await r.json();assert.equal(v.status_edicao,"validado_inep_parcial");assert.equal(v.qualidade_area.cobertura_mapeamento,.981);assert.equal(v.dados.contagens.B,18)});
 process.on("exit",()=>globalThis.fetch=real);
+
+test("Curva inteira fornece CCI, CSV e HTML com contagens e denominadores",async()=>{
+ const base="/v2/curva?ano=2023&area=CH&id=12&faixa=1";
+ const j=await (await get(base)).json();
+ const first=j.serie[0];
+ assert.equal(first.nota_cci,729.5);
+ assert.ok(first.probabilidade_teorica_3pl>.9);
+ const csv=await get(base+"&formato=csv");
+ assert.match(csv.headers.get("content-type"),/text\/csv/);
+ const s=await csv.text();assert.match(s,/"proporcao_B"/);assert.match(s,/"nota_cci"/);assert.match(s,/"729","730","31","29"/);
+ const html=await get(base+"&formato=html");
+ assert.match(html.headers.get("content-type"),/text\/html/);
+ assert.match(await html.text(),/<table>/);
+ const missing=await get(base+"&nota=750&formato=csv");assert.match(await missing.text(),/"faixa_nao_publicada"/);
+ const invalid=await get(base+"&formato=pdf");assert.equal(invalid.status,400)
+});

@@ -1,0 +1,10 @@
+DirectoryIndex index.html
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(ia|questoes|aprendizagem|integrar|internacional)/$ $1 [R=302,L]
+  RewriteRule ^ia$ integrar.html [L]
+  RewriteRule ^questoes$ banco.html [L]
+  RewriteRule ^aprendizagem$ aprendizagem.html [L]
+  RewriteRule ^integrar$ integrar.html [L]
+  RewriteRule ^internacional$ internacional.html [L]
+</IfModule>

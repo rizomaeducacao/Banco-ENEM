@@ -10,13 +10,13 @@ async function call(name,args={}){
  assert.equal(res.result.isError,false,res.result.content[0].text.slice(0,120));
  return JSON.parse(res.result.content[0].text);
 }
-test("MCP por entrada padrão negocia versão e anuncia quatro consultas de leitura",()=>{
+test("MCP por entrada padrão negocia versão e anuncia cinco consultas de leitura",()=>{
  const req=[message('initialize',{protocolVersion:'2025-11-25'}),{jsonrpc:'2.0',method:'notifications/initialized'},message('tools/list')];
  const result=spawnSync(process.execPath,['api/mcp.mjs'],{input:req.map(x=>JSON.stringify(x)).join('\n')+'\n',encoding:'utf8'});
  assert.equal(result.status,0);
  const lines=result.stdout.trim().split('\n').map(x=>JSON.parse(x));
  assert.equal(lines.length,2);assert.equal(lines[0].result.protocolVersion,'2025-11-25');
- assert.equal(lines[1].result.tools.length,4);
+ assert.equal(lines[1].result.tools.length,5);
  assert.ok(lines[1].result.tools.every(t=>t.annotations.readOnlyHint));
 });
 test("MCP HTTP aceita descoberta, rejeita escritas e valida argumentos",async()=>{
@@ -65,5 +65,18 @@ test("API e MCP consultam o acervo publicado com posições, gabarito, imagem, T
   const res=await worker.fetch(new Request('https://example.org/v2/questoes?ano=2023&area=CH&q=trabalho'));
   assert.equal(res.headers.get('Access-Control-Allow-Origin'),'*');
   assert.ok((await res.json()).total>0)
+ }finally{globalThis.fetch=original}
+});
+
+test("MCP curva_completa retorna tabela compacta com CCI",async()=>{
+ const original=globalThis.fetch;
+ const q={ano:2023,area:"CH",id:"12",co_item:12,origem:"inep_download_integral",gabarito:"B",cci:{modelo:"3pl"},tri:{a_discriminacao:2,b_dificuldade:1,c_chute:.2},proficiencia:{colunas:["inicio","A","B","C","D","E","em_branco","multipla","nao_apresentado","outra"],serie:{"10":[[720,5,18,3,2,1,1,1,1,0]]},minimo_apresentacoes:30,denominador:"A-E e branco/dupla"}};
+ globalThis.fetch=async url=>String(url).endsWith("/indice.json")?Response.json({status:"validado_inep",areas:{CH:[q]}}):Response.json(q);
+ try{
+  const result=await call("curva_completa",{ano:2023,area:"CH",id:"12"});
+  assert.equal(result.faixa,10);
+  assert.equal(result.serie[0][result.colunas.indexOf("B")],18);
+  assert.equal(result.serie[0][result.colunas.indexOf("nota_cci")],725);
+  assert.ok(result.serie[0][result.colunas.indexOf("probabilidade_teorica_3pl")]>.8)
  }finally{globalThis.fetch=original}
 });

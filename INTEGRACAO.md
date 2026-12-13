@@ -57,7 +57,7 @@ Use o código em um módulo JavaScript. Ao exibir texto de terceiros, use `textC
 - As áreas são CH (Humanas), LC (Linguagens), CN (Natureza) e MT (Matemática). Edições de 2009 a 2025.
 - Em `questoes`, informe `ano`. Os filtros incluem `area`, `habilidade` de 1 a 30, `co_item`, `acerto_min` e `acerto_max` em porcentagem, `com_conteudo=1`, `pagina` a partir de 1 e `limite` de 1 a 100. A busca `q` procura todas as palavras informadas no texto e nas alternativas disponíveis, sem diferenciar acentos e maiúsculas.
 - Em `questao`, omita `compacta=1` para obter as posições nos cadernos e as séries de proficiência. `conteudo: null` sinaliza ausência de um vínculo confirmado. A transcrição de um recorte é automática. Consulte a imagem e a página de origem para conferir mapas, fórmulas e alternativas.
-- Em `curva`, informe uma largura de 1, 5, 10, 25 ou 50 pontos. O limite superior é exclusivo. A consulta com nota 729 e largura 1 considera [729, 730). Sem `nota`, a API retorna a série publicada. `proporcoes` usa todas as apresentações, inclusive branco e dupla marcação. `proporcoes_validas` usa apenas as respostas A–E. Os valores são frações entre 0 e 1.
+- Em `curva`, informe uma largura de 1, 5, 10, 25 ou 50 pontos. O limite superior é exclusivo. A consulta com nota 729 e largura 1 considera [729, 730). Sem `nota`, a API retorna a série publicada. Cada linha inclui `nota_cci` (ponto médio) e `probabilidade_teorica_3pl`. Use `formato=csv` ou `formato=html` para gráficos e leitura por outros assistentes. `proporcoes` usa todas as apresentações, inclusive branco e dupla marcação. `proporcoes_validas` usa apenas as respostas A–E. Os valores são frações entre 0 e 1.
 - Confira `qualidade_area` e `status_edicao`. A cobertura de 2025 é parcial. Uma faixa ausente não permite concluir que houve zero acertos. `probabilidade_teorica_3pl` é uma estimativa, distinta da proporção observada.
 - O valor de `discriminacao.label` compara o parâmetro a por quintis entre os itens válidos da mesma área e edição, preservando empates. A régua de dificuldade transforma b em pontos por 500 + 100 × b e normaliza entre os extremos observados na área em 2023, com limites de 0 e 10. As categorias de dificuldade usam quintis de b por área. São convenções pedagógicas deste projeto.
 - Erros de parâmetros retornam 400, registros ausentes retornam 404, códigos ambíguos retornam 409 e indisponibilidade das fontes pode gerar 502 ou 503. O corpo inclui `erro`.
@@ -65,6 +65,31 @@ Use o código em um módulo JavaScript. Ao exibir texto de terceiros, use `textC
 [Mais rotas e download em lote](docs/api-v2.md) · [Código do serviço](api/v2-worker.js) · [Testes](tests/test_mcp_v2.mjs)
 
 ## Usar com IA
+
+### Sem instalar MCP
+
+Comece pela [página de IA](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/ia) ou pelo [índice llms.txt](llms.txt). Os endereços dos dados brutos não exigem credenciais. A API aceita `formato=html` ou `formato=csv` na rota `curva`, inclusive quando a nota é omitida para gerar a série inteira. [Tabela da questão 46 (2023/CH/140612)](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&area=CH&id=140612&faixa=10&formato=html) · [CSV](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&area=CH&id=140612&faixa=10&formato=csv) · [JSON](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&area=CH&id=140612&faixa=10).
+
+Envie uma URL e peça à IA que produza o gráfico usando os registros reais. A leitura automática depende da ferramenta de navegação do cliente. Se o assistente não acessar o link, baixe o CSV e anexe-o à conversa. Para integrações automáticas, a [descrição OpenAPI](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/openapi.json) lista os endpoints e argumentos.
+
+### MCP oficial do GitHub (Hermes)
+
+O servidor oficial remoto pode consultar os dados sem clonar o repositório. Use a URL de leitura e forneça o token GitHub via variável de ambiente:
+
+```yaml
+mcp_servers:
+  github:
+    url: "https://api.githubcopilot.com/mcp/x/repos/readonly"
+    headers:
+      Authorization: "Bearer ${GITHUB_PAT}"
+```
+
+Peça ao agente para ler o repositório rizomaeducacao/Banco-ENEM, branch data/microdados-v2, caminho dados/v2/2023/CH/140612.json. Use um token com permissão de leitura adequada; não publique o token. O MCP do GitHub lê arquivos e metadados, enquanto o MCP especializado do Banco ENEM oferece consultas prontas.
+
+### MCP especializado do Banco ENEM
+
+O código do serviço também pode ser executado em Node 22+, cPanel com Node.js, VPS ou Cloudflare Worker. Veja [Hospedagem independente](HOSPEDAGEM.md) para gerar os pacotes e disponibilizar um endpoint HTTPS público de leitura, sem a autenticação do ChatGPT Sites.
+
 
 A integração pessoal do proprietário do site usa o servidor MCP hospedado em [Banco ENEM](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/mcp). A conexão exige autenticação pela plataforma. No ChatGPT ou Codex, habilite o Banco ENEM em uma conversa com a integração disponível.
 
@@ -101,6 +126,7 @@ O processo aguarda mensagens JSON-RPC. Em um cliente compatível com `mcpServers
 | `consultar_questao` | `ano`, `area` e `id` em formato de texto |
 | `alternativas_por_proficiencia` | `ano`, `area`, `id`, `nota` e `faixa` opcional |
 | `cobertura_enem` | Sem argumentos |
+| `curva_completa` | `ano`, `area`, `id`, `faixa` opcional (padrão 10). Devolve colunas e linhas compactas, com CCI no ponto médio. |
 
 As consultas são de leitura de dados públicos agregados. O servidor não acessa respostas individuais, provas do professor ou edições salvas no navegador.
 

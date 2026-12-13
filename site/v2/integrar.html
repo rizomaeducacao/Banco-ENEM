@@ -9,31 +9,57 @@ main{max-width:1060px;margin:0 auto;padding:40px 0}h1{font-size:clamp(3.5rem,8vw
 <main>
 <h1>API e IA<span>.</span></h1><p class="lead">Encontre questões pelo significado, consulte o acervo com um assistente de IA ou use os dados no seu próprio site.</p>
  <div class="entrada-ia"><div><h2>Pesquisa inteligente</h2><p>Descreva um tema, situação ou tipo de questão. A busca contextual local encontra itens relacionados e mantém os filtros de ano e área.</p></div><a class="action-primary" href="./banco.html?busca=ia" data-portal="banco">Buscar por IA no banco</a></div>
-<div class="jump"><a href="#mcp">Consultar com IA</a><a href="#api">Testar a API</a><a href="#cobertura">Ver cobertura</a></div>
-<section id="mcp"><h2>Pergunte à sua IA</h2>
-<p>Com a integração Banco ENEM conectada, peça ao assistente que procure por ano, área ou habilidade. Ele pode buscar uma questão e consultar as marcações dos participantes por faixa de proficiência.</p>
-<blockquote>Busque questões de Humanas do ENEM 2023 sobre urbanização. Mostre duas com o enunciado e compare a discriminação e a dificuldade.</blockquote>
-<blockquote>Na questão de Humanas 141350 de 2023, quantos candidatos na faixa de 750 a 759 pontos marcaram cada alternativa? Mostre também as proporções.</blockquote>
-<p>O servidor MCP oferece quatro ferramentas de leitura. Para usar em outro assistente, veja a <a href="https://github.com/rizomaeducacao/Banco-ENEM/blob/codex/microdados-v2/INTEGRACAO.md#usar-com-ia">configuração local no GitHub</a>. A integração usa dados públicos agregados. As provas salvas no navegador ficam fora da consulta.</p>
+<div class="jump"><a href="#sem-mcp">Usar sem MCP</a><a href="#mcp">Configurar MCP</a><a href="#api">Usar API</a><a href="#arquivos-publicos">Arquivos públicos</a><a href="#cobertura">Cobertura</a></div>
+<section id="sem-mcp"><h2>Consultar os dados com Gemini e outras IAs</h2>
+<p>Se o seu assistente pode abrir links da internet, envie um endereço de consulta e o prompt. Não é preciso instalar uma integração. O acesso a links varia conforme a IA e a interface que você usa.</p>
+<div class="ia-example">
+ <h3>Exemplo · Gráfico de uma questão</h3>
+ <p>Questão 46 de Ciências Humanas de 2023, ID 140612. Cada linha contém uma faixa de proficiência, as contagens, as proporções e a probabilidade teórica da TRI.</p>
+ <div class="ia-links"><a data-api="curva?ano=2023&area=CH&id=140612&faixa=10&formato=html" href="https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&amp;area=CH&amp;id=140612&amp;faixa=10&amp;formato=html">Abrir tabela</a><a data-api="curva?ano=2023&area=CH&id=140612&faixa=10&formato=csv" href="https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&amp;area=CH&amp;id=140612&amp;faixa=10&amp;formato=csv">Abrir CSV</a><a data-api="curva?ano=2023&area=CH&id=140612&faixa=10" href="https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&amp;area=CH&amp;id=140612&amp;faixa=10">Abrir JSON</a></div>
+ <blockquote id="prompt-curva">Abra a tabela de resultados da questão 46 do ENEM 2023, Humanas, ID 140612. Crie um gráfico com uma curva por alternativa A a E e sobreponha a probabilidade teórica da TRI. Use os dados reais, proficiência no eixo X e porcentagem de respostas no eixo Y. Indique o gabarito, os denominadores e a cobertura. Trate faixas ausentes como ausência de dados. Cite a URL usada.
+ https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&amp;area=CH&amp;id=140612&amp;faixa=10&amp;formato=html</blockquote>
+ <button type="button" data-copy="prompt-curva">Copiar prompt e link</button>
+</div>
+<div class="ia-example"><h3>Escolha outra questão</h3><p>Use o código do item exibido no banco, junto com o ano e a área. Gere o link para abrir ou enviar a uma IA.</p>
+ <div class="ia-fields"><label>Ano<select id="ia-year"></select></label><label>Área<select id="ia-area"><option>CH</option><option>LC</option><option>CN</option><option>MT</option></select></label><label>ID do item<input id="ia-id" value="140612" pattern="[0-9a-zA-Z-]+" maxlength="80"></label><label>Faixa<select id="ia-width"><option>1</option><option>5</option><option selected>10</option><option>25</option><option>50</option></select></label></div>
+ <div class="ia-links"><a id="ia-custom-html" href="#">Tabela HTML</a><a id="ia-custom-csv" href="#">CSV</a><a id="ia-custom-json" href="#">JSON</a><a id="ia-custom-raw" href="#">Arquivo bruto</a></div>
+ <pre id="ia-custom-prompt"></pre><button type="button" data-copy="ia-custom-prompt">Copiar prompt desta questão</button><p class="ia-note">Se a IA não conseguir abrir os links, abra o CSV, salve o arquivo no dispositivo e anexe à conversa.</p>
+</div></section>
+<section id="arquivos-publicos"><h2>Arquivos públicos no GitHub</h2><p>Escolha um arquivo direto para consultar, baixar ou enviar a um assistente. Os JSONs de estatísticas ficam na branch <code>data/microdados-v2</code> e os enunciados vinculados na branch <code>content/microdados-v2</code>.</p>
+ <div class="ia-links"><a href="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2/indice.json">Índice das edições</a><a href="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2/2023/CH/140612.json">JSON da questão 46</a><a href="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2/2023/itens.csv">CSV de itens de 2023</a><a href="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2/2023/curvas.csv.gz">Curvas 2023 (CSV compactado)</a><a href="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/content/microdados-v2/dados/v2-conteudo/publicados/indice.json">Cobertura de conteúdo</a></div>
+ <p>Para agentes e integradores, acesse o <a href="./llms.txt">guia llms.txt</a> com os caminhos, o significado das colunas e exemplos. O índice é público, mas cada IA decide quais URLs consegue ler.</p>
+</section>
+<section id="mcp"><h2>Consultar usando MCP</h2>
+<div class="ia-example"><h3>MCP do Banco ENEM</h3><p>As ferramentas especializadas buscam questões, consultam enunciados e retornam curvas completas, prontas para gráficos. A versão hospedada no ChatGPT Sites exige autenticação da plataforma. Uma instalação independente pode disponibilizar o mesmo servidor de leitura sem chave.</p><pre id="mcp-example">https://banco-enem-professor.dimpledsequoia16.chatgpt.site/mcp</pre><button type="button" data-copy="mcp-example">Copiar endereço MCP</button></div>
+<div class="ia-example"><h3>MCP oficial do GitHub · Hermes Agent</h3><p>O servidor remoto do GitHub lê o repositório sem precisar cloná-lo. Configure um token de leitura na variável de ambiente GITHUB_PAT do seu agente e acrescente o trecho ao seu config.yaml.</p>
+<pre id="github-mcp">mcp_servers:
+  github:
+    url: "https://api.githubcopilot.com/mcp/x/repos/readonly"
+    headers:
+      Authorization: "Bearer ${GITHUB_PAT}"</pre>
+<button type="button" data-copy="github-mcp">Copiar configuração</button>
+<blockquote id="prompt-github">Use o MCP do GitHub para ler o repositório rizomaeducacao/Banco-ENEM, branch data/microdados-v2. Consulte dados/v2/2023/CH/140612.json. Use proficiencia.colunas e a série de faixa 10 para calcular as frequências de A a E. Crie um gráfico e cite o arquivo de origem. Não trate faixas ausentes como zero.</blockquote><button type="button" data-copy="prompt-github">Copiar prompt para Hermes</button>
+</div>
+<p><a href="https://github.com/rizomaeducacao/Banco-ENEM/blob/codex/microdados-v2/INTEGRACAO.md">Ver ferramentas, instalação remota e configuração local no GitHub.</a></p>
 </section>
 <section id="api"><h2>Use a API no seu site</h2>
-<p>O exemplo busca uma questão real. Copie o código ou teste aqui mesmo. As consultas públicas retornam JSON e aceitam chamadas de outros sites sem chave de acesso.</p>
+<p>As consultas públicas são somente de leitura, sem chave de acesso. O exemplo busca uma questão real.</p>
 <pre id="sample">const base = "https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2";
 const res = await fetch(base + "/questao?ano=2023&amp;area=CH&amp;id=141350&amp;compacta=1");
 if (!res.ok) throw Error("Consulta indisponível");
 const item = await res.json();
 console.log(item.conteudo, item.tri);</pre>
-<button id="test">Executar consulta</button><button id="copy">Copiar código</button>
+<button id="test">Executar consulta</button><button id="copy" data-copy="sample">Copiar código</button>
 <pre hidden id="out" aria-live="polite"></pre>
-<p>Outros exemplos prontos para abrir</p>
+<p><a href="./openapi.json">Especificação OpenAPI (JSON)</a> · <a href="./llms.txt">Índice de dados para IA</a></p>
 <ul>
-<li><a href="/v2/questoes?ano=2023&amp;area=CH&amp;com_conteudo=1&amp;limite=10">Dez questões de Ciências Humanas com enunciado</a></li>
-<li><a href="/v2/questoes?ano=2023&amp;area=CH&amp;q=trabalho">Busca por “trabalho” em 2023</a></li>
-<li><a href="/v2/curva?ano=2023&amp;area=CH&amp;id=141350&amp;nota=750&amp;faixa=10">Respostas por alternativa de 750 a 759 pontos</a></li>
-<li><a href="/v2/indice">Anos e qualidade dos microdados</a></li>
-</ul><p><a href="https://github.com/rizomaeducacao/Banco-ENEM/blob/codex/microdados-v2/INTEGRACAO.md">Consultar os parâmetros, formatos e exemplos de código no GitHub <svg class="external-arrow" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 17 17 3M4 3h13v13"/></svg></a></p>
+<li><a data-api="questoes?ano=2023&area=CH&com_conteudo=1&limite=10" href="https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/questoes?ano=2023&amp;area=CH&amp;com_conteudo=1&amp;limite=10">Dez questões de Ciências Humanas com enunciado</a></li>
+<li><a data-api="questoes?ano=2023&area=CH&q=trabalho" href="https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/questoes?ano=2023&amp;area=CH&amp;q=trabalho">Busca por trabalho em 2023</a></li>
+<li><a data-api="curva?ano=2023&area=CH&id=141350&nota=750&faixa=10" href="https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/curva?ano=2023&amp;area=CH&amp;id=141350&amp;nota=750&amp;faixa=10">Respostas de 750 a menos de 760 pontos</a></li>
+<li><a data-api="indice" href="https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/indice">Anos e qualidade dos microdados</a></li>
+</ul><p><a href="https://github.com/rizomaeducacao/Banco-ENEM/blob/codex/microdados-v2/INTEGRACAO.md">Consultar os parâmetros, formatos e exemplos de código no GitHub</a></p>
 </section>
-<section id="descritores"><h2>Descritores e aprendizagem</h2><p>Consulte a <a href="/v2/descritores?ano=2025&amp;area=CH&amp;id=141102">ficha de uma questão</a> pela API ou peça os descritores ao MCP. Os campos pedagógicos começam vazios. O acervo só incorpora as propostas após revisão. O <a href="./aprendizagem.html" data-portal="aprendizagem">painel de aprendizagem</a> processa respostas no navegador. Nenhum resultado individual fica disponível na API.</p></section>
+<section id="descritores"><h2>Descritores e aprendizagem</h2><p>Consulte a <a data-api="descritores?ano=2025&area=CH&id=141102" href="https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/descritores?ano=2025&amp;area=CH&amp;id=141102">ficha de uma questão</a> pela API ou peça os descritores ao MCP. Os campos pedagógicos começam vazios. O acervo só incorpora as propostas após revisão. O <a href="./aprendizagem.html" data-portal="aprendizagem">painel de aprendizagem</a> processa respostas no navegador. Nenhum resultado individual fica disponível na API.</p></section>
 <section id="cobertura"><h2>O que está disponível</h2>
 <p id="coverage" role="status">Conferindo o índice de publicação…</p>
 <p>Os microdados trazem estatísticas por item. Para exibir o enunciado, o banco cruza o código do item com os gabaritos e as posições nos cadernos. Uma questão pode ter estatísticas e ainda aguardar a confirmação do texto. Use o filtro “Com conteúdo vinculado” para montar a prova.</p>
@@ -44,15 +70,36 @@ console.log(item.conteudo, item.tri);</pre>
 <script type="module">
 import {iniciarNavegacao} from "./navegacao.js";iniciarNavegacao();
 import {roots} from './data.js';
+import {API_URL,MCP_URL} from './portal-config.js';
+const url=route=>new URL(route,API_URL).href;
 const el=id=>document.getElementById(id);
+for(const a of document.querySelectorAll("[data-api]"))a.href=url(a.dataset.api);
+el("sample").textContent=el("sample").textContent.replace("https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2",API_URL.replace(/\/$/,""));
+el("prompt-curva").textContent=el("prompt-curva").textContent.replace(/https?:\/\/\S+$/m,url("curva?ano=2023&area=CH&id=140612&faixa=10&formato=html"));
+el("mcp-example").textContent=MCP_URL;
+const BASE_RAW="https://raw.githubusercontent.com/rizomaeducacao/Banco-ENEM/refs/heads/data/microdados-v2/dados/v2/";
+for(let y=2025;y>=2009;y--)el("ia-year").add(new Option(String(y),String(y),false,y===2023));
+function atualizarConsulta(){
+ const ano=el("ia-year").value,area=el("ia-area").value,id=el("ia-id").value.trim(),faixa=el("ia-width").value;
+ const valid=/^[0-9a-zA-Z-]{1,80}$/.test(id);
+ for(const k of ["html","csv","json","raw"]){const a=el("ia-custom-"+k);a.setAttribute("aria-disabled",String(!valid));if(!valid)a.removeAttribute("href")}
+ const btn=document.querySelector('[data-copy="ia-custom-prompt"]');btn.disabled=!valid;
+ if(!valid){el("ia-custom-prompt").textContent="Informe um ID de item válido.";return}
+ const q=new URLSearchParams({ano,area,id,faixa}),path="curva?"+q;
+ el("ia-custom-html").href=url(path+"&formato=html");el("ia-custom-csv").href=url(path+"&formato=csv");el("ia-custom-json").href=url(path);
+ el("ia-custom-raw").href=BASE_RAW+[ano,area,id+".json"].join("/");
+ el("ia-custom-prompt").textContent="Abra a tabela do ENEM "+ano+", área "+area+", item "+id+". Crie um gráfico das alternativas A–E por faixa de "+faixa+" pontos, em porcentagem, e da CCI teórica. Use os dados reais. Preserve denominadores, gabarito, cobertura e faixas sem registros. Cite a URL. Se não conseguir abrir, informe que precisa receber o arquivo.\n"+el("ia-custom-html").href;
+}
+for(const k of ["ia-year","ia-area","ia-id","ia-width"])el(k).addEventListener("input",atualizarConsulta);atualizarConsulta();
 el("test").onclick=async()=>{
  const out=el("out");out.hidden=false;out.textContent="Consultando…";
- try{const res=await fetch('/v2/questao?ano=2023&area=CH&id=141350&compacta=1');if(!res.ok)throw Error();out.textContent=JSON.stringify(await res.json(),null,2)}
+ try{const res=await fetch(url('questao?ano=2023&area=CH&id=141350&compacta=1'));if(!res.ok)throw Error();out.textContent=JSON.stringify(await res.json(),null,2)}
  catch{out.textContent="Não foi possível consultar a API agora. Tente novamente."}
 };
-el("copy").onclick=async()=>{
- try{await navigator.clipboard.writeText(el("sample").textContent);el("copy").textContent="Código copiado"}
- catch{const r=document.createRange();r.selectNodeContents(el("sample"));getSelection().removeAllRanges();getSelection().addRange(r);el("copy").textContent="Código selecionado"}
+for(const btn of document.querySelectorAll("[data-copy]"))btn.onclick=async()=>{
+ const content=el(btn.dataset.copy);
+ try{await navigator.clipboard.writeText(content.textContent);const old=btn.textContent;btn.textContent="Copiado";setTimeout(()=>btn.textContent=old,1500)}
+ catch{const r=document.createRange();r.selectNodeContents(content);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent="Texto selecionado"}
 };
 try{
  const res=await fetch(roots.content+'/publicados/indice.json'),data=await res.json();

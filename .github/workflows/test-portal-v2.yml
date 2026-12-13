@@ -2,7 +2,7 @@ name: ENEM v2 - Portal do professor
 on:
   push:
     branches: [codex/microdados-v2]
-    paths: [".github/workflows/test-portal-v2.yml", "site/v2/**", "scripts/build_portal_v2.py", "scripts/test_portal.py", "tests/test_exports_v2.mjs", "package.json"]
+    paths: [".github/workflows/test-portal-v2.yml", "site/v2/**", "scripts/build_portal_v2.py", "scripts/test_portal.py", "tests/test_exports_v2.mjs", "package.json", "api/**", "deploy/**", "scripts/empacotar_hospedagem.py", "tests/test_api_v2.mjs", "tests/test_mcp_v2.mjs", "tests/test_hospedagem.mjs"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +32,13 @@ jobs:
       - run: python -m pip install playwright pypdf
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/test_portal.py
+      - run: python scripts/empacotar_hospedagem.py
+      - run: node --test tests/test_hospedagem.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: banco-enem-pacotes-hospedagem
+          path: pacotes/*.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: enem-professor-v2-site

@@ -1,0 +1,687 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Banco ENEM — API pública",
+    "version": "2.2.0",
+    "description": "Microdados agregados do Inep e questões, parâmetros TRI e curvas de proficiência. Sem credenciais. Preserve cobertura, faixas suprimidas e diferenças entre frequência observada e probabilidade teórica."
+  },
+  "servers": [
+    {
+      "url": "https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2"
+    }
+  ],
+  "paths": {
+    "/indice": {
+      "get": {
+        "operationId": "listar_edicoes",
+        "summary": "Lista edições validadas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    },
+    "/cobertura": {
+      "get": {
+        "operationId": "consultar_cobertura",
+        "summary": "Cobertura de enunciados e recortes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    },
+    "/edicao": {
+      "get": {
+        "operationId": "consultar_edicao",
+        "summary": "Proveniência da edição",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "description": "Edição do ENEM",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    },
+    "/questoes": {
+      "get": {
+        "operationId": "buscar_questoes",
+        "summary": "Busca paginada por edição, texto e habilidade",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "description": "Edição do ENEM",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "description": "Área de conhecimento",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CH",
+                "LC",
+                "CN",
+                "MT"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Palavras do enunciado e alternativas",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "habilidade",
+            "in": "query",
+            "description": "Código de habilidade",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          },
+          {
+            "name": "co_item",
+            "in": "query",
+            "description": "Código CO_ITEM",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "com_conteudo",
+            "in": "query",
+            "description": "Somente itens com conteúdo",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "description": "Página",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "description": "Quantidade",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "acerto_min",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "acerto_max",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    },
+    "/questao": {
+      "get": {
+        "operationId": "consultar_questao",
+        "summary": "Questão, gabarito, TRI, habilidade e conteúdo",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "description": "Edição do ENEM",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "description": "Área de conhecimento",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CH",
+                "LC",
+                "CN",
+                "MT"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "ID do item no banco, diferente do número impresso",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compacta",
+            "in": "query",
+            "description": "Omitir posições e séries de proficiência",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    },
+    "/curva": {
+      "get": {
+        "operationId": "consultar_curva",
+        "summary": "Série inteira de marcações e CCI ou faixa de uma nota",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "description": "Edição do ENEM",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "description": "Área de conhecimento",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CH",
+                "LC",
+                "CN",
+                "MT"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "ID do item no banco, diferente do número impresso",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "faixa",
+            "in": "query",
+            "description": "Largura da faixa",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1,
+                5,
+                10,
+                25,
+                50
+              ],
+              "default": 1
+            }
+          },
+          {
+            "name": "nota",
+            "in": "query",
+            "description": "Proficiência. Omita para série completa.",
+            "schema": {
+              "type": "number",
+              "minimum": -100,
+              "exclusiveMaximum": 2000
+            }
+          },
+          {
+            "name": "formato",
+            "in": "query",
+            "description": "Formato de saída",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv",
+                "html"
+              ],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    },
+    "/descritores": {
+      "get": {
+        "operationId": "consultar_descritores",
+        "summary": "Ficha pedagógica pública",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "description": "Edição do ENEM",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "description": "Área de conhecimento",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CH",
+                "LC",
+                "CN",
+                "MT"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "ID do item no banco, diferente do número impresso",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    },
+    "/conteudo": {
+      "get": {
+        "operationId": "consultar_conteudo",
+        "summary": "Texto, imagens, alternativas e fontes",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "description": "Edição do ENEM",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "description": "Área de conhecimento",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CH",
+                "LC",
+                "CN",
+                "MT"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "ID do item no banco, diferente do número impresso",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    },
+    "/cadernos": {
+      "get": {
+        "operationId": "consultar_cadernos",
+        "summary": "Cadernos e gabaritos",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "description": "Edição do ENEM",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2026
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    },
+    "/referencia": {
+      "get": {
+        "operationId": "consultar_referencia",
+        "summary": "Catálogo preliminar de referência",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "description": "Edição do ENEM",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados públicos agregados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos"
+          },
+          "404": {
+            "description": "Item não encontrado"
+          },
+          "502": {
+            "description": "Fonte indisponível"
+          },
+          "503": {
+            "description": "Dados ainda não validados"
+          }
+        }
+      }
+    }
+  }
+}

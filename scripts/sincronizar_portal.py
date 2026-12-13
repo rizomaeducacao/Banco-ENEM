@@ -23,6 +23,7 @@ def montar(destino):
  const url=new URL(request.url);
  if(url.pathname==='/mcp'||url.pathname==='/v2'||url.pathname.startsWith('/v2/'))return api.fetch(request,env);
  if(!env.ASSETS)return new Response('Arquivo indisponível',{status:404});
+ if(url.pathname==='/ia'){url.pathname='/integrar.html';return env.ASSETS.fetch(new Request(url,request))}
  return env.ASSETS.fetch(request)
 }};
 """

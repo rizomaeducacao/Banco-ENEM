@@ -22,7 +22,7 @@ As rotas abaixo estão publicadas em [Banco ENEM](https://banco-enem-professor.d
 | GET /v2/edicao | ano |
 | GET /v2/questoes | ano, area opcional, q, com_conteudo, habilidade, co_item, acerto_min/max, pagina, limite |
 | GET /v2/questao | ano, area, id (ou co_item sem variantes ambíguas) |
-| GET /v2/curva | ano, area, id, faixa 1/5/10/25/50; nota opcional |
+| GET /v2/curva | ano, area, id, faixa 1/5/10/25/50; nota opcional; formato json/csv/html |
 | GET /v2/cadernos | ano opcional (2009–2026); PDFs oficiais e gabaritos |
 | GET /v2/conteudo | ano, area, id. Retorna o conteúdo disponível e suas fontes |
 | GET /v2/referencia | ano opcional (metadados preliminares, não estatísticas validadas) |
@@ -38,6 +38,10 @@ das frequências observadas.
 O [inventário de PDFs](../dados/v2-cadernos/indice.json) tem 485 cadernos e 341 gabaritos, com 350 itens dos cadernos azuis regulares de 2023/2025 já vinculados à posição oficial (sem republicar as obras presentes neles).
 
 A [cobertura atual de textos e recortes](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/cobertura) inclui outras edições além do piloto.
+
+## Curvas para gráficos
+
+Omitir a nota retorna a série completa. Use `formato=csv` para uma tabela compacta e `formato=html` para leitura em navegadores e assistentes de IA. As colunas `nota_cci` e `probabilidade_teorica_3pl` calculam a CCI no ponto médio de cada faixa (ou na nota informada). O MCP especializado oferece `curva_completa` com as colunas e as linhas compactadas. O índice [llms.txt](../llms.txt) reúne arquivos brutos e consultas prontas. 
 
 ## Testar portal localmente
 
