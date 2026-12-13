@@ -1,5 +1,7 @@
 # ENEM — base aberta de questões e psicometria
 
+[Portal do professor](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/) · [Versão tipográfica](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/internacional) · [Guia de API e MCP](INTEGRACAO.md) · [Cobertura por ano](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/integrar#cobertura)
+
 > **Branch de desenvolvimento v2 (`codex/microdados-v2`)**. Os JSONs antigos em `dados/questoes/2023` são **dados de exemplo de uma amostra**, não estimativas nacionais. Não os utilizar para conclusões psicométricas; preservados apenas para compatibilidade com o protótipo anterior. A v2 usa o código oficial do item, a versão do caderno e o gabarito conferido por registro.
 
 ## Pipeline v2
@@ -71,12 +73,12 @@ python -c "import json,glob; i={}; [i.setdefault(str((q:=json.load(open(f)))['an
 
 Análise agregada (proporções, TRI estimado, gráficos PNG): `python src/main.py --ano 2023`
 
-## Site (GitHub Pages)
+## Protótipo anterior no GitHub Pages
 
 `site/` é estático e o deploy é automático pelo workflow `.github/workflows/pages.yml`.
 URL depois do push: `https://rizomaeducacao.github.io/ENEM/`
 
-## API (Cloudflare Worker, grátis)
+## API do protótipo anterior
 
 `api/worker.js` faz proxy dos JSONs hospedados neste repositório:
 
@@ -99,7 +101,7 @@ participantes e resultados sem chave de ligação (LGPD).
 - O portal responsivo está em `site/v2/`. Serve arquivos JSON estáticos da branch
   de dados e diferencia edições validadas do catálogo preliminar. Não depende de
   backend para mostrar curvas, TRI, contagens ou consultar nota/faixa.
-- A API nova está em `api/v2-worker.js` (Cloudflare Worker opcional); endpoints
+- A API publicada está em `api/v2-worker.js`. Veja as rotas
   e exemplos em [API v2](docs/api-v2.md).
 - Para download das 17 tabelas preliminares de metadados:
   [CSV consolidado](dados/v2-referencia/catalogo.csv) e [manifesto de fontes](dados/v2-referencia/indice.json).
@@ -117,9 +119,7 @@ participantes e resultados sem chave de ligação (LGPD).
 `src/enem_v2/booklet.py` inventaria os PDFs oficiais e extrai rascunhos
 textuais, alternativas, imagens/recortes e posições. O vínculo só é proposto
 quando o vetor inteiro de gabarito corresponde a um único conjunto ordenado
-de itens. A auditoria na nuvem exporta referências e indicadores, sem
-redistribuir automaticamente obras de terceiros. O recorte, texto literal e
-separação texto-base/comando exigem revisão editorial e de direitos de uso.
+de itens. A etapa de publicação em `scripts/publicar_questoes.py` admite blocos com pelo menos 40 respostas da fonte e 39 concordâncias, exige um vetor vencedor único de IDs e confere o gabarito de cada item publicado. Valida também o código de prova e a posição contra os dados oficiais. A prévia, o texto normalizado e a imagem do recorte ficam em `dados/v2-conteudo/publicados` no ramo de conteúdo. Os recortes e a separação entre texto-base, comando e alternativas exigem revisão antes de aplicar a prova.
 
 ```bash
 PYTHONPATH=src python -m enem_v2.booklet --anos 2023 2025 --saida output/cadernos --piloto --rascunhos output/rascunhos
@@ -157,7 +157,7 @@ gabarito; o modelo de respostas possui somente cabeçalho. O dashboard de
 turma ainda não foi implementado e não recebe dados de alunos.
 
 A rotina `ENEM v2 - Portal do professor` testa o site e gera um artefato
-estático para hospedagem. A etapa opcional de publicação usa GitHub Pages quando habilitado nas configurações do repositório. O portal público acima usa o mesmo build testado (commit f1f11bd07558c4e69f4989f13ce583231b46bf95).
+estático para hospedagem. A etapa opcional de publicação usa GitHub Pages quando habilitado nas configurações do repositório. O portal público usa esses arquivos em conjunto com a API e o servidor MCP.
 
 
 #### Busca temática e textual

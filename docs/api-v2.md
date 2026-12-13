@@ -1,5 +1,7 @@
 # API v2 · integração de questões e estatísticas
 
+[Guia da API pública e do servidor MCP](../INTEGRACAO.md) · [Executar um exemplo](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/integrar#api)
+
 A base validada pode ser consumida sem servidor intermediário, diretamente
 dos JSONs versionados em GitHub:
 
@@ -11,17 +13,18 @@ Base: `https://raw.githubusercontent.com/rizomaeducacao/ENEM/refs/heads/data/mic
 - `/{ano}/{area}/{id}.json`: item completo, parâmetros, contagens, posições e curvas.
 - `/{ano}/itens.csv` e `/{ano}/curvas.csv.gz`: arquivos em massa.
 
-O código de API dinâmica opcional em `api/v2-worker.js` oferece:
+As rotas abaixo estão publicadas em [Banco ENEM](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/indice).
 
 | Rota | Parâmetros |
 |---|---|
 | GET /v2/indice | — |
+| GET /v2/cobertura | textos e recortes por edição |
 | GET /v2/edicao | ano |
-| GET /v2/questoes | ano; area opcional; habilidade, co_item, acerto_min/max, pagina, limite |
+| GET /v2/questoes | ano, area opcional, q, com_conteudo, habilidade, co_item, acerto_min/max, pagina, limite |
 | GET /v2/questao | ano, area, id (ou co_item sem variantes ambíguas) |
 | GET /v2/curva | ano, area, id, faixa 1/5/10/25/50; nota opcional |
 | GET /v2/cadernos | ano opcional (2009–2026); PDFs oficiais e gabaritos |
-| GET /v2/conteudo | ano, area, id; páginas e recortes de referência quando conferidos |
+| GET /v2/conteudo | ano, area, id. Retorna o conteúdo disponível e suas fontes |
 | GET /v2/referencia | ano opcional (metadados preliminares, não estatísticas validadas) |
 
 Exemplo para uma questão: `/v2/curva?ano=2023&area=CH&id=141142&faixa=1&nota=729`.
@@ -34,9 +37,7 @@ das frequências observadas.
 
 O [inventário de PDFs](../dados/v2-cadernos/indice.json) tem 485 cadernos e 341 gabaritos, com 350 itens dos cadernos azuis regulares de 2023/2025 já vinculados à posição oficial (sem republicar as obras presentes neles).
 
-O Worker ainda precisa de deploy para ter URL própria; o endereço estático
-funciona assim que a edição estiver preservada no repositório. Não alterar
-a API legada antes de revisar a compatibilidade.
+A [cobertura atual de textos e recortes](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/cobertura) inclui outras edições além do piloto.
 
 ## Testar portal localmente
 
