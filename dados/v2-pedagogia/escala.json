@@ -1,6 +1,11 @@
 {
   "schema": 2,
   "metodo": "minmax_proficiencias_inep_2023_e_quintis_b",
+  "referencia_proficiencias": {
+    "ano": 2023,
+    "fonte": "https://download.inep.gov.br/enem/resultados/2023/apresentacao_resultados.pdf#page=7",
+    "descricao": "Mínima e máxima observadas dos participantes por área; referência fixa para todas as edições."
+  },
   "anos_validados": [
     2009,
     2010,
@@ -8,6 +13,13 @@
     2012,
     2013,
     2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
     2022,
     2023,
     2024
@@ -34,7 +46,7 @@
   "areas": {
     "CH": {
       "min": 289.9,
-      "max": 823,
+      "max": 823.0,
       "n": 1699,
       "quintis": [
         536.833,
@@ -55,7 +67,7 @@
       ]
     },
     "LC": {
-      "min": 287,
+      "min": 287.0,
       "max": 820.8,
       "n": 1931,
       "quintis": [
@@ -77,10 +89,5 @@
       ]
     }
   },
-  "nota": "Escala 0–10 interpola b entre as proficiências mínima e máxima de participantes do ENEM 2023, por área; valores fora do intervalo são limitados a 0 ou 10. Níveis usam quintis dos parâmetros dos itens.",
-  "referencia_proficiencias": {
-    "ano": 2023,
-    "fonte": "https://download.inep.gov.br/enem/resultados/2023/apresentacao_resultados.pdf#page=7",
-    "descricao": "Mínima e máxima observadas dos participantes por área; referência fixa para todas as edições."
-  }
+  "nota": "Escala pedagógica de 0 a 10 por área, usando as proficiências mínima e máxima observadas entre participantes do ENEM 2023 em cada área, com valores externos limitados a 0 ou 10. As categorias qualitativas usam quintis de b da mesma área. Não é uma escala oficial de notas, nem percentual de acertos."
 }
