@@ -27,6 +27,7 @@
   <button data-tab="itens" aria-pressed="true">Questões</button>
   <button data-tab="dominio" aria-pressed="false">Descritores</button>
   <button data-tab="habilidades" aria-pressed="false">Habilidades</button>
+  <button data-tab="bncc" aria-pressed="false">BNCC</button>
   <button data-tab="tri" aria-pressed="false">Proficiência</button>
   <button data-tab="historico" aria-pressed="false">Histórico</button>
  </nav>
@@ -68,7 +69,7 @@
      <label>Gabarito ou CSV<textarea id="gabarito-texto" rows="4" spellcheck="false" placeholder="A B C D E"></textarea></label>
      <div class="acoes"><button class="primary" id="confirmar-gabarito">Conferir questões</button><button id="modelo-prova">Baixar modelo de prova</button></div>
      <details class="prompt-box"><summary>Como importar habilidades na planilha?</summary>
-     <p>Na coluna opcional <b>habilidades</b>, use códigos separados por uma barra vertical. Em <b>MAPA|LEITURA:apoio</b>, a interpretação de mapas é central e a leitura serve de apoio. Você também pode preencher as fichas depois da correção.</p>
+     <p>Na coluna opcional <b>habilidades</b>, use códigos separados por uma barra vertical. Em <b>MAPA|LEITURA:apoio</b>, a interpretação de mapas é central e a leitura serve de apoio. Para associar habilidades da BNCC, use a coluna opcional <b>bncc</b> com um ou mais códigos separados por |. Você também pode preencher as fichas depois da correção.</p>
      <p>MAPA, GRAFICO, LEITURA, VOCAB, TABELA, IMAGEM, COMANDO, FONTES, INFERENCIA, CAUSA, ESCALA, TEMPO, PROPORCAO, CALCULO.</p>
     </details>
     <details class="prompt-box"><summary>Preparar uma prova com IA</summary><p>Envie a prova e o gabarito a uma IA de sua preferência, junto com o prompt. Cole aqui o CSV retornado.</p><pre id="prompt-prova"></pre><button class="copy-btn" id="copiar-prova">Copiar prompt</button><span role="status" id="copiado-prova"></span></details>

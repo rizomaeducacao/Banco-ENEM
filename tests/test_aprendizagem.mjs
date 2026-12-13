@@ -294,3 +294,95 @@ test("a distribuição condicional usa apenas erros A–E com cobertura e gabari
  dados.proficiencia.serie[25]=Array.from({length:41},(_,i)=>[25*i,200,10,5,5,9,900]);
  assert.equal(projetarAlternativas(sim,alvo,dados),null)
 });
+
+import {DADOS_BNCC} from "../site/v2/bncc-dados.js";
+import {validarBNCC,vincularBNCC} from "../site/v2/descritores.js";
+import {filtrarBNCC,resultadosBNCC} from "../site/v2/bncc.js";
+import {interpretarPedido,candidatas,classificar} from "../site/v2/sugestoes.js";
+import {prepararDitado} from "../site/v2/ditado.js";
+import {hashWord} from "../site/v2/search.js";
+
+test("catálogo de EF, EM e Computação, busca por texto, código ou ano",()=>{
+ assert.equal(DADOS_BNCC.size,1617);
+ for(const h of filtrarBNCC())assert.ok(h.texto&&h.nome&&h.pagina>0&&/^(EF|EM)/.test(h.codigo));
+ assert.equal(filtrarBNCC("ef 07 ge 01")[0].codigo,"EF07GE01");
+ assert.equal(filtrarBNCC("estereotipos","7","GE").some(h=>h.codigo==="EF07GE01"),true);
+ assert.equal(filtrarBNCC("EF07GE01","8").length,0);
+ assert.equal(filtrarBNCC("EM13CO01","EM","CO").length,1);
+ assert.equal(filtrarBNCC("EM13CHS101","EF").length,0);
+ assert.ok(filtrarBNCC("mapas","EM","CHS").some(h=>h.codigo==="EM13CHS103"));
+ assert.throws(()=>validarBNCC(["EF07GE999"]));assert.throws(()=>validarBNCC("EM13CHS101"));
+ assert.deepEqual(validarBNCC(["em13chs101","EM13CHS101"]),["EM13CHS101"])
+});
+test("vínculos da BNCC preservam sinais e percorrem proposta, arquivo, mapa e apuração",()=>{
+ const p=prova(["A","B","A",""]),codigos=["EM13CHS101","EF07GE01"];
+ for(const x of p.itens)x.ficha=vincularBNCC(x.ficha,codigos);
+ p.itens[2].ficha.ativo=false;
+ assert.equal(p.itens[0].ficha.habilidade.codigo,"MT.H09");
+ assert.deepEqual(p.itens[0].ficha.alternativas.A.sinais,[1,0]);
+ assert.deepEqual(validarProposta(p.itens[0].ficha).bncc,codigos);
+ const itens=validarItens(p.itens);
+ assert.deepEqual(itens[0].ficha.bncc,codigos);
+ const m=mapaProva(itens.map((x,i)=>({question:q(i+1),ficha:x.ficha})),{},{});
+ assert.equal(m.secoes.find(t=>t.tipo==="bncc").mapeadas,3);
+ assert.equal(linhasMapa(m).find(l=>l[1]==="EF07GE01")[5],"Q01, Q02, Q04");
+ const g=resultadosBNCC(p,desempenho(p))[0];
+ assert.equal(g.itens.length,3);assert.equal(g.validas,2);assert.equal(g.acertos,1);
+ assert.throws(()=>validarProposta({...itens[0].ficha,bncc:["EM13CHS999"]}));
+ assert.ok(!validarProposta(vincularBNCC(itens[0].ficha,[])).bncc?.length)
+});
+test("BNCC em planilhas próprias, sem inventar pesos ou hipóteses",async()=>{
+ const itens=await montarItens(lerGabarito("ordem;gabarito;bncc\n1;B;EF07GE01|EM13CHS101\n2;C;"),Promise.resolve());
+ assert.deepEqual(validarItens(itens)[0].ficha.bncc,["EF07GE01","EM13CHS101"]);
+ assert.deepEqual(itens[0].ficha.alternativas.A.sinais_habilidades,[]);
+ assert.throws(()=>lerGabarito("ordem;gabarito;bncc\n1;B;EM13ABC90"),/Linha 2/);
+ assert.equal(itens[0].ficha.principal,null)
+});
+test("pedido oral ou escrito identifica área, edição, dificuldade e código e aceita ajuste",()=>{
+ const p=interpretarPedido("Quero cinco questões fáceis do ENEM de 2023, de Geografia, sobre migrações e urbanização para o 2º ano do ensino médio.");
+ assert.deepEqual(p.areas,["CH"]);assert.deepEqual(p.edicoes,[2023]);assert.equal(p.nivel,"leve");
+ assert.equal(p.quantidade,5);assert.equal(p.eixos.length,2);
+ const x=interpretarPedido("Duas questões de matemática para o ensino médio");
+ assert.equal(x.nivel,"");assert.equal(x.quantidade,2);assert.deepEqual(x.areas,["MT"]);
+ assert.equal(interpretarPedido("EM13CHS999").erros.length,1);
+ const y=interpretarPedido("EM13CHS106 e ef07ge01",{area:"CN",nivel:"alto"});
+ assert.deepEqual(y.areas,["CN"]);assert.equal(y.objetivos.length,2);assert.equal(y.nivel,"alto")
+});
+test("sugestões excluem anuladas, duplicatas, itens sem conteúdo e já usados",()=>{
+ const p=interpretarPedido("urbanização"),itens=Array.from({length:7},(_,i)=>({...q(i+1),hasContent:true}));
+ itens[1].anulado_ou_abandonado=true;itens[2].hasContent=false;itens[3].gabarito=null;
+ itens[4].co_item=1;itens[5].publicado={tokens:[hashWord("urbanizacao")]};
+ assert.deepEqual(candidatas(itens,p,{ja:[itens[0]]}).map(x=>x.id),["6","7"]);
+ const filtradas=classificar(itens.slice(5),p,{taxonomia:{}});
+ assert.deepEqual(filtradas.map(x=>x.q.id),["6"]);
+ assert.equal(classificar(itens.slice(5),interpretarPedido("zxxyqq"),{taxonomia:{}}).length,0);
+ const bn=interpretarPedido("EM13MAT101");
+ const porBNCC=classificar(itens.slice(5),bn,{taxonomia:{},vinculos:q=>q.id==="7"?["EM13MAT101"]:[]});
+ assert.deepEqual(porBNCC[0].confirmado,["EM13MAT101"]);
+ assert.deepEqual(classificar(itens.slice(5),p,{taxonomia:{},semantica:new Map([["2023/MT/7",.8]])}).length,2)
+});
+test("ditado preserva o que já foi digitado e lida com erro, cancelamento e falta de suporte",()=>{
+ const campo={value:"Quero",maxLength:2400},botao={setAttribute(){}},estado={};
+ let ultima,n=0;
+ class Motor{
+  start(){ultima=this}
+  stop(){this.onend()}
+  abort(){this.onend()}
+ }
+ const doc=globalThis.document,win=globalThis.window;
+ try{
+  globalThis.document=globalThis.window={addEventListener(){}};
+  const fim=prepararDitado(campo,botao,estado,()=>n++,Motor);
+  assert.equal(ultima,undefined);botao.onclick();assert.equal(ultima.lang,"pt-BR");
+  ultima.onresult({results:[[{transcript:"mapa"}]]});
+  ultima.onresult({results:[[{transcript:"mapas"}],[{transcript:"e gráficos"}]]});
+  assert.equal(campo.value,"Quero mapas e gráficos");assert.equal(n,2);
+  botao.onclick();assert.equal(campo.readOnly,false);
+  botao.onclick();ultima.onerror({error:"not-allowed"});assert.match(estado.textContent,/negado/);
+  botao.onclick();fim();ultima.onresult({results:[[{transcript:"ignorar"}]]});assert.equal(n,2);
+  prepararDitado(campo,botao,estado,()=>{},null);assert.equal(botao.hidden,true)
+ }finally{
+  if(doc)globalThis.document=doc;else delete globalThis.document;
+  if(win)globalThis.window=win;else delete globalThis.window
+ }
+});

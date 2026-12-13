@@ -1,6 +1,8 @@
+import {iniciarPlanejador} from "./planejar.js";
+import {identidadeSugestao} from "./sugestoes.js";
 import {iniciarNavegacao,atualizarTrocaBanco} from "./navegacao.js";
 import {mapaProva,renderMapa,resumoQuestao,linhasMapa} from "./exam-map.js";
-import {carregarFichas,fichaLocal,PREFIXO_FICHA} from "./descritores.js";
+import {carregarFichas,fichaLocal,salvarFichas,vincularBNCC,PREFIXO_FICHA} from "./descritores.js";
 import {exibirFicha,editarFicha,editarLote} from "./editor-ficha.js";
 import {showParameters} from './tri.js';
 import {bindExamCurves} from './exam-curves.js';
@@ -41,7 +43,7 @@ function mostrarPaginaProva(){
  filters.open=false;
  document.querySelector(".shell").hidden=true;paginaProva.hidden=false;
  document.title="Minha prova · Banco ENEM";
- renderCart();examCurves.open();$("prova-titulo").focus({preventScroll:true})
+ renderCart();examCurves.open();planejador.aoVoltar();$("prova-titulo").focus({preventScroll:true})
 }
 function showExam(){
  if(!emProva()){
@@ -52,10 +54,10 @@ function showExam(){
 }
 function voltarBanco(voltar=true){
  if(paginaProva.hidden)return;
- paginaProva.hidden=true;document.querySelector(".shell").hidden=false;document.title=tituloBanco;
+ planejador.suspender();paginaProva.hidden=true;document.querySelector(".shell").hidden=false;document.title=tituloBanco;
  if(emProva()){
   if(voltar&&history.state?.banco)history.back();
-  else{const u=new URL(location.href);u.searchParams.delete("tela");history.replaceState(null,"",u)}
+  else{const u=new URL(location.href);u.searchParams.delete("tela");u.searchParams.delete("planejar");history.replaceState(null,"",u)}
  }
  $("jump-exam").focus({preventScroll:true})
 }
@@ -206,7 +208,7 @@ function applyFilters(){
   if($("only-validated").checked&&qualityStatus(q)!==FULL)return false;
   if($("hide-canceled").checked&&q.anulado_ou_abandonado)return false;
   if(searchMode==="ai"&&aiScores){const score=aiScores.get(key(q));if(score==null||score<=.045)return false;scores.set(key(q),score)}
-  if(query){const score=searchScore(q,query,taxonomy,overrides[key(q)]||(q.publicado?{texto_base:q.publicado.inicio}:null),skillText(q,pedagogy.matrix));if(!score)return false;scores.set(key(q),score)}
+  if(query){const score=/^E[FM]\d{2}[A-Z]{2,3}\d{2,3}$/i.test(query)?(fichaLocal(q).bncc?.includes(query.toUpperCase())?200:0):searchScore(q,query,taxonomy,overrides[key(q)]||(q.publicado?{texto_base:q.publicado.inicio}:null),skillText(q,pedagogy.matrix));if(!score)return false;scores.set(key(q),score)}
   return true
  });
  const sort=$("sort-bank").value,b=q=>difficulty(q,pedagogy.scale)?.score,byNumber=(a,c)=>c.ano-a.ano||(a.printed??Number(a.co_item||1e9))-(c.printed??Number(c.co_item||1e9))||Number(a.publicado?.modo==="facsimile")-Number(c.publicado?.modo==="facsimile");
@@ -637,8 +639,34 @@ async function exportData(type){
   set("data-status","Arquivo gerado. As colunas de estatísticas não publicadas permanecem vazias.");toast("Dados exportados.")
  }catch(e){set("data-status","Não foi possível exportar: "+String(e.message||e))}
 }
+const planejador=iniciarPlanejador({
+ dados:()=>({ja:cart,taxonomia:taxonomy,matriz:pedagogy.matrix,escala:pedagogy.scale,local:overrides,contextual:!!aiInfo.lite}),
+ hydrate,imagem:examImage,adicionar:(selecionadas,codigos)=>{
+  const usadas=new Set(cart.flatMap(q=>[key(q),identidadeSugestao(q)])),novas=[],fichas={};
+  for(const q of selecionadas){
+   const id=identidadeSugestao(q);
+   if(usadas.has(id)||usadas.has(key(q)))continue;
+   usadas.add(id);usadas.add(key(q));novas.push(q);
+   if(codigos.length){
+    const f=fichaLocal(q);fichas[f.chave]=vincularBNCC(f,[...(f.bncc||[]),...codigos])
+   }
+  }
+  if(!novas.length)throw Error("Essas questões já estão na prova. Atualize a busca.");
+  if(novas.length+cart.length>500)throw Error("Selecione menos questões. O painel aceita até 500 por prova.");
+  if(codigos.length)salvarFichas(fichas);
+  cart.push(...novas.map(compactQ));persist();renderCart();renderList();
+  if(current){
+   renderAddButton(current.question);
+   if(fichas[key(current.question)])exibirFicha($("view-descritores"),current.question,current.content,skillText(current.question,pedagogy.matrix))
+  }
+  examCurves.open();
+  toast(novas.length+(novas.length===1?" questão adicionada à prova":" questões adicionadas à prova"));
+  hydrateCart()
+ }
+});
+$("menu-planejar").onclick=()=>{showExam();planejador.abrir()};
 async function init(){
- restore();overrides=await readOverrides();$("exam-title").value=settings.title;renderCart();set("bank-status","Carregando acervo…");if(emProva())mostrarPaginaProva();
+ restore();overrides=await readOverrides();$("exam-title").value=settings.title;renderCart();set("bank-status","Carregando acervo…");if(emProva()){mostrarPaginaProva();if(new URLSearchParams(location.search).get("planejar")==="1")planejador.abrir()}
  try{[overview,taxonomy,pedagogy,aiInfo]=await Promise.all([getOverview(),getTaxonomy(),getPedagogy(),semanticAvailable(),carregarFichas()]);$("ai-engine").querySelector('option[value="neural"]').disabled=!aiInfo.neural;if(!aiInfo.neural)$("ai-engine").querySelector('option[value="neural"]').textContent="Neural E5 / índice indisponível";$("ai-engine").querySelector('option[value="lite"]').disabled=!aiInfo.lite;if(!aiInfo.lite&&aiInfo.neural)$("ai-engine").value="neural";renderCart();set("edition-progress",overview.available.length+"/17 edições com microdados / "+overview.partial.length+(overview.partial.length===1?" parcial / ":" parciais / ")+fmt(overview.published??overview.content.reduce((a,b)=>a+b.n_itens,0))+(overview.published?" itens publicados":" vínculos de origem"));
   if(!overview.years.length)throw Error("Nenhuma edição disponível");
   $("year").replaceChildren(new Option("Todas as edições","all"),...overview.years.map(y=>new Option(overview.official.some(e=>e.ano===y)?"ENEM "+y:y+(overview.partial.some(e=>e.ano===y)?" · Parcial":" · Referência"),String(y))));
@@ -669,10 +697,10 @@ for(const b of document.querySelectorAll("[data-mobile]"))b.onclick=()=>mobile(b
 $("jump-exam").onclick=showExam;
 $("close-exam").onclick=()=>voltarBanco();
 $("browse-bank").onclick=$("more-items").onclick=()=>mobile("bank");
-$("lote-habilidades").onclick=()=>editarLote(plano.linhas,()=>{
- renderCart();abrirMapa("habilidades");
+for(const grupo of ["habilidades","bncc"])$("lote-"+grupo).onclick=()=>editarLote(plano.linhas,()=>{
+ renderCart();abrirMapa(grupo);
  if(current)exibirFicha($("view-descritores"),current.question,current.content,skillText(current.question,pedagogy.matrix))
-});
+},grupo==="bncc");
 $("baixar-mapa").onclick=()=>saveFile(tsv(linhasMapa(plano)),"mapa-da-prova.tsv","text/tab-separated-values;charset=utf-8");
 $("close-filters").onclick=()=>{filters.open=false;filters.querySelector("summary").focus()};
 $("ai-close").onclick=()=>{$("ai-search-panel").hidden=true;if(!aiEmbed&&!aiBusy)setSearchMode("word");$("mode-ai").focus()};

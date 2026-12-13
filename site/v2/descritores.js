@@ -1,3 +1,4 @@
+import {DADOS_BNCC} from "./bncc-dados.js";
 // Um peso por alternativa e dimensão pedagógica. Zero é sempre abstenção.
 export const OPCOES=[..."ABCDE"];
 export const chaveItem=q=>[q.ano,q.area,q.id].join("/");
@@ -38,6 +39,23 @@ export function validarHabilidades(lista){
   codigos.add(codigo);return {codigo,texto,exigencia:d.exigencia}
  })
 }
+export function validarBNCC(codigos){
+ if(!Array.isArray(codigos))throw Error("Informe uma lista de códigos da BNCC.");
+ const lista=Array.from(codigos,c=>{
+  const codigo=typeof c==="string"?c.trim().toUpperCase():"";
+  if(!DADOS_BNCC.has(codigo))throw Error("Código da BNCC não encontrado. Confira "+(codigo.slice(0,32)||"a lista")+".");
+  return codigo
+ });
+ return [...new Set(lista)]
+}
+// O vínculo curricular não altera os sinais da ficha nem a matriz do ENEM.
+export function vincularBNCC(f,codigos){
+ const alternativas=Object.fromEntries(OPCOES.map(l=>{
+  const a=f.alternativas[l];
+  return [l,{...a,sinais_habilidades:a.sinais_habilidades||[]}]
+ }));
+ return {...f,versao:2,origem:"local",habilidades:f.habilidades||[],bncc:validarBNCC(codigos),alternativas}
+}
 export function conferirTermos(vocab,ficha){
  for(const [tipo,lista] of [["D",listaDescritores(ficha)],["H",ficha.habilidades||[]]]){
   for(const d of lista){
@@ -62,7 +80,8 @@ function validarCamposFicha(p,aceitarPropria){
  if(!principal&&secundarios.length)throw Error("Comece pelo descritor principal.");
  const codigos=listaDescritores({principal,secundarios}).map(d=>d.codigo);
  if(new Set(codigos).size!==codigos.length)throw Error("Use códigos diferentes para os descritores da questão.");
- const v2=p.versao===2;
+ const v2=p.versao===2,bncc=validarBNCC(p.bncc===undefined?[]:p.bncc);
+ if(!v2&&bncc.length)throw Error("Use uma ficha de versão 2 para vincular a BNCC.");
  if(!v2&&(p.habilidades?.length||OPCOES.some(l=>p.alternativas?.[l]?.sinais_habilidades?.length)))throw Error("Use a versão 2 para salvar habilidades.");
  const habilidades=v2?validarHabilidades(p.habilidades):[];
  const alternativas=Object.fromEntries(OPCOES.map(l=>{
@@ -71,7 +90,7 @@ function validarCamposFicha(p,aceitarPropria){
   if(v2)a.sinais_habilidades=sinaisValidos(alt.sinais_habilidades,habilidades.length,2,l);
   return [l,a]
  }));
- return {versao:p.versao,chave:p.chave,gabarito:p.gabarito,principal,secundarios,...(v2?{habilidades}:{}),tarefa:campoFicha(p.tarefa,300),verificar:campoFicha(p.verificar,240),alternativas}
+ return {versao:p.versao,chave:p.chave,gabarito:p.gabarito,principal,secundarios,...(v2?{habilidades}:{}),...(bncc.length?{bncc}:{}),tarefa:campoFicha(p.tarefa,300),verificar:campoFicha(p.verificar,240),alternativas}
 }
 export function validarCatalogo(fichas){
  if(!fichas||typeof fichas!=="object"||Array.isArray(fichas))throw Error("Catálogo inválido.");

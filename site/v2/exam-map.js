@@ -1,3 +1,4 @@
+import {DADOS_BNCC} from "./bncc-dados.js";
 import {AREAS} from "./data.js";
 import {listaDescritores} from "./descritores.js";
 import {difficulty} from "./pedagogy.js";
@@ -5,6 +6,7 @@ import {disciplineLabels,topicLabels} from "./search.js";
 
 export const gruposProva={
  matriz:{titulo:"Matriz do ENEM",nota:"Habilidade oficial por área. Confira o texto e a posição de cada questão."},
+ bncc:{titulo:"Habilidades da BNCC",nota:"Vínculos escolhidos pelo professor. Uma questão pode trabalhar apenas parte da habilidade."},
  conteudos:{titulo:"Conteúdos",nota:"Assuntos sugeridos pelo banco. Confira a classificação antes de usar."},
  habilidades:{titulo:"Habilidades necessárias",nota:"Habilidades centrais e de apoio que você selecionou nas fichas."},
  descritores:{titulo:"Descritores",nota:"Descritores principais e secundários registrados nas fichas."},
@@ -37,6 +39,7 @@ export function mapaProva(itens,taxonomia,escala){
   }
   adicionar("areas",q.area,AREAS[q.area]);
   if(f.habilidade)adicionar("matriz",f.habilidade.codigo,f.habilidade.texto||"Texto da matriz indisponível");
+  for(const codigo of f.bncc||[])adicionar("bncc",codigo,DADOS_BNCC.get(codigo).texto);
   for(const x of temas)adicionar("conteudos",x.id,x.label);
   for(const nome of disciplinas)adicionar("disciplinas","",nome);
   for(const h of f.habilidades||[])adicionar("habilidades",h.codigo,h.texto,h.exigencia);
@@ -77,7 +80,7 @@ function barra(n,total){
  faixa.setAttribute("aria-hidden","true");valor.style.width=(total?100*n/total:0)+"%";faixa.append(valor);return faixa
 }
 function tituloGrupo(tipo,g){
- if(["matriz","descritores","areas"].includes(tipo))return g.codigo+" · "+g.nome;
+ if(["matriz","bncc","descritores","areas"].includes(tipo))return g.codigo+" · "+g.nome;
  return g.nome
 }
 export function resumoQuestao(linha,botao){
@@ -90,6 +93,7 @@ export function resumoQuestao(linha,botao){
  if(!f.ativo)tags.append(el("span","Excluída dos indicadores","nota-inativa"));
  else{
   if(f.habilidade)tags.append(el("span",f.habilidade.codigo,"tag-matriz"));
+  for(const codigo of f.bncc||[]){const t=el("span",codigo,"tag-bncc");t.title=DADOS_BNCC.get(codigo).texto;tags.append(t)}
   for(const h of f.habilidades||[])tags.append(el("span",h.texto+(h.exigencia==="apoio"?" · apoio":""),"tag-habilidade"));
   for(const [j,x] of listaDescritores(f).entries())tags.append(el("span",x.codigo+" · "+x.texto+(j?" (secundário)":""),"tag-descritor"))
  }
@@ -104,7 +108,7 @@ export function resumoQuestao(linha,botao){
 export function renderMapa(mapa,{abrirMapa,ir,editar}){
  const resumo=document.getElementById("mapa-resumo"),lista=document.getElementById("mapa-lista");
  const atalhos=document.getElementById("mapa-atalhos");atalhos.replaceChildren();
- document.getElementById("lote-habilidades").disabled=!mapa.ativas;
+ for(const id of ["lote-habilidades","lote-bncc"])document.getElementById(id).disabled=!mapa.ativas;
  resumo.replaceChildren();lista.replaceChildren();resumo.hidden=!mapa.total;
  if(!mapa.total)return;
  const topo=el("div",null,"mapa-topo");
@@ -119,7 +123,7 @@ export function renderMapa(mapa,{abrirMapa,ir,editar}){
    const bloco=acao(null,"mapa-resumo-linha",()=>abrirMapa(s.tipo));
    const nome=el("span"),cobertura=el("span",s.mapeadas+"/"+mapa.ativas,"mapa-contador");
    nome.append(el("strong",s.titulo),cobertura);bloco.append(nome,barra(s.mapeadas,mapa.ativas));
-   const amostra=s.grupos.slice(0,3).map(g=>(s.tipo==="matriz"||s.tipo==="descritores"?g.codigo:g.nome)+" ("+g.n+")");
+   const amostra=s.grupos.slice(0,3).map(g=>(s.tipo==="bncc"||s.tipo==="matriz"||s.tipo==="descritores"?g.codigo:g.nome)+" ("+g.n+")");
    bloco.append(el("small",amostra.join(" · ")+(s.grupos.length>3?" e mais "+(s.grupos.length-3):"")||"Sem mapeamento"));resumo.append(bloco)
   }
   const sec=el("section",null,"mapa-secao");sec.id="mapa-"+s.tipo;sec.tabIndex=-1;
@@ -148,7 +152,7 @@ export function renderMapa(mapa,{abrirMapa,ir,editar}){
    expandir.setAttribute("aria-expanded","false");sec.append(expandir)
   }
   if(s.faltam.length){
-   const editavel=["habilidades","descritores"].includes(s.tipo);
+   const editavel=["habilidades","descritores","bncc"].includes(s.tipo);
    const falta=el("details",null,"mapa-falta");falta.open=!s.mapeadas&&editavel;
    falta.append(el("summary",qtd(s.faltam.length)+" sem mapeamento"));
    if(editavel)falta.append(el("p","Selecione uma questão para preencher a ficha.","nota-mapa"));

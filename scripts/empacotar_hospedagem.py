@@ -65,7 +65,7 @@ def build(assets,out,portal,static_api,node_api):
         node=temp/"node"
         node.mkdir()
         prepare_assets(assets,node/"public",portal,node_api)
-        for rel in ("api/v2-worker.js","site/v2/tri.js","site/v2/pedagogy.js","site/v2/descritores.js"):
+        for rel in ("api/v2-worker.js","site/v2/tri.js","site/v2/pedagogy.js","site/v2/descritores.js","site/v2/bncc-dados.js"):
             p=node/rel;p.parent.mkdir(parents=True,exist_ok=True);copyfile(ROOT/rel,p)
         for rel in ("api/package.json","site/v2/package.json"):
             (node/rel).write_text('{"type":"module"}\n')

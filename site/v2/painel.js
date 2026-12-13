@@ -1,3 +1,4 @@
+import {listarBNCC,resultadosBNCC} from "./bncc.js";
 import {itemProprio} from "./prova-propria.js";
 import {urlPortal} from "./navegacao.js";
 import {OPCOES,listaDescritores} from "./descritores.js";
@@ -50,6 +51,7 @@ function questoes(box,p,r,id,acoes){
   sum.append(node("span",numero(i),"num"),item,barra(k,n,k===0&&aluno?"sem":""),node("b",estado,aluno&&n&&!k?"erro":""),node("span","+","mais"));
   const corpo=node("div",null,"conteudo");
   if(f.habilidade?.texto)corpo.append(node("p",f.habilidade.codigo+" · "+f.habilidade.texto));
+  listarBNCC(corpo,f.bncc);
   if(f.habilidades?.length){
    const hs=node("div",null,"f-chips");
    for(const h of f.habilidades)hs.append(node("span",h.texto+" · "+(h.exigencia==="apoio"?"Apoio":"Central"),"f-tag"));
@@ -146,7 +148,7 @@ function evolucao(t,g,etapas,serie){
  t.append(detalhe)
 }
 function listarFichas(box,p,acoes,habilidades,expandir){
- const itemMapeado=q=>habilidades?q.ficha.habilidades?.length:q.ficha.principal;
+ const itemMapeado=q=>habilidades==="bncc"?q.ficha.bncc?.length:habilidades?q.ficha.habilidades?.length:q.ficha.principal;
  const ativos=p.itens.filter(q=>q.ficha.ativo),mapeados=ativos.filter(itemMapeado).length;
  if(!ativos.length)return;
  const menu=node("details",null,"mapear");
@@ -155,7 +157,7 @@ function listarFichas(box,p,acoes,habilidades,expandir){
  const lista=node("div",null,"mapa-fichas");
  p.itens.forEach((q,i)=>{
   if(!q.ficha.ativo)return;
-  const linha=node("div"),tit=node("div"),f=q.ficha,txt=habilidades?f.habilidades?.map(h=>h.texto).join(" · "):listaDescritores(f).map(x=>x.codigo).join(" · ");
+  const linha=node("div"),tit=node("div"),f=q.ficha,txt=habilidades==="bncc"?f.bncc?.join(" · "):habilidades?f.habilidades?.map(h=>h.texto).join(" · "):listaDescritores(f).map(x=>x.codigo).join(" · ");
   tit.append(node("strong","Q"+numero(i)+" · "+(q.tema||rotulo(q))),node("small",txt||"A preencher"));
   linha.append(tit);
   if(acoes.editar){
@@ -244,6 +246,7 @@ function historico(box,provas,p,id,abrir){
 export function renderizar(provas,p,id,aba,select,abrir,acoes={}){
  const box=document.getElementById("painel"),r=desempenho(p,id);box.replaceChildren();resumo(p,r,id);
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===aba)));
+ if(aba==="bncc")curriculo(box,p,r,id,acoes);
  if(aba==="itens")questoes(box,p,r,id,acoes);
  if(aba==="dominio"||aba==="habilidades")dominio(box,p,provas.slice(0,provas.indexOf(p)+1),id,aba==="habilidades",acoes);
  if(aba==="tri"){
@@ -335,4 +338,31 @@ function alternativasSimuladas(alvo,sim){
   }catch{relato.textContent="Não foi possível consultar as frequências agora. Tente novamente.";btn.disabled=false}
  };
  secao.append(btn,relato);return secao
+}
+
+function curriculo(box,p,r,id,acoes){
+ const grupos=resultadosBNCC(p,r);
+ heading(box,"Habilidades da BNCC",p.nome+" · "+(id?"Estudante "+id:"Turma inteira")+". A taxa de acerto considera apenas respostas válidas nesta avaliação. Uma questão pode trabalhar parte de uma habilidade e aparecer em mais de um grupo.");
+ if(!grupos.length){
+  const aviso=node("div",null,"empty");
+  aviso.append(node("h3","Nenhuma questão vinculada à BNCC"),node("p",acoes.editar?"Abra uma ficha abaixo e procure a habilidade por código, ano ou palavras do texto.":"Para fazer vínculos, crie uma avaliação ou explore as fichas fictícias."));
+  if(acoes.exemplo){const b=node("button","Explorar exemplo fictício","copy-btn");b.onclick=acoes.exemplo;aviso.append(b)}
+  box.append(aviso)
+ }
+ listarFichas(box,p,acoes,"bncc",!grupos.length);
+ for(const g of grupos){
+  const linha=node("section",null,"bn-resultado"),t=node("div"),res=node("div"),det=node("details");
+  t.append(node("b",g.codigo),node("p",g.texto));
+  det.append(node("summary",g.itens.length+(g.itens.length===1?" questão vinculada":" questões vinculadas")));
+  for(const x of g.itens){
+   const q=p.itens[x.i],item=node("div",null,"bn-item");
+   item.append(node("span","Q"+numero(x.i)+" · "+(q.tema||rotulo(q))+" · "+x.acertos+" de "+x.validas+" válidas"));
+   if(acoes.editar){const b=node("button","Editar ficha","link");b.onclick=()=>acoes.editar(x.i);item.append(b)}
+   else if(!itemProprio(q))item.append(linkItem(q,"Enunciado"));
+   det.append(item)
+  }
+  t.append(det);res.append(node("strong",pc(g.acertos,g.validas)),barra(g.acertos,g.validas),
+   node("small",g.validas?g.acertos+" acertos em "+g.validas+" respostas válidas":"Sem respostas válidas"));
+  linha.append(t,res);box.append(linha)
+ }
 }

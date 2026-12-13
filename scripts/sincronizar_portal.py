@@ -17,6 +17,7 @@ def montar(destino):
     tri = (CLIENT / 'tri.js').read_text().split('export function showParameters')[0]
     matriz = (CLIENT / 'pedagogy.js').read_text()
     fichas = (CLIENT / 'descritores.js').read_text().split('export function fichaLocal')[0]
+    fichas = fichas.replace('import {DADOS_BNCC} from "./bncc-dados.js";', (CLIENT / 'bncc-dados.js').read_text())
     api = (ROOT / 'api' / 'v2-worker.js').read_text().splitlines()
     server = '\n'.join(l for l in api if not l.startswith(('import ', 'export default api;')))
     router = """export default {async fetch(request,env,ctx){

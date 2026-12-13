@@ -1,6 +1,7 @@
+import {escolherBNCC,listarBNCC} from "./bncc.js";
 import {urlPortal} from "./navegacao.js";
 import {incluirHabilidades,niveis,rotuloPeso,leituraAlternativa,sugerirHabilidades} from "./habilidades.js";
-import {HABILIDADES_BASE,MAX_HABILIDADES,validarHabilidades,validarFichaDaProva,OPCOES,fichaLocal,listaDescritores,validarProposta,linkProposta,minhasFichas,salvarFichas,vocabulario,PREFIXO_FICHA,validarCatalogo} from "./descritores.js";
+import {vincularBNCC,HABILIDADES_BASE,MAX_HABILIDADES,validarHabilidades,validarFichaDaProva,OPCOES,fichaLocal,listaDescritores,validarProposta,linkProposta,minhasFichas,salvarFichas,vocabulario,PREFIXO_FICHA,validarCatalogo} from "./descritores.js";
 import {saveFile} from "./export.js";
 
 const el=(t,v,c)=>{const x=document.createElement(t);if(v!=null)x.textContent=v;if(c)x.className=c;return x};
@@ -77,7 +78,16 @@ export function editarFicha(f,c,refresh,config={}){
    extras.set(h.codigo,h.texto);cod.value=nome.value="";propria.open=false
   }catch(e){status.textContent=e.message}
  }));
- body.append(habilidades,el("h3","Descritores"));
+ let codigos=[...(f.bncc||[])];
+ const curricular=el("section",null,"bn-campo"),selecionados=el("div");
+ const escolher=botao("Vincular BNCC",()=>escolherBNCC(codigos,lista=>{codigos=lista;atualizarBNCC()}));
+ function atualizarBNCC(){
+  selecionados.replaceChildren();listarBNCC(selecionados,codigos);
+  escolher.textContent=codigos.length?"Editar vínculos da BNCC":"Vincular BNCC"
+ }
+ atualizarBNCC();
+ curricular.append(el("h3","Habilidades da BNCC"),el("p","Vincule os objetivos que a questão ajuda a avaliar. A matriz do ENEM e os pesos das alternativas permanecem separados.","muted"),selecionados,escolher);
+ body.append(curricular,habilidades,el("h3","Descritores"));
  const tarefa=input(body,"O que a questão pede",f.tarefa,300,2);
  body.append(area,add,el("h3","Evidências por alternativa"),el("p","Uma mesma resposta pode sugerir que o estudante compreendeu uma parte e teve dificuldade em outra. Se a escolha não permite concluir, deixe sem evidência.","muted"));
  const ajuda=el("details",null,"f-propria");
@@ -153,11 +163,11 @@ export function editarFicha(f,c,refresh,config={}){
    const habilidades=selecionadas.map(x=>({...x.h,exigencia:x.papel.value}));
    const alternativas=Object.fromEntries(OPCOES.map(l=>[l,{hipotese:opcoes[l].hipotese.value,sinais:vazia?[]:linhas.map(x=>x.sinais[l].valor()),sinais_habilidades:selecionadas.map(x=>x.sinais[l].valor())}]));
    const validar=avaliacao?validarFichaDaProva:validarProposta;
-   const p=validar({...f,versao:2,habilidades,principal:defs[0]||null,secundarios:defs.slice(1),tarefa:tarefa.value,verificar:verificar.value,alternativas});
-   const vazio=!p.principal&&!p.habilidades.length&&!p.tarefa&&!p.verificar&&!Object.values(p.alternativas).some(a=>a.hipotese);
+   const p=validar({...f,versao:2,bncc:codigos,habilidades,principal:defs[0]||null,secundarios:defs.slice(1),tarefa:tarefa.value,verificar:verificar.value,alternativas});
+   const vazio=!p.bncc?.length&&!p.principal&&!p.habilidades.length&&!p.tarefa&&!p.verificar&&!Object.values(p.alternativas).some(a=>a.hipotese);
    if(avaliacao)config.salvar({...p,ativo:f.ativo,habilidade:f.habilidade,origem:vazio?"pendente":"local"});
    else{
-    if(vazio)throw Error("Preencha ao menos um campo para salvar.");
+    if(vazio&&!f.bncc?.length)throw Error("Preencha ao menos um campo para salvar.");
     salvarFichas({[p.chave]:p})
    }
    d.close();refresh()
@@ -170,6 +180,18 @@ export function exibirFicha(box,q,c,skill){
  const top=el("div",null,"f-top"),btn=botao(f.origem==="pendente"?"Preencher ficha":"Editar ficha",()=>editarFicha(f,c,refresh),"btn primary");btn.id="f-editar";
  top.append(el("span",({local:"Versão local",revisada:"Revisada",pendente:"A preencher"})[f.origem],"f-etiqueta"),btn);box.append(top);
  if(f.habilidade)box.append(el("h4","Matriz ENEM · "+f.habilidade.codigo),el("p",f.habilidade.texto||"Sem texto disponível."));
+ const alterar=()=>escolherBNCC(f.bncc,lista=>{
+  if(!lista.length&&!f.bncc?.length)return;
+  salvarFichas({[f.chave]:vincularBNCC(f,lista)});refresh()
+ },{titulo:"Vincular à BNCC",acao:"Salvar vínculos",aviso:"Marque o que esta questão permite avaliar. Os vínculos ficam neste navegador e podem ser revistos na ficha."});
+ const ancoragem=document.getElementById("bncc-item");
+ if(ancoragem){
+  const vinculo=botao(f.bncc?.length?"Editar BNCC":"Vincular BNCC",alterar,"bn-atalho");
+  ancoragem.replaceChildren(vinculo);listarBNCC(ancoragem,f.bncc)
+ }
+ box.append(el("h3","Habilidades da BNCC"));
+ listarBNCC(box,f.bncc);
+ box.append(botao(f.bncc?.length?"Editar vínculos":"Vincular BNCC",alterar));
  box.append(el("h3","Habilidades necessárias"));
  if(!f.habilidades?.length)box.append(el("p","Selecione habilidades como leitura de mapas, gráficos ou textos na ficha da questão.","muted"));
  else{
@@ -204,8 +226,8 @@ export function exibirFicha(box,q,c,skill){
  box.append(actions,el("p","Você pode usar a edição local na sua prova. Para integrar uma revisão ao acervo público, confirme a proposta no GitHub.","muted"),l)
 }
 
-export function editarLote(linhas,refresh){
- const {d,body,footer,status}=modal("Adicionar habilidade em lote");
+export function editarLote(linhas,refresh,modoBNCC=false){
+ const {d,body,footer,status}=modal(modoBNCC?"Vincular BNCC em lote":"Adicionar habilidade em lote");
  const opcoes=new Map(HABILIDADES_BASE.map(h=>[h.codigo,h.texto]));
  try{for(const [k,v] of vocabulario(true))opcoes.set(k,v)}catch{}
  const campos=el("div",null,"lote-campos"),label=el("label","Habilidade"),papel=el("label","Papel na questão"),lista=el("select"),nivel=el("select");
@@ -213,7 +235,14 @@ export function editarLote(linhas,refresh){
  for(const [k,v] of opcoes)lista.add(new Option(v,k));
  nivel.add(new Option("Central","central"));nivel.add(new Option("De apoio","apoio"));
  label.append(lista);papel.append(nivel);campos.append(label,papel);
- body.append(el("p","Adicione a mesma habilidade às questões selecionadas. Os pesos de A a E começam neutros. As marcações que já existem serão preservadas.","muted"),campos);
+ let bncc=[];
+ if(modoBNCC){
+  const links=el("div");
+  body.append(el("p","Escolha as habilidades e marque as questões correspondentes. Os vínculos anteriores serão preservados.","muted"),
+   botao("Escolher habilidades da BNCC",()=>escolherBNCC(bncc,codigos=>{
+    bncc=codigos;links.replaceChildren();listarBNCC(links,bncc);lista.onchange()
+   }),"btn quiet bn-lote"),links)
+ }else body.append(el("p","Adicione a mesma habilidade às questões selecionadas. Os pesos de A a E começam neutros. As marcações que já existem serão preservadas.","muted"),campos);
  const marcar=botao("Selecionar todas",()=>{
   const m=checks.filter(x=>!x.input.disabled),ativo=m.every(x=>x.input.checked);
   for(const {input} of m)input.checked=!ativo;atualizar()
@@ -230,9 +259,9 @@ export function editarLote(linhas,refresh){
  }
  const aplicar=botao("Salvar neste navegador",()=>{
   try{
-   if(!lista.value)throw Error("Selecione uma habilidade.");
+   if(modoBNCC?!bncc.length:!lista.value)throw Error("Selecione uma habilidade.");
    const novas={},h={codigo:lista.value,texto:opcoes.get(lista.value),exigencia:nivel.value};
-   for(const {linha,input} of checks)if(input.checked&&!input.disabled)novas[linha.f.chave]=incluirHabilidades(linha.f,[h]);
+   for(const {linha,input} of checks)if(input.checked&&!input.disabled)novas[linha.f.chave]=modoBNCC?vincularBNCC(linha.f,[...(linha.f.bncc||[]),...bncc]):incluirHabilidades(linha.f,[h]);
    if(!Object.keys(novas).length)throw Error("Selecione ao menos uma questão.");
    salvarFichas(novas);d.close();refresh()
   }catch(e){status.textContent=e.message}
@@ -245,9 +274,9 @@ export function editarLote(linhas,refresh){
  }
  lista.onchange=()=>{
   for(const {linha,input,aviso,sugestoes} of checks){
-   const existe=linha.f.habilidades?.some(x=>x.codigo===lista.value);
-   input.checked=false;input.disabled=!lista.value||!!existe;
-   aviso.textContent=existe?"Já incluída":sugestoes.includes(lista.value)?"Palavra relacionada no enunciado. Confira se a habilidade é necessária.":""
+   const existe=modoBNCC?bncc.length>0&&bncc.every(c=>linha.f.bncc?.includes(c)):linha.f.habilidades?.some(x=>x.codigo===lista.value);
+   input.checked=false;input.disabled=(modoBNCC?!bncc.length:!lista.value)||!!existe;
+   aviso.textContent=existe?"Já incluída":modoBNCC?(linha.f.bncc||[]).join(" · "):sugestoes.includes(lista.value)?"Palavra relacionada no enunciado. Confira se a habilidade é necessária.":""
   }
   atualizar()
  };

@@ -9,7 +9,7 @@ import {saveFile} from "./export.js";
 
 const $=id=>document.getElementById(id),KEY="enem-aprendizagem-1",CAT=carregarFichas();
 const simulado=laboratorio(),demo=[...simulado,...demonstracao()],params=new URLSearchParams(location.search);
-const tabInicial=["habilidades","dominio","tri","historico"].includes(params.get("aba"))?params.get("aba"):"itens";
+const tabInicial=["habilidades","bncc","dominio","tri","historico"].includes(params.get("aba"))?params.get("aba"):"itens";
 let banco=[],provas=demo,atual=params.get("exemplo")==="1"?simulado.at(-1):demo.at(-1),aba=tabInicial,persistir=false,copiaLocal=null;
 let itens=[],modoManual=false,edicao=null,semCopia=false,operacao=0,iaDados=null;
 window.addEventListener("beforeunload",event=>{
@@ -190,7 +190,7 @@ $("confirmar-gabarito").onclick=async()=>{
  }catch(e){if(token===operacao){$("erro").textContent=e.message;$("status-prova").textContent="Confira o arquivo e corrija o que for necessário."}}
  finally{btn.disabled=false}
 };
-$("modelo-prova").onclick=()=>saveFile("ordem;gabarito;ano;area;id;tema;habilidades\n1;B;;;;Urbanização;MAPA|LEITURA:apoio\n2;D;;;;Clima;GRAFICO\n","modelo-prova.csv","text/csv;charset=utf-8");
+$("modelo-prova").onclick=()=>saveFile("ordem;gabarito;ano;area;id;tema;habilidades;bncc\n1;B;;;;Urbanização;MAPA|LEITURA:apoio;\n2;D;;;;Clima;GRAFICO;\n","modelo-prova.csv","text/csv;charset=utf-8");
 function previa(){
  if(!itens.length||modoManual)return;
  const p=$("previa-respostas"),v=$("texto").value.trim();

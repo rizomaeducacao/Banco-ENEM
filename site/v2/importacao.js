@@ -1,8 +1,9 @@
+import {resultadosBNCC} from "./bncc.js";
 import {incluirHabilidades} from "./habilidades.js";
 import {tabela,normaliza} from "./planilhas.js";
 import {itemProprio,criarItemProprio} from "./prova-propria.js";
 import {skillText} from "./pedagogy.js";
-import {OPCOES,questaoParaProva,validarProposta,HABILIDADES_BASE,validarHabilidades} from "./descritores.js";
+import {validarBNCC,vincularBNCC,OPCOES,questaoParaProva,validarProposta,HABILIDADES_BASE,validarHabilidades} from "./descritores.js";
 import {cabecalho,desempenho,perfilAprendizagem,estimativas} from "./apuracao.js";
 import {loadYear,getPedagogy,FULL,PARTIAL,qualityStatus} from "./data.js";
 
@@ -23,7 +24,7 @@ export function lerGabarito(s){
  const [head,...rows]=tabela(s),keys=head.map(normaliza);
  const col=(...names)=>keys.findIndex(x=>names.includes(x));
  const ord=col("ordem","questao","numero","q"),gab=col("gabarito","correta","respostacorreta"),ano=col("ano"),area=col("area"),id=col("id","coitem","item"),tema=col("tema","titulo","assunto"),anulada=col("anulada");
- const habilidades=col("habilidades","habilidadesnecessarias"),fichaJson=col("fichajson");
+ const habilidades=col("habilidades","habilidadesnecessarias"),fichaJson=col("fichajson"),bn=col("bncc","habilidadesbncc","codigosbncc");
  if(gab<0)throw Error("A planilha de prova precisa de uma coluna gabarito. Use ordem,gabarito ou o modelo.");
  return ordenar(rows.map((r,i)=>{
   const ref=[ano,area,id].map(j=>r[j]||"");
@@ -40,7 +41,9 @@ export function lerGabarito(s){
    if(!h||resto.length)throw Error("Confira a habilidade "+codigo+" na linha "+(i+2)+". Use códigos da lista ou crie uma habilidade na ficha.");
    return {...h,exigencia:papel.toLowerCase()}
   })):[];
-  return {ficha,extras,ordem:ord<0?i+1:Number(r[ord]),gabarito:g,ano:ref[0]?Number(ref[0]):null,area:ref[1].toUpperCase(),id:ref[2],tema:r[tema]||""}
+  let bncc=[];
+  if(r[bn])try{bncc=validarBNCC(r[bn].split(/[|,;\s]+/))}catch(e){throw Error("Linha "+(i+2)+". "+e.message)}
+  return {ficha,extras,bncc,ordem:ord<0?i+1:Number(r[ord]),gabarito:g,ano:ref[0]?Number(ref[0]):null,area:ref[1].toUpperCase(),id:ref[2],tema:r[tema]||""}
  }))
 }
 function ordenar(rows){
@@ -54,6 +57,7 @@ function incorporarFicha(item,r){
   if(f.chave!==r.ficha.chave||f.gabarito!==r.ficha.gabarito)throw Error("A ficha não corresponde ao item ou gabarito de Q"+r.ordem+".");
   f={...f,...r.ficha,origem:"local"}
  }
+ if(r.bncc?.length)f=vincularBNCC(f,[...(f.bncc||[]),...r.bncc]);
  if(!r.extras?.length)return {...item,ficha:f};
  return {...item,ficha:incluirHabilidades(f,r.extras)}
 }
@@ -113,13 +117,14 @@ export function dadosAnalise(provas,p,id=""){
  const faixas=[0,0,0,0,0],semValidas={n:0};
  if(!id)for(const aluno of p.alunos){const rr=desempenho(p,aluno.id);if(rr.total)faixas[Math.min(4,Math.floor(5*rr.acertos/rr.total))]++;else semValidas.n++}
  return {versao:1,escopo:id?"estudante sem identificação":"turma",estudantes:r.alunos,resumo:{acertos:r.acertos,validas:r.total,brancos:r.brancos,multiplas:r.multiplas,excluidas:r.excluidas},
-  questoes:p.itens.map((q,i)=>({ordem:i+1,referencia_enem:itemProprio(q)?null:q.chave,tema:itemProprio(q)?q.tema||null:null,habilidade:q.ficha.habilidade,habilidades_necessarias:q.ficha.habilidades||[],codigos_descritores:[q.ficha.principal,...q.ficha.secundarios].filter(Boolean).map(d=>d.codigo),gabarito:q.ficha.gabarito,ativa:q.ficha.ativo,tri:q.tri,acertos:r.itens[i].k,validas:r.itens[i].n,marcacoes:r.itens[i].counts})),
+  questoes:p.itens.map((q,i)=>({ordem:i+1,referencia_enem:itemProprio(q)?null:q.chave,tema:itemProprio(q)?q.tema||null:null,habilidade:q.ficha.habilidade,bncc:q.ficha.bncc||[],habilidades_necessarias:q.ficha.habilidades||[],codigos_descritores:[q.ficha.principal,...q.ficha.secundarios].filter(Boolean).map(d=>d.codigo),gabarito:q.ficha.gabarito,ativa:q.ficha.ativo,tri:q.tri,acertos:r.itens[i].k,validas:r.itens[i].n,marcacoes:r.itens[i].counts})),
   descritores:perfil.descritores.map(sintetizar),
+  resultados_bncc:resultadosBNCC(p,r).map(g=>({...g,itens:g.itens.map(x=>({ordem:x.i+1,acertos:x.acertos,validas:x.validas}))})),
   habilidades:perfil.habilidades.map(g=>({...sintetizar(g),central:g.central,apoio:g.apoio})),
   distribuicao_de_acertos:id?null:{faixas_percentuais:["0–<20","20–<40","40–<60","60–<80","80–100"],estudantes:faixas,sem_respostas_validas:semValidas.n},
   historico:hist,
   perfil:id?estimativas(p,id):null}
 }
 export function promptAnalise(demo=false){
- return `Atue como assistente pedagógico. Analise o JSON de resultados do Banco ENEM que vou anexar${demo?" (dados fictícios de demonstração)":""}. Crie um dashboard responsivo em HTML ou no formato interativo disponível, com indicadores de acertos, respostas válidas, brancos, múltiplas e itens excluídos; barras A–E por questão, destaque do gabarito, questões com menor taxa de acerto, distribuição dos percentuais de acerto dos estudantes quando disponível e sugestões concretas de retomada. Calcule taxas de acerto como acertos/validas, mostre denominadores e não transforme ausência de respostas em erro. Use o histórico para comparação descritiva, observando diferenças entre provas. Analise descritores e habilidades separadamente. Mostre pesos favoráveis e contrários, questões distintas e o índice informado. Índice nulo significa evidência insuficiente. Uma habilidade exigida é contexto. Não atribua automaticamente o erro ou o acerto a ela. Há sobreposição entre habilidades, então não some os grupos. Comente mudanças de faixa ao retirar um item como sinal de fragilidade. Use a certeza declarada apenas para propor perguntas de verificação. Se houver estimativa de proficiência, preserve a faixa de incerteza; não converta acertos em nota oficial do ENEM. Use referências e habilidades existentes e, se necessário, peça a prova original sem identificação pessoal para analisar os distratores; não invente aprendizagens, hipóteses ou explicações de alternativas a partir da letra marcada. Não identifique nem classifique estudantes. Finalize com prioridades de ensino, perguntas de verificação e uma proposta de reavaliação. Preserve todos os totais do arquivo.`
+ return `Atue como assistente pedagógico. Analise o JSON de resultados do Banco ENEM que vou anexar${demo?" (dados fictícios de demonstração)":""}. Crie um dashboard responsivo em HTML ou no formato interativo disponível, com indicadores de acertos, respostas válidas, brancos, múltiplas e itens excluídos; barras A–E por questão, destaque do gabarito, questões com menor taxa de acerto, distribuição dos percentuais de acerto dos estudantes quando disponível e sugestões concretas de retomada. Calcule taxas de acerto como acertos/validas, mostre denominadores e não transforme ausência de respostas em erro. Use o histórico para comparação descritiva, observando diferenças entre provas. Analise descritores e habilidades separadamente. Para a BNCC, mostre os acertos nos itens vinculados, sem inferir domínio integral de uma habilidade a partir de uma questão. Mostre pesos favoráveis e contrários, questões distintas e o índice informado. Índice nulo significa evidência insuficiente. Uma habilidade exigida é contexto. Não atribua automaticamente o erro ou o acerto a ela. Há sobreposição entre habilidades, então não some os grupos. Comente mudanças de faixa ao retirar um item como sinal de fragilidade. Use a certeza declarada apenas para propor perguntas de verificação. Se houver estimativa de proficiência, preserve a faixa de incerteza; não converta acertos em nota oficial do ENEM. Use referências e habilidades existentes e, se necessário, peça a prova original sem identificação pessoal para analisar os distratores; não invente aprendizagens, hipóteses ou explicações de alternativas a partir da letra marcada. Não identifique nem classifique estudantes. Finalize com prioridades de ensino, perguntas de verificação e uma proposta de reavaliação. Preserve todos os totais do arquivo.`
 }

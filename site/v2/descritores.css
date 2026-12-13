@@ -92,3 +92,41 @@ html[data-layout=internacional] :is(.f-chip,.f-tag,.ed-ficha .quiet){border-radi
  .ed-ficha .dialog-head h2{font-size:1.1rem!important}
  .ed-ficha .f-acoes{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 }
+
+/* Vínculos curriculares */
+.bn-vinculo{font-size:.94rem;border-top:1px solid var(--line);margin:6px 0;line-height:1.5;overflow-wrap:anywhere}
+.bn-vinculo summary{padding:8px 0;cursor:pointer}
+.bn-vinculo summary b,.bn-item .link{color:var(--accent)}
+.bn-vinculo summary span{font-size:.86rem;font-weight:470;margin-left:9px}
+.bn-campo{margin:15px 0}
+.bn-atalho,.bn-remover{font:inherit;font-size:.875rem;font-weight:650;border:1px solid var(--line);background:var(--sheet,#fff);color:var(--accent);cursor:pointer;padding:8px 12px;border-radius:var(--radius,6px)}
+#bncc-item{margin-top:12px}
+.bn-atalho:hover,.bn-remover:hover{border-color:currentColor}
+.bn-dialog .bn-filtros{display:grid;grid-template-columns:1.45fr .85fr 1fr;gap:10px}
+.bn-dialog .bn-filtros :is(select,input){height:44px;min-width:0;text-overflow:ellipsis}
+.bn-dialog .bn-marcas{display:flex;flex-wrap:wrap;gap:7px;margin-block:10px}
+.bn-dialog .bn-total{margin:10px 0;color:var(--muted,var(--grey));font-size:.91rem}
+.bn-dialog .bn-lista label{display:flex;align-items:flex-start;gap:14px;margin:0;line-height:1.45;font-size:.97rem;cursor:pointer;font-weight:425;padding:15px 12px;border-top:1px solid var(--line)}
+.bn-dialog .bn-lista label:where(:hover,:focus-within,:has(:checked)){background:var(--purple-wash,#eff1ff)}
+.bn-dialog .bn-lista label input{width:20px;height:20px;flex:none;appearance:auto;accent-color:var(--accent);margin:2px 0;cursor:pointer}
+.bn-lista b{color:var(--accent);font-size:.95rem}
+.bn-lista small{margin-left:10px;font-size:.86rem;color:var(--muted,var(--grey))}
+.bn-lista label span span{display:block;margin-top:5px}
+.bn-dialog .bn-fonte{display:block;margin:16px 0 0;font-size:.83rem}
+.bn-fonte a{text-decoration:underline;color:var(--accent)}
+.bn-dialog .bn-mais[hidden]{display:none}
+.bn-dialog .f-acoes span{margin-right:auto}
+.bn-resultado{display:grid;grid-template-columns:1fr minmax(174px,26%);gap:32px;align-items:center;line-height:1.5;padding:22px 0;border-top:1px solid var(--line)}
+.bn-resultado :is(b,summary){color:var(--blue)}
+.bn-resultado p{margin:6px 0 9px}
+.bn-resultado strong{font-size:1.75rem}
+.bn-resultado .barra{margin:6px 0}
+.bn-item{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:10px 0;font-size:.92rem}
+@media(max-width:720px){
+ .bn-dialog .bn-filtros{grid-template-columns:1fr 1fr;gap:0 8px}
+ .bn-dialog .bn-filtros label:first-child{grid-column:1/-1}
+ .bn-dialog .bn-filtros label{margin-top:4px}
+ .bn-dialog .bn-lista label{padding:12px 4px;gap:10px}
+ .bn-dialog .bn-lista small,.bn-vinculo summary span{display:block;margin:3px 0}
+ .bn-resultado{grid-template-columns:minmax(0,1fr);gap:6px}
+}
