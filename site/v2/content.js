@@ -42,6 +42,21 @@ export function contentReady(c){
  if(c.modo==="facsimile")return Boolean(c.facsimile?.data);
  return Boolean((c.texto_base?.trim()||c.comando?.trim()||c.imagens?.length)&&LETTERS.every(l=>c.alternativas?.[l]?.trim()||c.altImages?.[l]?.length))
 }
+// Some structured sources append a second copy of all five choices to
+// the prompt. Keep the source untouched unless the entire suffix matches
+// in order and the first answer starts at an explicit list marker.
+function withoutRepeatedChoices(c){
+ const text=c.comando||"",choices=LETTERS.map(l=>c.alternativas?.[l]?.trim());
+ if(!choices.every(Boolean))return c;
+ const compact=t=>t.toLocaleLowerCase("pt-BR").normalize("NFC").replace(/[\s•.]+/gu,"");
+ const expected=compact(choices.join(""));
+ if(expected.length<35)return c;
+ for(const match of text.matchAll(/•\s*/gu)){
+  const prefix=text.slice(0,match.index).trimEnd();
+  if(prefix&&compact(text.slice(match.index))===expected)return {...c,comando:prefix}
+ }
+ return c
+}
 export function normalizeEnemDev(doc,ref,q){
  if(Number(doc.year)!==q.ano||Number(doc.index)!==Number(ref.numero_caderno)||(!q.anulado_ou_abandonado&&doc.correctAlternative!==q.gabarito))throw Error("O item da fonte não confere com o gabarito oficial");
  const {base,command,reference}=splitOriginal(doc.context,doc.alternativesIntroduction);
@@ -53,7 +68,7 @@ export function normalizeEnemDev(doc,ref,q){
  const used=new Set([...c.imagens,...Object.values(c.altImages).flat()].map(x=>x.src));
  for(const file of doc.files||[]){const src=imgURL(file,ref);if(src&&!used.has(src)){c.imagens.push({src,alt:"Figura da questão",slot:"base"});used.add(src)}}
  c.status=contentReady(c)?"fonte_estruturada_revisavel":"revisar_conteudo";
- return c
+ return withoutRepeatedChoices(c)
 }
 export function normalizeMaritaca(doc,ref,q){
  if(String(doc.id)!==ref.record_id||(!q.anulado_ou_abandonado&&String(doc.label).toUpperCase()!==q.gabarito))throw Error("Gabarito da fonte não confere");
@@ -61,7 +76,7 @@ export function normalizeMaritaca(doc,ref,q){
  c.referencia=[split.reference,"INEP — ENEM "+q.ano+", questão "+ref.numero_caderno+"."].filter(Boolean).join("\n");c.source={nome:"Maritaca AI / enem",url:ref.source_url,licenca:"Apache-2.0",numero:ref.numero_caderno,ano:q.ano};
  for(let i=0;i<5;i++){const v=doc.alternatives?.[i];c.alternativas[LETTERS[i]]=String(typeof v==="string"?v:v?.text||"").replace(/^\s*[A-E][).:-]\s*/,"")}
  for(const v of doc.figures||[]){const src=imgURL(typeof v==="string"?v:v.url,ref);if(src)c.imagens.push({src,alt:"Figura da questão",slot:"base"})}
- c.status=contentReady(c)?"fonte_estruturada_revisavel":"revisar_conteudo";return c
+ c.status=contentReady(c)?"fonte_estruturada_revisavel":"revisar_conteudo";return withoutRepeatedChoices(c)
 }
 async function fetchSource(ref,q){
  const k=ref.url+"#"+(ref.record_id||"");
@@ -80,7 +95,7 @@ async function fetchSource(ref,q){
 }
 export async function getContent(q,overrides){
  if(overrides?.[q.ano+"/"+q.area+"/"+q.id])return structuredClone(overrides[q.ano+"/"+q.area+"/"+q.id]);
- if(q.conteudo?.status==="publicado"||q.conteudo?.status==="validado"){const c={...emptyContent(),...q.conteudo,status:"validado"};if(contentReady(c))return c}
+ if(q.conteudo?.status==="publicado"||q.conteudo?.status==="validado"){const c={...emptyContent(),...q.conteudo,status:"validado"};if(contentReady(c))return withoutRepeatedChoices(c)}
  const refs=await contentRefs(q);
  for(const r of refs.links){try{return await fetchSource(r,q)}catch(e){}}
  return {...emptyContent(),referencia:"INEP — ENEM "+q.ano+".",source:{nome:"INEP",url:refs.officialPage},status:"pendente",refs};

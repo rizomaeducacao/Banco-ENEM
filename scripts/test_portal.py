@@ -78,6 +78,9 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     print('Busca por assunto, texto sem acento e todas as edições verificada', flush=True)
     query('141350')
     expect(page.locator('#detail-id')).to_have_text('Questão 81')
+    expect(page.locator('#question-body .alternatives li')).to_have_count(5)
+    expect(page.locator('#question-body .prompt')).not_to_contain_text('gestão das ilicitudes')
+    assert page.evaluate('document.documentElement.scrollHeight <= innerHeight')
     expect(page.locator('#skill-code')).to_have_text('H12')
     assert len(page.locator('#skill-text').inner_text())>30
     scale=json.loads(Path('content-fixtures/dados/v2-pedagogia/escala.json').read_text())['areas']['CH']
@@ -132,6 +135,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
         assert '(a)' in xml and 'GABARITO' in xml
     doc_text = txt.read_text(encoding='utf-8')
     assert '(a)' in doc_text and 'GABARITO' in doc_text
+    assert doc_text.lower().count('gestão das ilicitudes') == 1
     assert doc_text.index('questão 54') < doc_text.index('questão 81')
     reader = PdfReader(pdf)
     assert reader.pages
@@ -188,6 +192,10 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     mobile.locator('#detail-add').click()
     mobile.locator('[data-mobile=exam]').click()
     expect(mobile.locator('#ready-count')).to_have_text('1/1 com conteúdo')
+    expect(mobile.locator('#exam-metrics')).not_to_have_attribute('open','')
+    expect(mobile.locator('#exam-list .exam-row-main')).to_be_in_viewport()
+    mobile.locator('#exam-metrics > summary').click()
+    expect(mobile.locator('#diff-hist')).to_be_visible()
     mobile.locator('#open-format').click()
     expect(mobile.locator('#format-dialog')).to_be_visible()
     assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')

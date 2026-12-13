@@ -14,14 +14,27 @@ function icon(id){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"),u=document.createElementNS(svg.namespaceURI,"use");
  svg.setAttribute("class","ic");svg.setAttribute("aria-hidden","true");u.setAttribute("href","#i-"+id);svg.append(u);return svg
 }
-const compact=matchMedia("(max-width: 1080px)"), phone=matchMedia("(max-width: 760px)");
+const compact=matchMedia("(max-width: 1080px)");
 const filters=document.querySelector(".advanced"), drawer=$("exam-drawer");
+function placeBand(tab){
+ const parent=$(compact.matches||tab!=="stats"?"band-home":"band-side");
+ if($("band-summary").parentNode!==parent)parent.append($("band-summary"));
+ if(compact.matches){
+  const dest=tab==="stats"?$("analysis"):$("compact-analysis"),skill=$("skill-detail");
+  if(skill.parentNode!==dest)dest.insertBefore(skill,tab==="stats"?document.querySelector(".technical"):null)
+ }
+}
 function placeMetrics(){
+ placeBand($("detail-content").dataset.tab);
  const block=$("difficulty-block"),skill=$("skill-detail");
- if(compact.matches){$("compact-analysis").append(block,skill)}
+ if(compact.matches){$("compact-analysis").prepend(block)}
  else{$("analysis").insertBefore(block,document.querySelector(".performance"));$("analysis").insertBefore(skill,document.querySelector(".technical"))}
 }
 placeMetrics();compact.addEventListener("change",placeMetrics);
+$("exam-metrics").open=matchMedia("(min-width: 761px) and (min-height: 900px)").matches;
+const smallSearch=matchMedia("(max-width: 1030px)"),fullHint=$("search").placeholder;
+function searchHint(){$("search").placeholder=smallSearch.matches?"Buscar questões":fullHint}
+searchHint();smallSearch.addEventListener("change",searchHint);
 function showExam(){filters.open=false;if(!drawer.open)drawer.showModal()}
 function scrollReader(){ $("reader").scrollTop=0;$("analysis").scrollTop=0;$("detail-panel").scrollTop=0; }
 let pedagogy={matrix:null,scale:null},aiInfo={lite:null,neural:null},searchMode="word",aiEmbed=null,aiScores=null,aiToken=0,aiBusy=false;
@@ -259,7 +272,7 @@ async function openQuestion(q,changeView){
  scrollReader();renderDetail(current);renderList();if(changeView)mobile("detail");
  const e=await hydrate(q);if(token!==currentToken)return;current=e;renderDetail(e);renderList();
 }
-function switchTab(tab){if(tab!==currentTab)scrollReader();currentTab=tab;$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart()}
+function switchTab(tab){if(tab!==currentTab)scrollReader();currentTab=tab;placeBand(tab);$("edit-current").hidden=tab!=="question";$("detail-content").dataset.tab=tab;document.querySelectorAll("[data-detail-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.detailTab===tab);b.setAttribute("aria-pressed",String(b.dataset.detailTab===tab))});for(const t of ["question","stats","source"])$("view-"+t).hidden=t!==tab;if(tab==="stats")renderChart()}
 function renderDetail(e){
  const q=e.question,c=e.content,refs=e.refs;
  set("detail-tag","ENEM "+q.ano+" / "+AREAS[q.area]);set("quality-name",qualityLabel(q));
@@ -271,16 +284,16 @@ function renderDetail(e){
  const meter=$("detail-difficulty-meter");meter.hidden=!d;meter.replaceChildren(...Array.from({length:40},(_,j)=>node("i",null,d&&j<Math.round(d.score*4)?"filled":"")));
  set("detail-scale-note",d?"0–10: referência nas proficiências mínima "+fmt(d.min,1)+" e máxima "+fmt(d.max,1)+" dos participantes de "+AREAS[q.area]+" no ENEM 2023. Os níveis usam quintis de b dos itens."+(d.reference?" Parâmetro de referência, ainda não validado.":"")+(d.clamped?" Valor fora do intervalo de referência, limitado a 0 ou 10.":""):"Dificuldade de 0 a 10 indisponível para este item.");
  set("detail-quality",qualityNote(q));$("detail-content").classList.toggle("partial",qualityStatus(q)!==FULL);$("detail-quality").hidden=!qualityNote(q);
- set("detail-acc",q.percentual_acerto==null?"—":fmt(q.percentual_acerto,1)+"%");set("detail-n",q.total_respondentes!=null?fmt(q.total_respondentes)+" apresentações":"Sem amostra publicada");set("detail-a",fmt(q.tri?.a_discriminacao,3));set("detail-c",pct(q.tri?.c_chute));
+ set("detail-acc",q.percentual_acerto==null?"—":fmt(q.percentual_acerto,1)+"%");set("detail-n",q.total_respondentes!=null?fmt(q.total_respondentes)+" registros":"Sem amostra publicada");set("detail-a",fmt(q.tri?.a_discriminacao,3));set("detail-c",pct(q.tri?.c_chute));
  renderThemes(q);renderAddButton(q);renderContent(e);renderSources(e);renderChart();renderMini(q);switchTab(currentTab)
 }
 function renderThemes(q){
  const el=$("themes-detail"),ts=topicLabels(q,taxonomy),ds=disciplineLabels(q,taxonomy);el.replaceChildren();el.hidden=false;
  if(ds.length)el.append(node("span",ds[0],"theme-detail-label"));
  set("source-topic",ts.length?"Classificação sugerida / "+ds.join(", ")+" / "+ts.map(t=>t.label).join(", "):"Sem assunto identificado nesta edição ou item.");
- for(const t of ts){const b=node("button",t.label,"theme-chip");b.type="button";b.title="Filtrar banco por "+t.label;b.onclick=()=>{
+ for(const t of ts.slice(0,1)){const b=node("button",t.label,"theme-chip");b.type="button";b.title="Filtrar banco por "+t.label;b.onclick=()=>{
   const d=taxonomy.disciplinas[t.disciplina];if(d&&$("area").value!=="all")$("area").value=d.area;
-  $("search").value="";refreshSkills();refreshThemeFilters();$("discipline").value=t.disciplina;refreshThemeFilters();$("topic").value=t.id;applyFilters();mobile("bank");
+  if(searchMode==="ai")setSearchMode("word");$("search").value="";refreshSkills();refreshThemeFilters();$("discipline").value=t.disciplina;refreshThemeFilters();$("topic").value=t.id;applyFilters();mobile("bank");
  };el.append(b)}
  el.hidden=!el.childElementCount;
 }
@@ -292,8 +305,13 @@ function renderContent(e){
  else if(contentReady(c)){
   if(c.modo==="facsimile"){root.append(examImage(c.facsimile));root.append(node("p","Recorte do original; a forma das alternativas é mantida.","muted"))}
   else{
-   if(c.texto_base)root.append(node("p",c.texto_base));
+   if(c.texto_base){
+    const lines=c.texto_base.split(/\n+/);
+    for(const line of lines)if(line.trim())root.append(node("p",line,/^(?:[A-ZÀ-Ú]{2,},|Disponível em|Fonte:)/.test(line)&&/(?:19|20)\d\d|https?:/.test(line)?"source-ref":"context-line"))
+   }
    for(const fig of (c.imagens||[]).filter(x=>x.slot!=="comando"))root.append(examImage(fig));
+   const refs=(c.referencia||"").split(/\n/),bibliography=refs.filter(l=>!l.startsWith("INEP — ENEM"));
+   if(bibliography.length)root.append(node("p",bibliography.join("\n"),"source-ref"));
    if(c.comando){
     const parts=c.comando.split(/\n+/).filter(Boolean);
     for(const [i,line] of parts.entries())root.append(node("p",line,i===parts.length-1?"prompt":/^(?:[A-ZÀ-Ú]{2,},|Disponível em|Fonte:)/.test(line)?"source-ref":"context-line"))
@@ -302,7 +320,8 @@ function renderContent(e){
    const ul=node("ul",null,"alternatives");
    for(const l of LETTERS){const li=node("li",null,q.gabarito===l?"correct":""),body=node("div");li.append(node("span",l,"letter"));if(c.alternativas?.[l])body.append(node("div",c.alternativas[l]));for(const img of c.altImages?.[l]||[])body.append(examImage(img));li.append(body);if(q.gabarito===l){li.append(icon("check"));li.append(node("span","Gabarito","visually-hidden"))}ul.append(li)}root.append(ul)
   }
-  if(c.referencia)root.append(node("p",c.referencia,"source-ref"));
+  const origin=(c.referencia||"").split(/\n/).filter(l=>l.startsWith("INEP — ENEM")).join("\n");
+  if(origin||c.modo==="facsimile"&&c.referencia)root.append(node("p",origin||c.referencia,"source-ref"));
   if(c.status!=="revisado_professor")root.append(node("p","Conteúdo consultado da fonte indicada. Revise a separação do texto-base, comando, fórmulas e figuras antes de aplicar.","muted"));
  }else{
   const box=node("div",null,"pending-box");box.append(node("h3","Conteúdo ainda não vinculado"),node("p","As estatísticas deste item são independentes do texto. Abra a fonte oficial ou edite o conteúdo para incluí-lo na prova."));
@@ -328,9 +347,10 @@ function renderMini(q){
  const width=[25,10,5,50,1].find(w=>q.proficiencia?.serie?.[String(w)]?.length);
  chart.style.display=width?"block":"none";
  button.disabled=!width;
+ set("mini-caption",width?"Faixas de "+width+(width===1?" ponto":" pontos"):"");
  if(!width){legend.append(node("span",current.content?"Sem frequências publicadas para este item.":"Carregando frequências…","muted"));return}
  const rows=q.proficiencia.serie[String(width)].map(r=>band(q,r,width,false)).filter(r=>r.inicio>=150&&r.inicio<1150);
- if(!rows.length){chart.style.display="none";legend.textContent="Sem faixas publicadas neste intervalo.";return}
+ if(!rows.length){button.disabled=true;set("mini-caption","");chart.style.display="none";legend.textContent="Sem faixas publicadas neste intervalo.";return}
  const low=Math.floor(rows[0].inicio/100)*100,high=Math.ceil(rows.at(-1).fim/100)*100;
  const X=n=>33+(n-low)/(high-low)*222,Y=p=>114-p*102;
  for(const n of [0,.25,.5,.75,1]){
@@ -350,7 +370,7 @@ function renderMini(q){
  button.title="Faixas de "+width+" pontos. Abrir estatísticas.";
 }
 function renderChart(){
- if(!current)return;const q=current.question,w=Number($("curve-width").value),note=Number($("curve-note").value),valid=$("curve-den").value==="valid";
+ if(!current)return;const q=current.question,w=Number($("curve-width").value),note=$("curve-note").valueAsNumber,valid=$("curve-den").value==="valid";
  const rows=(q.proficiencia?.serie?.[String(w)]||[]).map(r=>band(q,r,w,valid));
  const X0=45,X1=706,Y0=15,Y1=266,W=X1-X0,H=Y1-Y0;
  const relevant=rows.filter(r=>r.inicio>=200),min=rows.length?Math.min(300,Math.floor((relevant[0]||rows[0]).inicio/50)*50):250,max=rows.length?Math.max(850,Math.ceil((rows.at(-1).fim)/50)*50):1000;
@@ -365,11 +385,12 @@ function renderChart(){
  if($("show-cci").checked&&chance(q,600)!=null){let pts=[];for(let n=min;n<=max;n+=5)pts.push(x(n)+","+y(chance(q,n)));plot.append(svg("polyline",{points:pts.join(" "),fill:"none",stroke:"#242424","stroke-dasharray":"5 5","stroke-width":1.8}))}
  if(Number.isFinite(note)&&note>=min&&note<=max)plot.append(svg("line",{x1:x(note),x2:x(note),y1:Y0,y2:Y1,stroke:"#252525","stroke-dasharray":"3 3"}));
  const legend=$("chart-legend");legend.replaceChildren();if(rows.length)LETTERS.forEach((l,i)=>{const sp=node("span"),mark=node("i");mark.style.background=COLORS[i];sp.append(mark,document.createTextNode(l+(q.gabarito===l?" ✓":"")));legend.append(sp)});if($("show-cci").checked&&chance(q,600)!=null)legend.append(node("span","– – CCI teórica"));
- set("chart-caption",(rows.length?"Clique no gráfico ou digite uma nota. O gráfico exibe a região principal da escala; faixas publicadas fora dela estão disponíveis no JSON e TSV.":"Sem frequências empíricas publicadas. Uma CCI, quando disponível, é apenas teórica.")+" "+qualityNote(q));
+ set("chart-caption",(rows.length?"Clique no gráfico ou digite a proficiência. Os arquivos JSON e TSV incluem também as faixas fora do gráfico.":"Sem frequências empíricas publicadas. Uma CCI, quando disponível, é apenas teórica.")+" "+qualityNote(q));
  const start=Number.isFinite(note)?Math.floor(note/w)*w:null,r=rows.find(v=>v.inicio===start);
- set("band-label",start==null?"Faixa selecionada":"Faixa ["+start+", "+(start+w)+")");set("band-n",r?fmt(r.den)+" no denominador":"Sem dado publicado");
- $("band-grid").replaceChildren(...LETTERS.map((l,i)=>{const b=node("div");b.style.setProperty("--clr",COLORS[i]);b.append(node("span",l+(q.gabarito===l?" ✓":"")),node("strong",r?pct(r.values[i]):"—"),node("small",r?fmt(r.counts[l])+" marcas":"sem dado"));return b}));
- set("band-caption",(r?"Apresentações: "+fmt(r.n)+" / Branco: "+fmt(r.counts.em_branco)+" / Dupla: "+fmt(r.counts.multipla)+". ":"")+(chance(q,note)!=null?"CCI na nota "+fmt(note)+": "+pct(chance(q,note)):""));
+ set("band-label",start==null?"Digite uma proficiência":w===1?"Proficiência "+start:"De "+start+" até menos de "+(start+w));
+ set("band-n",r?fmt(r.den)+(valid?" respostas de A a E":" registros"):"Sem dados na faixa");
+ $("band-grid").replaceChildren(...LETTERS.map((l,i)=>{const b=node("div");b.style.setProperty("--clr",COLORS[i]);b.append(node("span",l+(q.gabarito===l?" ✓":"")),node("strong",r?pct(r.values[i]):"—"),node("small",r?fmt(r.counts[l])+(r.counts[l]===1?" marca":" marcas"):"sem dado"));return b}));
+ set("band-caption",(r?fmt(r.counts.em_branco)+" em branco e "+fmt(r.counts.multipla)+" com mais de uma marcação. ":"")+(Number.isFinite(note)&&$("show-cci").checked&&chance(q,note)!=null?"A CCI prevê "+pct(chance(q,note))+" de acerto em "+fmt(note)+" pontos.":""));
  const overall=$("overall-bars");overall.replaceChildren();for(let i=0;i<5;i++){const row=node("div",null,"overall-row"),bar=node("div"),fill=node("span"),p=q.proporcao_alternativas?.[LETTERS[i]];fill.style.width=p==null?"0":p*100+"%";fill.style.background=COLORS[i];bar.append(fill);row.append(node("b",LETTERS[i]),bar,node("span",pct(p)));overall.append(row)}
 }
 function renderCart(){
@@ -392,8 +413,8 @@ function renderMetrics(items=cartEntries()){
  const eligible=qs.map(q=>({q,d:difficulty(q,pedagogy.scale)})).filter(x=>x.d),areas=new Set(eligible.map(x=>x.q.area));
  const triMean=areas.size===1&&eligible.length?eligible.reduce((sum,x)=>sum+x.d.b,0)/eligible.length:null;
  set("exam-tri-b",fmt(triMean,1));set("exam-tri-area",areas.size===1?AREAS[[...areas][0]]+" / pontos ENEM":areas.size>1?"Áreas diferentes":"");
- set("exam-b-coverage",d.count+" de "+d.total+" itens"+(d.reference?" / "+d.reference+" de referência":""));
- set("exam-scale-note",d.count?"Média das dificuldades normalizadas. Níveis pelo quintil de cada área; não é nota TRI.":"Selecione questões com parâmetro b válido.");
+ set("exam-b-coverage",d.count+" de "+d.total+(d.total===1?" item":" itens")+(d.reference?" / "+d.reference+" de referência":""));
+ set("exam-scale-note",d.count?"Média da escala de 0 a 10. Os níveis usam os quintis de cada área.":"Selecione questões com parâmetro b válido.");
  set("exam-accuracy",m.accuracy==null?"—":fmt(m.accuracy,1)+"%");set("exam-a",fmt(m.aMean,2));set("profile-value",p);set("profile-estimate",m.probability==null?"Sem parâmetros válidos.":pct(m.probability)+" de acerto teórico médio / "+m.probabilityCount+" itens");
  const max=Math.max(1,...d.groups);$("diff-hist").replaceChildren(...d.groups.map((n,i)=>{const el=node("div",null,"hist-col"),bar=node("div");bar.style.setProperty("--clr",LEVELS[i].color);bar.style.height=String(Math.max(2,n/max*36))+"px";el.append(node("b",n),bar,node("span",LEVELS[i].short));return el}));
 }
@@ -414,12 +435,12 @@ function previewBlocks(root,blocks,s){
 }
 function renderFormat(){
  if(!$("format-dialog").open)return;const items=cartEntries(),missing=missingItems(items),ready=items.length-missing.length,recortes=items.filter(e=>e.content?.modo==="facsimile").length,essential=items.some(e=>e.content?.modo==="facsimile"||LETTERS.some(l=>!e.content?.alternativas?.[l]?.trim()&&e.content?.altImages?.[l]?.length));
- set("format-ready",ready+" de "+items.length+" questões com conteúdo"+(missing.length?" / "+missing.length+" pendente(s)":" / Pronta para personalização"));
+ set("format-ready",ready+" de "+items.length+(items.length===1?" questão com conteúdo":" questões com conteúdo")+(missing.length?" / "+missing.length+" pendente(s)":" / Pronta para personalização"));
  $("custom-marker-wrap").hidden=settings.marker!=="custom";set("label-example",LETTERS.map((l,i)=>marker(l,i,settings)).join("   "));set("preview-columns",settings.columns+" coluna"+(settings.columns===2?"s":""));
  const paper=$("document-preview");paper.replaceChildren();paper.style.fontFamily=settings.font+",sans-serif";paper.style.fontSize=settings.fontSize+"pt";paper.style.lineHeight=settings.spacing;const model=documentModel(items,settings);
  previewBlocks(paper,model.header,settings);const body=node("div",null,"paper-body"+(settings.columns===2?" cols-2":""));previewBlocks(body,model.blocks,settings);paper.append(body);if(model.key.length){paper.append(node("div",null,"paper-break"),node("h3","GABARITO"));previewBlocks(paper,model.key,settings)}
  for(const id of ["export-docx","export-pdf","export-txt","copy-prova"])$(id).disabled=missing.length>0||!items.length||(!settings.includeImages&&essential)||(id==="export-txt"&&recortes>0);
- $("export-outline").hidden=!missing.length;set("export-status",missing.length?"Edite ou importe os itens pendentes para exportar uma prova completa.":!settings.includeImages&&essential?"Há questões que dependem de imagens: ative figuras para exportar.":recortes?recortes+" recorte(s) original(is): DOCX/PDF disponíveis; TXT exige texto editável.":"Prévia editável / DOCX mantém parágrafos e figuras.");}
+ $("export-outline").hidden=!missing.length;set("export-status",missing.length?"Edite ou importe os itens pendentes para exportar uma prova completa.":!settings.includeImages&&essential?"Há questões que dependem de imagens: ative figuras para exportar.":recortes?recortes+" recorte(s) original(is): DOCX/PDF disponíveis; TXT exige texto editável.":"O DOCX permite editar o texto e as figuras.");}
 function openFormat(){if(!cart.length)return;fillSettings();$("format-dialog").showModal();renderFormat();hydrateCart()}
 async function exportDoc(type){
  const items=await loadSelected(),missing=missingItems(items);if(missing.length&&type!=="outline"){set("export-status","Há "+missing.length+" questão(ões) sem conteúdo. Complete-as antes de exportar.");return}
