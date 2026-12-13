@@ -2,8 +2,8 @@
   "anos": [
     {
       "ano": 2025,
-      "total": 454,
-      "recortes": 454,
+      "total": 548,
+      "recortes": 548,
       "editaveis": 0
     },
     {
@@ -26,8 +26,8 @@
     },
     {
       "ano": 2021,
-      "total": 315,
-      "recortes": 143,
+      "total": 363,
+      "recortes": 191,
       "editaveis": 172
     },
     {
@@ -56,8 +56,8 @@
     },
     {
       "ano": 2016,
-      "total": 270,
-      "recortes": 90,
+      "total": 364,
+      "recortes": 184,
       "editaveis": 180
     },
     {
@@ -74,8 +74,8 @@
     },
     {
       "ano": 2013,
-      "total": 274,
-      "recortes": 90,
+      "total": 368,
+      "recortes": 184,
       "editaveis": 184
     },
     {
@@ -98,12 +98,12 @@
     },
     {
       "ano": 2009,
-      "total": 43,
-      "recortes": 0,
-      "editaveis": 43
+      "total": 175,
+      "recortes": 1,
+      "editaveis": 174
     }
   ],
-  "total": 5470,
+  "total": 5932,
   "fontes": [
     "INEP",
     "enem.dev / GPL-2.0 / 938c56fbd3b391e03d93316c920a90c3e54842e5",
