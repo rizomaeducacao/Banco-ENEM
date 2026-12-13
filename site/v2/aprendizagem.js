@@ -1,5 +1,5 @@
 import {carregarFichas,questaoParaProva,OPCOES} from "./descritores.js";
-import {cabecalho,lerRespostas,validarItens,validarHistorico,idAvaliacao,desempenho,estimativas,evidencias,remapear} from "./apuracao.js";
+import {cabecalho,lerRespostas,validarItens,validarHistorico,idAvaliacao,desempenho,estimativas,evidencias,remapear,resumoNumerico} from "./apuracao.js";
 import {demonstracao} from "./demonstracao.js";
 import {renderizar,node,numero,dia,rotulo} from "./painel.js";
 import {saveFile} from "./export.js";
@@ -7,7 +7,14 @@ import {saveFile} from "./export.js";
 const $=id=>document.getElementById(id),KEY="enem-aprendizagem-1",CAT=carregarFichas();
 const demo=demonstracao();
 let banco=[],provas=demo,atual=demo.at(-1),aba="itens",persistir=false,copiaLocal=null;
-let itens=[],modoManual=true,edicao=null;
+let itens=[],modoManual=true,edicao=null,semCopia=false;
+window.addEventListener("beforeunload",event=>{
+ if(semCopia){event.preventDefault();event.returnValue=true}
+});
+$("lancar").onclose=()=>{
+ $("linhas").replaceChildren();$("texto").value="";$("grupo").value="";$("nome").value="";
+ $("origem").replaceChildren();edicao=null;itens=[]
+};
 const dizer=s=>$("msg").textContent=s;
 const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 const opcoes=(id,rows,value)=>{$(id).replaceChildren(...rows.map(([name,v])=>new Option(name,v)));$(id).value=value};
@@ -40,7 +47,7 @@ function gravar(novas,guardar,alvo){
   if(!proximo)localStorage.removeItem(KEY);else try{localStorage.setItem(KEY,proximo)}catch{throw Error("Sem espaço para guardar no navegador. Baixe uma cópia e use o modo de sessão.")}
  }
  copiaLocal=proximo;banco=limpas;persistir=proximo!==null;
- atual=banco.find(a=>idAvaliacao(a)===alvo)||banco.at(-1);dizer("");atualizar("")
+ atual=banco.find(a=>idAvaliacao(a)===alvo)||banco.at(-1);semCopia=banco.length>0&&!persistir;dizer("");atualizar("")
 }
 function modo(manual){
  modoManual=manual;$("por-mao").setAttribute("aria-pressed",String(manual));$("por-arquivo").setAttribute("aria-pressed",String(!manual));
@@ -123,10 +130,18 @@ $("salvar").onclick=()=>{
 $("abrir-arquivos").onclick=()=>{
  $("erro-arq").textContent="";
  $("memoria").textContent=banco.length?banco.length+" avaliações · "+(persistir?"Salvas neste navegador.":"Somente nesta sessão."):"A demonstração não faz parte do seu histórico. Importe uma cópia ou lance respostas para começar.";
- for(const key of ["backup","corrigir","recalcular","apagar","limpar","relatorio","extrato"])$(key).disabled=!banco.length;
+ $("sobre-resumo").textContent="Exporta "+($("aluno").value?"o estudante selecionado":"a turma inteira")+" até esta avaliação. Inclui códigos, contagens e índices, sem nomes, IDs de estudantes, hipóteses ou respostas individuais. Mantenha o arquivo privado.";
+ for(const key of ["compacto","backup","corrigir","recalcular","apagar","limpar","relatorio","extrato"])$(key).disabled=!banco.length;
  $("arquivos").showModal()
 };
-$("backup").onclick=()=>saveFile(JSON.stringify({versao:1,avaliacoes:banco}),"historico-"+hoje()+".json","application/json");
+$("backup").onclick=()=>{
+ saveFile(JSON.stringify({versao:1,avaliacoes:banco}),"historico-"+hoje()+".json","application/json");
+ semCopia=false
+};
+$("compacto").onclick=()=>{
+ try{saveFile(JSON.stringify(resumoNumerico(banco,atual,$("aluno").value)),"resumo-numerico.json","application/json")}
+ catch(e){$("erro-arq").textContent=e.message}
+};
 $("recuperar").onclick=()=>$("voltar").click();
 $("voltar").onchange=async()=>{
  try{
@@ -172,4 +187,6 @@ try{
  if(saved){banco=validarHistorico(JSON.parse(saved));persistir=true;copiaLocal=saved;atual=banco.at(-1)}
 }catch{dizer("Não foi possível abrir o histórico local. O arquivo existente foi preservado.")}
 atualizar("");
-if(new URLSearchParams(location.search).get("prova")==="atual")abrir();
+if(new URLSearchParams(location.search).get("prova")==="atual"){
+ history.replaceState(null,"",location.pathname);abrir()
+}

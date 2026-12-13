@@ -19,7 +19,7 @@ function propor(p){
  body.append(el("p","Revise o conteúdo antes de continuar. A proposta será pública com seu usuário do GitHub quando você confirmar a publicação lá. Não inclua dados de estudantes, turmas ou avaliações."));
  const ta=el("textarea");ta.readOnly=true;ta.rows=13;ta.value=link.corpo;ta.setAttribute("aria-label","Conteúdo da proposta");body.append(ta);
  if(link.copiar)body.append(el("p","A proposta é longa. Copie o texto e cole no corpo da nova issue."));
- const a=el("a","Abrir no GitHub ↗","btn primary");a.href=link.url;a.target="_blank";a.rel="noreferrer noopener";
+ const a=el("a","Abrir no GitHub","btn primary");a.href=link.url;a.target="_blank";a.rel="noreferrer noopener";
  footer.append(botao("Copiar proposta",async()=>{try{await navigator.clipboard.writeText(link.corpo);status.textContent="Copiada."}catch{ta.select();status.textContent="Selecione Copiar no seu dispositivo."}}),a)
 }
 function editar(f,c,refresh){
@@ -28,7 +28,12 @@ function editar(f,c,refresh){
  try{termos=vocabulario()}catch{}
  for(const [k,v] of termos)lista.append(new Option(v,k));body.append(lista);
  body.append(el("p",f.chave+" · "+(f.habilidade?.texto||"Sem texto de habilidade na matriz."),"muted"));
- if(c?.comando)body.append(el("p",c.comando));
+ if(c?.texto_base||c?.comando){
+  const base=el("details",null,"f-base");
+  base.append(el("summary","Consultar o enunciado"));
+  for(const v of [c.texto_base,c.comando])if(v)base.append(el("p",v));
+  body.append(base)
+ }
  const tarefa=input(body,"O que a questão pede",f.tarefa,300,2);
  const area=el("div"),linhas=[],opcoes={},add=botao("+ Descritor secundário",()=>linha(null));
  body.append(area,add,el("h3","Evidências por alternativa"),el("p","Para cada descritor, escolha +1 (favorável), 0 (sem evidência) ou −1 (contrária). Um erro pode ser neutro. As hipóteses são opcionais.","muted"));
@@ -91,7 +96,7 @@ export function exibirFicha(box,q,c,skill){
  }
  if(f.verificar)box.append(el("h4","Para verificar"),el("p",f.verificar));
  const actions=el("div",null,"f-acoes");
- if(f.origem==="local")actions.append(botao("Propor revisão pelo GitHub ↗",()=>propor(f),"btn primary"),botao("Descartar edição local",()=>{if(confirm("Voltar à versão pública desta questão?")){localStorage.removeItem(PREFIXO_FICHA+f.chave);refresh()}}));
+ if(f.origem==="local")actions.append(botao("Propor revisão pelo GitHub",()=>propor(f),"btn primary"),botao("Descartar edição local",()=>{if(confirm("Voltar à versão pública desta questão?")){localStorage.removeItem(PREFIXO_FICHA+f.chave);refresh()}}));
  const file=el("input");file.type="file";file.hidden=true;file.accept=".json";file.onchange=async()=>{
   try{
    if(!file.files.length)return;
@@ -100,6 +105,6 @@ export function exibirFicha(box,q,c,skill){
   }catch(e){alert("Arquivo incompatível. "+e.message)}finally{file.value=""}
  };
  actions.append(botao("Baixar minhas fichas",()=>saveFile(JSON.stringify(minhasFichas(),null,2),"minhas-fichas.json","application/json")),botao("Importar fichas",()=>file.click()),file);
- const l=el("a","Abrir painel de aprendizagem →","f-link");l.href="./aprendizagem.html";
+ const l=el("a","Abrir painel de aprendizagem","f-link");l.href="./aprendizagem.html";
  box.append(actions,el("p","Você pode usar a edição local na sua prova. Para integrar uma revisão ao acervo público, confirme a proposta no GitHub.","muted"),l)
 }

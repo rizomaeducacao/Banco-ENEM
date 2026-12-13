@@ -133,3 +133,8 @@ td input,td select{margin:0;padding:7px;min-height:40px}
  .acoes{gap:8px}.acoes button{padding:9px 12px}.corpo{padding-top:5px}
 }
 @media(max-width:360px){.mast nav{gap:9px;font-size:.79rem}.brand{font-size:1.04rem}#abas{flex-wrap:wrap}#abas button{font-size:.76rem}}
+
+.trajetoria{margin-top:12px;font-size:.95rem}
+.trajetoria summary{color:var(--blue);font-weight:600}
+.trajetoria>div{display:flex;justify-content:space-between;gap:12px;padding-block:9px;border-bottom:1px solid var(--line)}
+.trajetoria b{min-width:86px;text-align:right}

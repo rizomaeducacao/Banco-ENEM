@@ -154,3 +154,15 @@ export function estimativas(prova,id){
   return {area,n,pontos:Math.round(500+100*media),inferior:quantil(.05),superior:quantil(.95)}
  })
 }
+
+// Extrato sem texto livre, identificadores de pessoas ou vetores de respostas.
+// O conteúdo continua sendo pedagógico e deve ser mantido em caráter privado.
+export function resumoNumerico(provas,prova,id=""){
+ const indice=provas.indexOf(prova);
+ exigir(indice>=0&&(!id||prova.alunos.some(a=>a.id===id)),"Selecione uma avaliação e um estudante válidos.");
+ const r=desempenho(prova,id),grupos=evidencias(provas.slice(0,indice+1),prova.turma,id);
+ exigir(new Set(grupos.map(g=>g.codigo)).size===grupos.length,"Códigos com mais de uma definição no histórico. Confira os textos antes de exportar só os códigos.");
+ return {versao:1,escopo:id?"individual":"turma",acertos:r.acertos,validas:r.total,
+  colunas:["codigo","favoraveis","contrarias","neutras","itens_distintos","indice_0_10"],
+  descritores:grupos.map(g=>[g.codigo,g.positivos,g.negativos,g.neutros,g.itens,g.indice===null?null:Number(g.indice.toFixed(2))])}
+}

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="./aprendizagem.css"></head><body>
 <header class="mast">
  <a class="brand" href="./"><svg width="35" height="35" viewBox="0 0 48 48" aria-hidden="true"><path fill="#143eef" d="M0 0h24v24H0z"/><circle fill="#ff582e" cx="36" cy="12" r="12"/><path fill="#ffda29" d="M0 24a24 24 0 0 1 24 24H0z"/><path fill="currentColor" d="M24 48 48 24v24z"/></svg>Banco ENEM</a>
- <nav><a href="./internacional.html">Questões ↗</a><button id="abrir-arquivos">Meus dados</button></nav>
+ <nav><a href="./internacional.html">Questões</a><button id="abrir-arquivos">Meus dados</button></nav>
 </header>
 <main>
  <div class="page-head"><h1>Aprendizagem<span>.</span></h1><button id="novo" class="primary"><b>+</b> Lançar respostas</button></div>
@@ -34,11 +34,11 @@
   <p>Estes critérios exploratórios precisam de validação pedagógica. O índice não é probabilidade de domínio e a proficiência não equivale a uma nota oficial do ENEM. Provas, condições de aplicação e dificuldades diferentes limitam comparações. Confirme as hipóteses com o estudante.</p>
  </details>
 </main>
-<footer><span>Banco ENEM / Portal do professor</span><a href="./integrar.html#descritores">API e documentação ↗</a></footer>
+<footer><span>Banco ENEM / Portal do professor</span><a href="./integrar.html#descritores">API e documentação</a></footer>
 <dialog id="lancar" aria-labelledby="titulo-lancar">
  <div class="modal-top"><h2 id="titulo-lancar">Lançar respostas</h2><button data-fechar>Fechar</button></div>
  <div class="corpo">
-  <div class="acoes"><button id="usar-banco">Usar minha prova</button><button id="usar-json">Abrir prova.json</button><input type="file" id="json" accept=".json" hidden><a href="./internacional.html">Montar prova ↗</a></div>
+  <div class="acoes"><button id="usar-banco">Usar minha prova</button><button id="usar-json">Abrir prova.json</button><input type="file" id="json" accept=".json" hidden><a href="./internacional.html" target="_blank" rel="noopener noreferrer">Montar prova</a></div>
   <div id="origem"></div>
   <div id="dados" hidden>
    <div class="campos"><label>Turma<input id="grupo" placeholder="Código da turma" maxlength="48" list="turmas" autocomplete="off"></label><datalist id="turmas"></datalist>
@@ -59,7 +59,7 @@
    <p>Em computador compartilhado, deixe desmarcado e baixe uma cópia em Meus dados. As respostas ficam neste dispositivo.</p>
   </div>
  </div>
- <div class="modal-bottom"><p role="alert" id="erro"></p><button class="primary" id="salvar" disabled>Ver resultados →</button></div>
+ <div class="modal-bottom"><p role="alert" id="erro"></p><button class="primary" id="salvar" disabled>Ver resultados</button></div>
 </dialog>
 <dialog id="arquivos" aria-labelledby="titulo-arq">
  <div class="modal-top"><h2 id="titulo-arq">Meus dados</h2><button data-fechar>Fechar</button></div>
@@ -67,6 +67,8 @@
   <h3>Histórico de avaliações</h3><p id="memoria"></p><p>O arquivo de histórico contém os códigos, as marcações e as fichas. Guarde-o em local privado. A importação soma novas avaliações e pede confirmação antes de substituir registros coincidentes.</p>
   <div class="acoes"><button id="backup">Baixar histórico</button><button id="recuperar">Importar histórico</button><input type="file" id="voltar" accept=".json" hidden></div>
   <h3>Avaliação selecionada</h3><div class="acoes"><button id="relatorio">Baixar resultados TSV</button><button id="extrato">Evidências TSV</button><button id="corrigir">Editar respostas</button></div>
+  <div class="acoes"><button id="compacto">Resumo numérico JSON</button></div>
+  <p id="sobre-resumo"></p>
   <p>Se preencheu fichas depois da aplicação, faça uma cópia do histórico antes de recalcular esta avaliação com as fichas disponíveis.</p>
   <div class="acoes"><button id="recalcular">Atualizar fichas desta prova</button><button id="apagar" class="perigo">Excluir avaliação</button><button id="limpar" class="perigo">Apagar histórico local</button></div>
   <p role="alert" id="erro-arq"></p>

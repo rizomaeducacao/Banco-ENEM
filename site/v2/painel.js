@@ -13,7 +13,7 @@ export function rotulo(q){
  const [ano,area,id]=q.chave.split("/");return area+" "+ano+" · "+(q.numero?"Q"+q.numero:"#"+id)
 }
 function linkItem(q,t,aba=""){
- const [ano,area,id]=q.chave.split("/"),link=node("a",t+" ↗","link");
+ const [ano,area,id]=q.chave.split("/"),link=node("a",t,"link");
  link.href="./internacional.html?"+new URLSearchParams({ano,area,id,aba});link.target="_blank";link.rel="noopener noreferrer";return link
 }
 function card(titulo,valor,nota,cor){
@@ -71,9 +71,26 @@ function dominio(box,p,anteriores,id){
   empty.append(node("h3","Ainda sem evidências por descritor"),node("p","Abra uma ficha no banco. Preencha os descritores e escolha os sinais de cada alternativa. Depois, em Meus dados, atualize as fichas da prova aplicada."));
   box.append(empty)
  }
+ const etapas=anteriores.filter(a=>a.turma===p.turma&&(!id||a.alunos.some(x=>x.id===id)));
+ let serie;
  for(const g of grupos){
   const row=node("section",null,"grupo"),t=node("div"),nota=node("div");
   t.append(node("small",g.codigo+" · "+g.estado),node("h3",g.texto),node("p",g.itens+" itens com sinal · "+g.positivos+" favoráveis · "+g.negativos+" contrárias · "+g.neutros+" neutras"+(id?"":" · "+g.alunos+" estudantes com sinal")));
+  if(etapas.length>1){
+   const detalhe=node("details",null,"trajetoria");
+   detalhe.append(node("summary","Ver evolução por avaliação"));
+   detalhe.ontoggle=()=>{
+    if(!detalhe.open||detalhe.children.length>1)return;
+    serie??=etapas.map((a,i)=>evidencias(etapas.slice(0,i+1),p.turma,id));
+    etapas.forEach((a,i)=>{
+     const valor=serie[i].find(v=>v.codigo===g.codigo&&v.texto===g.texto);
+     const item=node("div");
+     item.append(node("span",dia(a)+" · "+a.nome),node("b",!valor?"Sem registro":valor.indice===null?"Pouca evidência":indice(valor.indice)+" / 10"));
+     detalhe.append(item)
+    })
+   };
+   t.append(detalhe)
+  }
   nota.append(node("strong",g.indice===null?"—":indice(g.indice)+" / 10"),barra(g.indice||0,10));row.append(t,nota);box.append(row)
  }
  const faltam=p.itens.filter(q=>!q.ficha.principal);
@@ -105,7 +122,7 @@ function historico(box,provas,p,id,abrir){
  for(const a of provas.filter(a=>a.turma===p.turma&&(!id||a.alunos.some(x=>x.id===id))).reverse()){
   const r=desempenho(a,id),row=node("button",null,"hist"),titulo=node("div");
   titulo.append(node("strong",a.nome),node("small",dia(a)+" · "+r.acertos+"/"+r.total+" válidas"));
-  row.append(titulo,barra(r.acertos,r.total),node("strong",pc(r.acertos,r.total)),node("span",p===a?"Atual":"Abrir →"));
+  row.append(titulo,barra(r.acertos,r.total),node("strong",pc(r.acertos,r.total)),node("span",p===a?"Atual":"Abrir"));
   row.onclick=()=>abrir(a);box.append(row)
  }
 }

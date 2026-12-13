@@ -29,10 +29,14 @@
 .ed-ficha .f-corpo{overflow:auto;padding:12px clamp(14px,3vw,28px) 24px}
 .ed-ficha label{display:block;min-width:0;font-weight:620;font-size:.875rem;margin:.85rem 0 .45rem}
 .ed-ficha :is(input,textarea,select){display:block;background:var(--sheet);border:1px solid #a3a5ad;width:100%;color:var(--ink);font:inherit;font-size:1rem;font-weight:450;padding:9px;margin-top:.3rem;resize:vertical}
-.ed-ficha .f-linha{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:.65rem;align-items:center}
+.ed-ficha .f-linha{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:.65rem;align-items:baseline}
 .f-alt{border-top:1px solid var(--line);padding:18px 0}
 .f-sinais{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,162px),1fr));gap:8px}
 .f-sinais label{margin:0}
 .ed-ficha .f-status{padding:0 18px;color:#ae2d13}
 .ed-ficha .f-status:empty{display:none}
 @media(max-width:580px){.ed-ficha .f-linha{grid-template-columns:1fr;gap:0}.ed-ficha .dialog-head h2{font-size:1.13rem}.ed-ficha .f-acoes{padding:8px}.ed-ficha{max-height:96dvh}}
+
+.f-base{margin-top:12px;background:var(--sheet);border-block:1px solid var(--line);padding-block:10px}
+.f-base summary{font-weight:620;color:var(--accent);cursor:pointer}
+.f-base p{white-space:pre-line}

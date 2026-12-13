@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {chaveItem,descrever,validarCatalogo,validarProposta,linkProposta,questaoParaProva} from "../site/v2/descritores.js";
-import {validarItens,lerRespostas,desempenho,evidencias,estimativas,validarHistorico,remapear} from "../site/v2/apuracao.js";
+import {validarItens,lerRespostas,desempenho,evidencias,estimativas,validarHistorico,remapear,resumoNumerico} from "../site/v2/apuracao.js";
 import {demonstracao} from "../site/v2/demonstracao.js";
 import {dataFiles,dataset,DEFAULTS} from "../site/v2/export.js";
 import worker from "../api/v2-worker.js";
@@ -93,4 +93,13 @@ test("rota pública só devolve metadados da ficha, sem perfil de alunos",async(
   const res=await worker.fetch(new Request("https://local.test/v2/descritores?ano=2023&area=MT&id=1"));
   assert.equal(res.status,200);const r=await res.json();assert.equal(r.origem,"pendente");assert.equal(r.principal,null);assert.equal(r.chave,"2023/MT/1")
  }finally{globalThis.fetch=orig}
+});
+
+test("resumo numérico usa somente sinais até o corte, sem identificação ou texto livre",()=>{
+ const a=prova(),b=prova(["B","B","B"],"2026-04-10");
+ a.nome="NOME PRIVADO";a.itens[0].ficha.alternativas.A.hipotese="TEXTO PRIVADO";
+ const r=resumoNumerico([a,b],a,"S1");
+ assert.deepEqual(r.descritores[0],["TESTE_1",3,0,0,3,8]);
+ assert.doesNotMatch(JSON.stringify(r),/PRIVADO|S1|respostas|turma|hipotese/);
+ assert.deepEqual(resumoNumerico([a,b],b).descritores[0],["TESTE_1",0,3,0,3,2])
 });
