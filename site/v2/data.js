@@ -54,7 +54,7 @@ export function examMetrics(items,nota=600){
  return {count:items.length,bCount:b.length,bMean:mean(b),bMin:b.length?Math.min(...b):null,bMax:b.length?Math.max(...b):null,aMean:mean(a),accuracy:mean(acc),accuracyCount:acc.length,probability:mean(prob),probabilityCount:prob.length,groups};
 }
 let overview;
-export async function getPedagogy(){const [matrix,scale]=await Promise.all([json(roots.pedagogy+"/habilidades.json?v=2",{optional:true}),json(roots.pedagogy+"/escala.json?v=3",{optional:true})]);return {matrix,scale}}
+export async function getPedagogy(){const [matrix,scale]=await Promise.all([json(roots.pedagogy+"/habilidades.json?v=2",{optional:true}),json(roots.pedagogy+"/escala.json?v=4",{optional:true})]);return {matrix,scale}}
 export async function getTaxonomy(){return await json(roots.topics+"/taxonomia.json",{optional:true})||{disciplinas:{},assuntos:{}}}
 async function getYearTopics(year){return json(roots.topics+"/"+year+".json",{optional:true})}
 export async function getItemTopics(q){if(q.topicInfo)return q.topicInfo;return (await getYearTopics(q.ano))?.itens?.[q.area+"/"+q.id]||null}

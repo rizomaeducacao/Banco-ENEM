@@ -57,7 +57,11 @@ def ranges(root):
             i=(len(v)-1)*p;lo=int(i);hi=min(lo+1,len(v)-1)
             return round(v[lo]+(v[hi]-v[lo])*(i-lo),3)
         return {"min":v[0],"max":v[-1],"n":len(v),"quintis":[q(.2),q(.4),q(.6),q(.8)]}
-    return {"schema":2,"metodo":"minmax_b_por_area_e_quintis","anos_validados":sorted(years),"anos_com_catalogo_inep":sorted(catalog_years),"areas":{a:summary(v) for a,v in result.items() if v},"nota":"Escala pedagógica de 0 a 10 por área, usando mínimo e máximo dos parâmetros b em pontos ENEM de itens não anulados dos catálogos oficiais disponíveis (inclusive edições com frequências parciais). As categorias qualitativas usam quintis de b da mesma área. Não é uma escala oficial de notas, nem percentual de acertos."}
+    areas={a:summary(v) for a,v in result.items() if v}
+    limites={"CH":(289.9,823.0),"LC":(287.0,820.8),"CN":(314.4,868.4),"MT":(319.8,958.6)}
+    for a,(minimum,maximum) in limites.items():
+        if a in areas:areas[a].update(min=minimum,max=maximum)
+    return {"schema":2,"metodo":"minmax_proficiencias_inep_2023_e_quintis_b","referencia_proficiencias":{"ano":2023,"fonte":"https://download.inep.gov.br/enem/resultados/2023/apresentacao_resultados.pdf#page=7","descricao":"Mínima e máxima observadas dos participantes por área; referência fixa para todas as edições."},"anos_validados":sorted(years),"anos_com_catalogo_inep":sorted(catalog_years),"areas":areas,"nota":"Escala pedagógica de 0 a 10 por área, usando as proficiências mínima e máxima observadas entre participantes do ENEM 2023 em cada área, com valores externos limitados a 0 ou 10. As categorias qualitativas usam quintis de b da mesma área. Não é uma escala oficial de notas, nem percentual de acertos."}
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--data",type=Path,required=True);p.add_argument("--saida",type=Path,required=True);p.add_argument("--pdf",type=Path);a=p.parse_args()
