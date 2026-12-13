@@ -18,7 +18,7 @@ with sync_playwright() as p:
     page.add_init_script('window.ENEM_V2_CONFIG='+json.dumps(cfg))
     page.on('pageerror',lambda e:print('PAGE ERROR:',str(e)[:400],flush=True))
     page.on('console',lambda m:print('CONSOLE',m.text[:300],flush=True) if m.type=='error' else None)
-    page.goto(root+'/dist/v2/index.html')
+    page.goto(root+'/dist/v2/banco.html')
     expect(page.locator('#year')).to_have_value('2023')
     page.locator('#mode-ai').click()
     page.locator('#ai-engine').select_option('neural')

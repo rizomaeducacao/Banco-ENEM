@@ -1,4 +1,4 @@
-import {LETTERS,contentRefs,PROOFS} from './data.js';
+import {LETTERS,contentRefs,PROOFS,json,roots} from './data.js';
 export const emptyContent=()=>({texto_base:"",comando:"",referencia:"",alternativas:Object.fromEntries(LETTERS.map(l=>[l,""])),imagens:[],altImages:{},modo:"texto",status:"pendente",source:null});
 const textCache=new Map(),hfCache=new Map();
 function safeURL(url){
@@ -39,7 +39,7 @@ function splitOriginal(context,command){
 }
 export function contentReady(c){
  if(!c)return false;
- if(c.modo==="facsimile")return Boolean(c.facsimile?.data);
+ if(c.modo==="facsimile")return Boolean(c.facsimile?.data||safeURL(c.facsimile?.src));
  return Boolean((c.texto_base?.trim()||c.comando?.trim()||c.imagens?.length)&&LETTERS.every(l=>c.alternativas?.[l]?.trim()||c.altImages?.[l]?.length))
 }
 // Some structured sources append a second copy of all five choices to
@@ -96,6 +96,9 @@ async function fetchSource(ref,q){
 export async function getContent(q,overrides){
  if(overrides?.[q.ano+"/"+q.area+"/"+q.id])return structuredClone(overrides[q.ano+"/"+q.area+"/"+q.id]);
  if(q.conteudo?.status==="publicado"||q.conteudo?.status==="validado"){const c={...emptyContent(),...q.conteudo,status:"validado"};if(contentReady(c))return withoutRepeatedChoices(c)}
+ const published=await json(roots.content+"/publicados/"+q.ano+".json",{optional:true});
+ const row=published?.[q.area+"/"+q.id];
+ if(row&&!q.anulado_ou_abandonado&&row.gabarito===q.gabarito&&row.posicoes?.some(p=>q.posicoes?.some(t=>t.co_prova===p.co_prova&&t.posicao_inep===p.posicao_inep))&&contentReady(row.conteudo))return structuredClone(row.conteudo);
  const refs=await contentRefs(q);
  for(const r of refs.links){try{return await fetchSource(r,q)}catch(e){}}
  return {...emptyContent(),referencia:"INEP — ENEM "+q.ano+".",source:{nome:"INEP",url:refs.officialPage},status:"pendente",refs};

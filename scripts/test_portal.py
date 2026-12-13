@@ -46,6 +46,10 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
         return path
 
     page.goto(root+'/dist/v2/index.html')
+    expect(page.locator('#prob')).to_contain_text('%')
+    page.locator('#prof').press('ArrowRight')
+    expect(page.locator('#score')).to_have_text('751 pontos')
+    page.locator('.classic').click()
     expect(page.locator('#year')).to_have_value('2023')
     page.locator('#area').select_option('CH')
     # Search source words, accents, and curricular tags. Check a real source item.
@@ -78,6 +82,13 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     print('Busca por assunto, texto sem acento e todas as edições verificada', flush=True)
     query('141350')
     expect(page.locator('#detail-id')).to_have_text('Questão 81')
+    expect(page.locator('.q-row.active .q-excerpt')).to_be_visible()
+    for parameter in ['a','b','c']:
+        page.locator('[data-tri="'+parameter+'"]').click()
+        expect(page.locator('#tri-dialog')).to_be_visible()
+        assert len(page.locator('#tri-reading').inner_text())>25
+        page.keyboard.press('Escape')
+    assert page.locator('#a-label').inner_text() in ['Muito baixa','Baixa','Moderada','Alta','Muito alta']
     expect(page.locator('#question-body .alternatives li')).to_have_count(5)
     expect(page.locator('#question-body .prompt')).not_to_contain_text('gestão das ilicitudes')
     assert page.evaluate('document.documentElement.scrollHeight <= innerHeight')
@@ -220,7 +231,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
     mobile = browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1)
     mobile.add_init_script('window.ENEM_V2_CONFIG='+json.dumps(cfg))
     mobile.on('pageerror', lambda e: errors.append(str(e)))
-    mobile.goto(root+'/dist/v2/index.html')
+    mobile.goto(root+'/dist/v2/banco.html')
     expect(mobile.locator('#year')).to_have_value('2023')
     expect(mobile.locator('#discipline')).to_be_visible()
     expect(mobile.locator('#topic')).to_be_visible()
