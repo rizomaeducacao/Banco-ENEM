@@ -2,12 +2,30 @@
 
 [Abrir o painel](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Abrir uma ficha no banco](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?ano=2025&area=CH&id=141102&aba=descritores) · [Revisar propostas no GitHub](https://github.com/rizomaeducacao/Banco-ENEM/issues?q=is%3Aissue%20is%3Aopen%20%22%5BFicha%5D%22%20in%3Atitle)
 
+## Planejar por texto ou voz
+
+1. Em [Minha prova, abra Sugerir questões](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?tela=prova&planejar=1). Experimente “Quero seis questões de Geografia para o 2º ano, sobre urbanização e migrações. A turma trabalhou com mapas e gráficos”.
+2. Escreva, cole o planejamento ou clique em **Ditar**. Revise a transcrição. O reconhecimento de voz em português depende do navegador, de HTTPS ou localhost e da permissão do microfone. O navegador pode enviar o áudio ao serviço de voz. Evite dados pessoais. Se o botão estiver indisponível, você pode digitar ou usar o microfone do teclado.
+3. Confira a área, a dificuldade, a quantidade e a edição reconhecidas. Para indicar o ano da prova, use “ENEM 2023”. Mude os filtros de área e dificuldade se necessário. O ano da turma serve de contexto ao professor. Os itens continuam sendo do ENEM.
+4. Com **Escolher BNCC**, indique uma ou mais habilidades como critérios de busca. Também é possível escrever o código no pedido. O portal compara temas, palavras e, quando disponível, o índice semântico local. Dá prioridade a vínculos já registrados. Uma sugestão pode contemplar apenas parte do objetivo.
+5. Veja o motivo de cada sugestão, abra **Ler questão** e marque os itens. Você pode pedir mais sugestões. Ao mudar o pedido, a seleção provisória é reiniciada. Adicione o que deseja manter antes de mudar de tema. A prova já montada é preservada.
+6. Para registrar os códigos nas fichas, confirme a opção **Vincular a BNCC escolhida a todas as questões marcadas** antes de adicionar. Ela começa desmarcada. Se cada questão trabalhar objetivos diferentes, vincule-os individualmente.
+
+### Vincular e acompanhar a BNCC
+
+- No enunciado ou na aba **Descritores**, use **Vincular BNCC**. Busque por código, trecho, ano, etapa ou componente curricular. Consulte a redação da habilidade e salve quantas forem pertinentes. Use **Editar BNCC** para remover vínculos.
+- No **Mapa da prova**, selecione **Vincular BNCC** para acrescentar as mesmas habilidades a várias questões. O mapa mostra os códigos, a descrição, a quantidade de questões, suas posições na prova e a dificuldade média. Os vínculos são salvos neste navegador. Exporte a prova para levá-los a outro dispositivo.
+- Em um gabarito CSV ou TSV, a coluna opcional `bncc` aceita códigos separados por `|`, como `EM13CHS101|EM13CHS106`. O portal sinaliza a linha quando um código é desconhecido.
+- Na aba [BNCC de Aprendizagem](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem?aba=bncc), confira os acertos e as respostas válidas nas questões ativas de cada código. Uma questão vinculada a duas habilidades entra uma vez em cada grupo. Um acerto isolado é insuficiente para concluir que o estudante domina a habilidade. O vínculo mantém os pesos dos distratores e a habilidade da matriz do ENEM.
+
+O catálogo inclui 1.408 habilidades do Ensino Fundamental e 209 do Ensino Médio, com o complemento de Computação. As indicações de página remetem aos respectivos documentos de 2018 e 2022. Dados de [bncc.dev, mantido pela Profy](https://github.com/bncc-dev/bncc-dados/tree/9c268978efa2aa250834c6a9edb6074432752838/dados), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br). O portal selecionou as habilidades dessas duas etapas, preservou seu texto e compactou os campos para consulta no navegador. Os vínculos entre as habilidades e as questões são decisões pedagógicas dos professores.
+
 ## Montar e revisar a prova
 
 Abra [Minha prova](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?tela=prova) no mesmo navegador em que selecionou as questões. Os dois visuais do portal incluem a página completa.
 
 - **Questões** permite abrir o enunciado, editar a ficha, reordenar e remover questões. Confira a dificuldade de 0 a 10 e a posição na escala TRI.
-- **Mapa da prova** mostra quantas questões avaliam cada habilidade oficial, conteúdo, habilidade necessária e descritor. Também separa disciplinas e áreas. Clique em Q01, Q02 e assim por diante para localizar cada item na ordem atual.
+- **Mapa da prova** mostra quantas questões avaliam cada habilidade oficial, habilidade da BNCC, conteúdo, habilidade necessária e descritor. Também separa disciplinas e áreas. Clique em Q01, Q02 e assim por diante para localizar cada item na ordem atual.
 - **Adicionar habilidade em lote** associa uma habilidade às questões selecionadas. Os novos sinais começam em zero. As escolhas e os pesos existentes são preservados.
 - **Baixar mapa TSV** exporta as contagens, as posições, as funções de cada habilidade ou descritor e a dificuldade média disponível. A média em pontos da TRI é separada por área. As questões anuladas ou sem gabarito válido aparecem à parte. Cada questão pode entrar em vários grupos. A soma das linhas pode superar o total da prova.
 - **Curvas de acerto** permite examinar como a chance de acerto varia com a proficiência.

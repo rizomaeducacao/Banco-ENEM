@@ -10,8 +10,8 @@ const componentes={
 export const catalogoBNCC=Array.from(DADOS_BNCC,([codigo,{texto,pagina,anos}])=>{
  const sigla=codigo.slice(4).match(/^[A-Z]+/)[0],nome=componentes[sigla];
  const etapa=anos?"EF":"EM",serie=anos?(anos.length===1?anos[0]+"º ano":anos[0]+"º ao "+anos.at(-1)+"º ano"):"Ensino Médio";
- const subtitulo=serie+" · "+nome;
- return {codigo,texto,pagina,anos,sigla,nome,etapa,subtitulo,indice:fold([codigo,subtitulo,texto].join(" "))}
+ const subtitulo=serie+" · "+nome,base=[codigo,subtitulo,texto].join(" ");
+ return {codigo,texto,pagina,anos,sigla,nome,etapa,subtitulo,indice:fold(base)+" "+terms(base).join(" ")}
 });
 export const porCodigo=new Map(catalogoBNCC.map(h=>[h.codigo,h]));
 const semPontuacao=s=>fold(s).replace(/[^a-z0-9]/g,"");

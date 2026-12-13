@@ -579,6 +579,8 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as folder:
         planejamento.set_viewport_size({'width':width,'height':844})
         assert planejamento.evaluate('document.querySelector("#exam-panel").scrollWidth <= innerWidth'), ('sugestoes',width)
     planejamento.locator('.pl-item input').first.check()
+    planejamento.locator('#pl-rever').click()
+    expect(planejamento.locator('#pl-adicionar')).to_be_focused()
     planejamento.locator('#pl-vincular').check()
     planejamento.locator('#pl-adicionar').click()
     expect(planejamento.locator('#exam-count')).to_have_text('1')

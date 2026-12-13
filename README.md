@@ -6,6 +6,12 @@
 
 > **Branch de desenvolvimento v2 (`codex/microdados-v2`)**. Os JSONs antigos em `dados/questoes/2023` são **dados de exemplo de uma amostra**, não estimativas nacionais. Não os utilizar para conclusões psicométricas; preservados apenas para compatibilidade com o protótipo anterior. A v2 usa o código oficial do item, a versão do caderno e o gabarito conferido por registro.
 
+## Planejar uma prova por texto ou voz
+
+[Abra as sugestões de questões](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?tela=prova&planejar=1) e escreva ou dite “Quero seis questões de Geografia sobre urbanização e migrações, com leitura de mapas”. Confira os motivos, leia os enunciados e adicione as questões que fizerem sentido para sua turma.
+
+Use **Vincular BNCC** na questão ou no **Mapa da prova**. Pesquise pelo código, por palavras do texto ou pelo ano escolar. Os vínculos que você salvar também aparecem na [análise por habilidade da BNCC](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem?aba=bncc). [Veja o passo a passo e a fonte dos dados](APRENDIZAGEM.md#planejar-por-texto-ou-voz).
+
 ## Fichas e acompanhamento da aprendizagem
 
 Em [Minha prova](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?tela=prova), confira o **Mapa da prova** antes de exportar. Ele mostra quantas questões cobrem cada conteúdo e habilidade, onde aparecem e qual é a dificuldade média. Você pode marcar habilidades em lote ou por questão e baixar o mapa em TSV.

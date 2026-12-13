@@ -51,7 +51,9 @@
 .pl-alt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding-block:10px;border-top:1px solid var(--rule)}
 .pl-alt img{grid-column:2}
 .pl-enunciado a{display:inline-block;margin-top:16px}
-#pl-mais{margin-top:20px}
+.pl-fim{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.pl-fim .btn{margin-top:16px}
+#pl-rever{margin-inline-start:auto;color:var(--accent)}
 .mapa-acoes{flex:0 1 auto;justify-content:flex-end}
 @media(max-width:900px){
  .pl-entrada,#pl-lista{grid-template-columns:minmax(0,1fr)}

@@ -34,7 +34,7 @@ export function iniciarPlanejador({dados,adicionar,hydrate,imagem}){
  '<div id="pl-revisao" hidden><div class="pl-selecao"><button type="button" class="text-btn" id="pl-todas">Selecionar sugestões</button>'+
  '<label id="pl-salvar-bncc"><input type="checkbox" id="pl-vincular">Vincular a BNCC escolhida a todas as questões marcadas</label>'+
  '<button type="button" class="btn primary" id="pl-adicionar" disabled>Adicionar à prova</button></div>'+
- '<div id="pl-lista"></div><button type="button" id="pl-mais" class="btn quiet">Ver mais sugestões</button></div></div></details>';
+ '<div id="pl-lista"></div><div class="pl-fim"><button type="button" id="pl-mais" class="btn quiet">Ver mais sugestões</button><button type="button" class="btn quiet" id="pl-rever" hidden>Revisar seleção</button></div></div></div></details>';
  const $=k=>root.querySelector("#pl-"+k),caixa=root.querySelector("details"),pedido=$("pedido"),status=$("status"),lista=$("lista");
  for(const [a,nome] of Object.entries(AREAS))$("area").add(new Option(nome,a));
  for(const n of ["auto","","leve","2","alto","0","1","3","4"])$("nivel").add(new Option(niveis[n],n));
@@ -43,6 +43,8 @@ export function iniciarPlanejador({dados,adicionar,hydrate,imagem}){
  function marcar(){
   const n=marcadas.size;
   $("adicionar").disabled=!n;
+  $("rever").hidden=!n;
+  $("rever").textContent="Revisar seleção ("+n+") ↑";
   $("adicionar").textContent=n?"Adicionar "+n+(n===1?" questão":" questões"):"Adicionar à prova";
   $("todas").textContent=n===visiveis?"Limpar seleção":"Marcar as "+visiveis+" visíveis";
   if(visiveis===1&&!n)$("todas").textContent="Marcar a questão"
@@ -56,7 +58,7 @@ export function iniciarPlanejador({dados,adicionar,hydrate,imagem}){
    corpo.replaceChildren();
    if(c.modo==="facsimile"&&c.facsimile)corpo.append(imagem(c.facsimile));
    else{
-    for(const valor of [c.texto_base,c.referencia])if(valor)corpo.append(el("p",valor));
+    for(const valor of [c.texto_base,c.referencia])if(valor)corpo.append(el("p",String(valor).replace(/\*\*([^*]+)\*\*/g,"$1")));
     for(const fig of (c.imagens||[]).filter(x=>x.slot!=="comando"))corpo.append(imagem(fig));
     if(c.comando)corpo.append(el("strong",c.comando));
     for(const fig of (c.imagens||[]).filter(x=>x.slot==="comando"))corpo.append(imagem(fig));
@@ -169,13 +171,16 @@ export function iniciarPlanejador({dados,adicionar,hydrate,imagem}){
   marcar()
  };
  $("mais").onclick=()=>mostrar(6);
+ $("rever").onclick=()=>{
+  $("adicionar").focus({preventScroll:true});$("adicionar").scrollIntoView({block:"center"})
+ };
  $("adicionar").onclick=()=>{
   const selecionadas=resultados.filter(r=>marcadas.has(r.k)).map(r=>r.q);
   if(!selecionadas.length)return;
   parar();
   try{
    adicionar(selecionadas,$("vincular").checked?plano.objetivos.map(h=>h.codigo):[]);
-   caixa.open=false;limparResultados();$("abrir").focus({preventScroll:true})
+   caixa.open=false;limparResultados();$("abrir").focus({preventScroll:true});$("abrir").scrollIntoView({block:"nearest"})
   }catch(e){status.textContent=e.message}
  };
  function suspender(){parar();clearTimeout(timer);rodada++}

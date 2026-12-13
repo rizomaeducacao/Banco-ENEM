@@ -310,6 +310,7 @@ test("catálogo de EF, EM e Computação, busca por texto, código ou ano",()=>{
  assert.equal(filtrarBNCC("EF07GE01","8").length,0);
  assert.equal(filtrarBNCC("EM13CO01","EM","CO").length,1);
  assert.equal(filtrarBNCC("EM13CHS101","EF").length,0);
+ assert.ok(filtrarBNCC("migrações","5","GE").some(h=>h.codigo==="EF05GE01"));
  assert.ok(filtrarBNCC("mapas","EM","CHS").some(h=>h.codigo==="EM13CHS103"));
  assert.throws(()=>validarBNCC(["EF07GE999"]));assert.throws(()=>validarBNCC("EM13CHS101"));
  assert.deepEqual(validarBNCC(["em13chs101","EM13CHS101"]),["EM13CHS101"])
@@ -345,6 +346,9 @@ test("pedido oral ou escrito identifica área, edição, dificuldade e código e
  const x=interpretarPedido("Duas questões de matemática para o ensino médio");
  assert.equal(x.nivel,"");assert.equal(x.quantidade,2);assert.deepEqual(x.areas,["MT"]);
  assert.equal(interpretarPedido("EM13CHS999").erros.length,1);
+ assert.equal(interpretarPedido("História sobre a Idade Média").nivel,"");
+ assert.equal(interpretarPedido("Calcular média aritmética").nivel,"");
+ assert.equal(interpretarPedido("Três questões de dificuldade média").nivel,"2");
  const y=interpretarPedido("EM13CHS106 e ef07ge01",{area:"CN",nivel:"alto"});
  assert.deepEqual(y.areas,["CN"]);assert.equal(y.objetivos.length,2);assert.equal(y.nivel,"alto")
 });
@@ -356,6 +360,10 @@ test("sugestões excluem anuladas, duplicatas, itens sem conteúdo e já usados"
  const filtradas=classificar(itens.slice(5),p,{taxonomia:{}});
  assert.deepEqual(filtradas.map(x=>x.q.id),["6"]);
  assert.equal(classificar(itens.slice(5),interpretarPedido("zxxyqq"),{taxonomia:{}}).length,0);
+ const geo=itens.slice(5).map(item=>({...item,topicInfo:{disciplinas:["G"]}}));
+ const config={taxonomia:{disciplinas:{G:{label:"Geografia"}}}};
+ assert.deepEqual(classificar(geo,interpretarPedido("Geografia sobre urbanização"),config).map(r=>r.q.id),["6"]);
+ assert.equal(classificar(geo,interpretarPedido("Geografia sobre zxxyqq"),config).length,0);
  const bn=interpretarPedido("EM13MAT101");
  const porBNCC=classificar(itens.slice(5),bn,{taxonomia:{},vinculos:q=>q.id==="7"?["EM13MAT101"]:[]});
  assert.deepEqual(porBNCC[0].confirmado,["EM13MAT101"]);
