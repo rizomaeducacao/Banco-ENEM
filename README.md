@@ -1,15 +1,17 @@
 # Banco ENEM para professores
 
-[Abrir o portal](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/) · [Ir direto à versão tipográfica](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/internacional) · [Painel de aprendizagem](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Testar a API](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/integrar) · [Guia de API e MCP](https://github.com/rizomaeducacao/ENEM/blob/codex/microdados-v2/INTEGRACAO.md)
+[Abrir o portal](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/) · [Banco de questões clássico](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco) · [Versão tipográfica internacional](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/internacional) · [Painel de aprendizagem](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) · [Testar a API](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/integrar) · [Guia de API e MCP](https://github.com/rizomaeducacao/ENEM/blob/codex/microdados-v2/INTEGRACAO.md)
 
 Encontre questões de 2009 a 2025, leia o enunciado e as alternativas, consulte as curvas por proficiência e monte uma prova. A versão atual está no ramo [codex/microdados-v2](https://github.com/rizomaeducacao/ENEM/tree/codex/microdados-v2).
 
 ## Para professores
 
-1. Abra [uma questão de Humanas](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/internacional?ano=2023&area=CH&id=141350) ou procure por palavra, área, ano, assunto e habilidade.
+O visual clássico é a opção inicial do portal, do painel de aprendizagem e da página de integração. Use **Visual tipográfico** para alternar de apresentação. A seleção de questões e os dados locais são compartilhados.
+
+1. Abra [uma questão de Humanas](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?ano=2023&area=CH&id=141350) ou procure por palavra, área, ano, assunto e habilidade.
 2. Clique em discriminação, dificuldade ou acerto casual para ver o significado do parâmetro. Use **Estatísticas** para ver a frequência de cada alternativa por faixa de nota.
 3. Adicione questões a **Minha prova**, organize a ordem e compare a CCI de cada item à curva da seleção. Personalize as alternativas e baixe DOCX, PDF ou TXT. Em **Dados abertos**, exporte as tabelas em TSV ou SQLite.
-4. Em [Descritores](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/internacional?ano=2025&area=CH&id=141102&aba=descritores), cadastre as fichas quando desejar. Para cada alternativa, marque sinais favoráveis, neutros ou contrários por descritor. O catálogo começa vazio. As sugestões públicas passam pela [revisão no GitHub](https://github.com/rizomaeducacao/ENEM/issues).
+4. Em [Descritores](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/banco?ano=2025&area=CH&id=141102&aba=descritores), cadastre as fichas quando desejar. Para cada alternativa, marque sinais favoráveis, neutros ou contrários por descritor. O catálogo começa vazio. As sugestões públicas passam pela [revisão no GitHub](https://github.com/rizomaeducacao/ENEM/issues).
 5. Abra **Analisar respostas da prova**. O [painel de aprendizagem](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem) permite digitar respostas ou importar TSV e CSV para acompanhar questões, evidências por descritor, estimativas de proficiência e histórico. As respostas ficam no dispositivo. Salve uma cópia privada em **Meus dados**.
 
 Consulte o [guia de uso, interpretação e revisão](https://github.com/rizomaeducacao/ENEM/blob/codex/microdados-v2/APRENDIZAGEM.md). A [API de fichas](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/descritores?ano=2025&area=CH&id=141102) e o MCP expõem os campos públicos. Os resultados locais são experimentais e não reproduzem a nota oficial do ENEM.
