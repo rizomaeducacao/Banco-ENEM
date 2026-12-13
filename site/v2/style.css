@@ -277,12 +277,7 @@ dialog h3{font-size:1.125rem}
 .hist-col b{color:var(--ink)}
 .mini-metrics{margin:var(--space-sm) 0;background:var(--soft);border-radius:var(--radius);padding:var(--space-sm) var(--space-md)}
 .mini-metrics>div{display:grid}
-.estimate,.exam-toolbar{font-size:.875rem}
-.estimate summary{color:var(--accent);font-weight:550;line-height:2}
-.estimate summary::after{content:" +"}
-.estimate[open] summary::after{content:" −"}
-.estimate label{display:grid;grid-template-columns:1fr auto;margin:var(--space-xs) 0}
-.estimate input{grid-column:1/-1}
+.exam-toolbar{font-size:.875rem}
 .exam-toolbar{padding:var(--space-xs) var(--space-lg);background:var(--soft);border-block:1px solid var(--line);font-weight:550}
 .exam-toolbar select{width:auto;font-size:.8125rem}
 .exam-list{margin:0;padding:0 var(--space-20) var(--space-20)}
@@ -577,3 +572,96 @@ dialog h3{font-size:1.125rem}
  .panel-head,.exam-footer{padding-block:var(--space-xs)}
  .exam-footer{padding-bottom:max(var(--space-xs),env(safe-area-inset-bottom))}
 }
+
+/* Simulação da prova e curvas características dos itens */
+.exam-head{position:sticky;top:0;z-index:3;background:var(--sheet);border-bottom:1px solid var(--line)}
+.exam-head .panel-head{position:static;border:0;padding-bottom:var(--space-xs)}
+#exam-views{display:flex;align-items:center;gap:var(--space-lg);margin-inline:var(--space-lg)}
+#exam-views button{display:flex;align-items:center;gap:var(--space-xs);font-size:.90625rem;min-height:44px;font-weight:550;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+#exam-views button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+#exam-views button:hover{color:var(--accent)}
+#exam-views .ic{width:17px}
+.curve-preview-link{display:flex;align-items:center;gap:var(--space-sm);text-align:left;width:100%;border-radius:var(--radius);padding:var(--space-sm);color:var(--dark);background:var(--purple-wash);font-size:.875rem}
+.curve-preview-link:hover{outline:1px solid var(--purple-edge)}
+.curve-preview-link small{display:block;margin-top:var(--space-2xs);font-weight:450;color:var(--muted);font-size:.78125rem}
+#curve-preview-chart{width:84px;max-width:30%;margin-left:auto;color:var(--accent)}
+#curve-preview-chart,.curve-item svg,#exam-curve-chart{overflow:visible}
+.curve-item path,#curve-preview-chart path,.exam-mean,.curve-halo,.item-cci{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:2;vector-effect:non-scaling-stroke}
+.curve-item circle,#curve-preview-chart circle{fill:currentColor;stroke:var(--sheet);stroke-width:1}
+#exam-drawer.with-curves{width:min(580px,100%)}
+.with-curves .exam-footer{display:none}
+#exam-curves{padding:var(--space-20) var(--space-lg) max(var(--space-lg),env(safe-area-inset-bottom))}
+#curve-area-wrap{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:var(--space-md);margin-bottom:var(--space-sm)}
+#curve-mixed-note,#curve-coverage{border-radius:var(--radius);background:var(--soft);padding:var(--space-xs) var(--space-sm)}
+#curve-mixed-note{margin-bottom:var(--space-md)}
+#curve-coverage{margin-top:var(--space-xs)}
+.curve-metrics{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md)}
+.curve-metrics>div{display:flex;flex-direction:column;gap:var(--space-2xs)}
+.curve-metrics>div+div{border-left:1px solid var(--line);padding-left:var(--space-20)}
+.curve-metrics small{color:var(--muted);font-size:.84375rem;line-height:1.3}
+.curve-metrics strong{font-size:1.875rem;font-weight:650;letter-spacing:-.035em;line-height:1.2}
+#profile-estimate{color:var(--accent)}
+#profile-score span{font-size:1rem;font-weight:500;color:var(--muted);letter-spacing:normal}
+.curve-key,.curve-list-head{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-sm);margin:var(--space-md) 0 var(--space-xs);font-size:.8125rem;font-weight:550}
+.curve-key span{display:inline-flex;align-items:center;gap:var(--space-xs)}
+.curve-key span::before{content:"";width:22px;height:4px;border-radius:3px;background:var(--item-ink,var(--accent))}
+#curve-mode{order:3;margin-left:auto;color:var(--accent);font-size:.8125rem;min-height:36px}
+#curve-mode:hover{text-decoration:underline;text-underline-offset:var(--space-2xs)}
+.curve-frame{position:relative;margin:var(--space-md) var(--space-20) var(--space-32) var(--space-xl);color:var(--muted);font-size:.75rem}
+#exam-curve-chart{width:100%;height:auto;aspect-ratio:400/180;cursor:crosshair;touch-action:pan-y;user-select:none}
+.curve-y,.curve-x{display:flex;position:absolute;justify-content:space-between;line-height:1;pointer-events:none}
+.curve-y{right:calc(100% + var(--space-xs));flex-direction:column;align-items:flex-end;inset-block:0}
+.curve-x{inset-inline:0;top:calc(100% + var(--space-sm));text-align:center}
+.curve-x span{width:0;display:flex;justify-content:center}
+.curve-y span{height:0;display:flex;align-items:center}
+.curve-grid{stroke:var(--chart-rule);vector-effect:non-scaling-stroke}
+.curve-grid.vertical{stroke-dasharray:2 4}
+.item-cci{stroke-width:1.65}
+.item-cci.emphasized{stroke-width:2.5;stroke-dasharray:5 4}
+.curve-halo{stroke:var(--sheet);stroke-width:6;opacity:.85}
+.exam-mean{stroke:var(--accent);stroke-width:3.5}
+.curve-guide{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.item-dots circle{stroke:var(--sheet);stroke-width:1;vector-effect:non-scaling-stroke}
+.curve-marker{fill:var(--accent);stroke:var(--sheet);stroke-width:2;vector-effect:non-scaling-stroke}
+.curve-inputs{display:grid;grid-template-columns:auto minmax(0,1fr) 80px;align-items:center;gap:var(--space-sm);padding-top:var(--space-xs)}
+#profile-slider{margin:0;border:none;height:44px;cursor:pointer;min-width:0}
+#profile-value{font-weight:600;text-align:center;padding-inline:var(--space-xs);font-size:1rem}
+.curve-list-head{min-height:32px;border-top:1px solid var(--line);padding-top:var(--space-md);margin:var(--space-20) 0 var(--space-2xs);justify-content:space-between}
+.curve-list-head h3{font-size:1.125rem}
+#curve-items{margin-top:var(--space-sm)}
+.curve-item{display:grid;grid-template-columns:minmax(0,1fr) 80px minmax(76px,20%);align-items:center;gap:var(--space-md);width:100%;padding:var(--space-sm);text-align:left;border-radius:var(--radius);color:var(--ink)}
+.curve-item:disabled{opacity:1;cursor:default}
+.curve-item:not(:disabled):hover{background:var(--soft)}
+.curve-item[aria-pressed=true]{background:var(--purple-wash);outline:1px solid var(--purple-edge)}
+.curve-item-name{display:flex;flex-direction:column;gap:var(--space-2xs);padding-left:var(--space-sm);border-left:3px solid var(--item-ink)}
+.curve-item-name strong{font-size:.875rem;font-weight:600}
+.curve-item-name small{font-weight:450;color:var(--muted);font-size:.78125rem}
+.curve-item-prob{text-align:right;font-size:1rem;font-weight:600}
+.curve-item svg{width:100%;color:var(--item-ink)}
+#exam-curves .analysis-details{border-top:1px solid var(--line);padding-top:var(--space-xs)}
+#curve-description{font-size:.84375rem}
+@media(max-width:760px){
+ #exam-views{margin-inline:var(--space-md);gap:var(--space-20)}
+ #exam-views button{font-size:.875rem;gap:var(--space-2xs)}
+ #exam-curves{padding:var(--space-md)}
+ .curve-key{gap:var(--space-xs);font-size:.78125rem;margin-top:var(--space-xs)}
+ .curve-key span::before{width:16px}
+ .curve-inputs{grid-template-columns:auto minmax(0,1fr) 68px;gap:var(--space-xs)}
+ .curve-metrics{gap:var(--space-xs)}
+ .curve-metrics>div+div{padding-left:var(--space-sm)}
+ .curve-metrics strong{font-size:1.625rem}
+ .curve-metrics small,#curve-mode{font-size:.78125rem}
+ .curve-frame{font-size:.6875rem}
+ .curve-item{grid-template-columns:minmax(0,1fr) 60px 72px;gap:var(--space-sm);padding:var(--space-sm) var(--space-xs)}
+ .curve-item-name{padding-left:var(--space-xs)}
+ .curve-item-name small{font-size:.75rem}
+ .curve-list-head{margin-top:var(--space-sm)}
+}
+@media(max-width:370px){
+ .curve-item{grid-template-columns:minmax(0,1fr) 50px 62px;gap:var(--space-xs)}
+ .curve-item-prob{font-size:.875rem}
+ .curve-metrics>div{justify-content:space-between}
+ .curve-key span::before{width:12px}
+}
+@media(max-height:500px){.exam-head{position:static}}
+.curve-item path,#curve-preview-chart path{stroke:currentColor}

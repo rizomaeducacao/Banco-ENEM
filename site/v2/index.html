@@ -86,12 +86,47 @@
 <nav class="mobile-nav" aria-label="Navegação móvel"><button type="button" data-mobile="bank" class="active"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Banco</button><button type="button" data-mobile="detail"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Questão</button><button type="button" data-mobile="exam"><svg class="ic" aria-hidden="true"><use href="#i-paper"/></svg>Prova <span id="mobile-count">0</span></button></nav>
 </div>
 <dialog id="exam-drawer" aria-label="Minha prova"><aside class="exam-panel" id="exam-panel" aria-label="Minha prova">
- <div class="panel-head"><div><h2>Minha prova</h2><span class="count-badge" id="exam-count">0</span></div><button type="button" class="icon-btn clear-exam" id="clear-exam" title="Esvaziar seleção" aria-label="Esvaziar seleção"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button><button type="button" id="close-exam" class="icon-btn" aria-label="Fechar prova"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+ <div class="exam-head"><div class="panel-head"><div><h2>Minha prova</h2><span class="count-badge" id="exam-count">0</span></div><button type="button" class="icon-btn clear-exam" id="clear-exam" title="Esvaziar seleção" aria-label="Esvaziar seleção"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button><button type="button" id="close-exam" class="icon-btn" aria-label="Fechar prova"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+ <nav id="exam-views" aria-label="Visualização da prova" hidden>
+  <button type="button" id="show-builder" aria-pressed="true" aria-controls="exam-builder"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Questões</button>
+  <button type="button" id="show-curves" aria-pressed="false" aria-controls="exam-curves"><svg class="ic" aria-hidden="true"><use href="#i-curve"/></svg>Curvas de acerto</button>
+ </nav></div>
+ <div id="exam-builder">
  <label class="exam-title-label">Nome da avaliação<input id="exam-title" placeholder="Nome da prova" value="Avaliação"></label>
- <div class="exam-summary" id="exam-summary"><div class="big-metric difficulty-average"><small>Dificuldade média</small><div class="difficulty-values"><div><small>Escala 0 a 10</small><strong id="exam-b">…</strong></div><div><small>TRI média (b)</small><strong id="exam-tri-b">…</strong><span id="exam-tri-area" class="muted"></span></div></div><span id="exam-b-coverage">…</span></div><details id="exam-metrics" class="analysis-details"><summary>Distribuição e acertos</summary><div class="diff-hist" id="diff-hist"></div><p id="exam-scale-note" class="topic-status"></p><div class="mini-metrics"><div><small>Acerto médio</small><b id="exam-accuracy">…</b></div><div><small>Discriminação média</small><b id="exam-a">…</b></div></div><details class="estimate"><summary>Estimativa teórica de acerto</summary><label>Perfil de proficiência <strong id="profile-value">600</strong><input id="profile-slider" type="range" min="250" max="900" step="10" value="600"></label><p id="profile-estimate">…</p><p class="muted">Média das probabilidades teóricas, não uma nota TRI prevista.</p></details></details></div>
+ <div class="exam-summary" id="exam-summary"><div class="big-metric difficulty-average"><small>Dificuldade média</small><div class="difficulty-values"><div><small>Escala 0 a 10</small><strong id="exam-b">…</strong></div><div><small>TRI média (b)</small><strong id="exam-tri-b">…</strong><span id="exam-tri-area" class="muted"></span></div></div><span id="exam-b-coverage">…</span></div><details id="exam-metrics" class="analysis-details"><summary>Distribuição e acertos</summary><div class="diff-hist" id="diff-hist"></div><p id="exam-scale-note" class="topic-status"></p><div class="mini-metrics"><div><small>Acerto médio</small><b id="exam-accuracy">…</b></div><div><small>Discriminação média</small><b id="exam-a">…</b></div></div><button type="button" id="exam-open-curve" class="curve-preview-link" aria-controls="exam-curves"><span>Curva da prova<small id="curve-preview-text"></small></span><svg id="curve-preview-chart" viewBox="0 0 108 36" aria-hidden="true"></svg><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></details></div>
  <div class="exam-toolbar"><span id="ready-count">0 questões</span><select id="sort-exam" aria-label="Ordenar prova"><option value="">Ordenar…</option><option value="easy">Mais fáceis primeiro</option><option value="hard">Mais difíceis primeiro</option><option value="area">Área e edição</option><option value="random">Embaralhar</option></select></div>
  <ol id="exam-list" class="exam-list"></ol>
  <div id="exam-empty" class="empty tray-empty"><svg class="ic" aria-hidden="true"><use href="#i-paper"/></svg><p>Adicione questões do banco e arraste ou use as setas para organizar a prova.</p><button type="button" class="btn quiet" id="browse-bank">Escolher questões</button></div>
+ </div>
+ <section id="exam-curves" aria-labelledby="show-curves" hidden>
+  <label id="curve-area-wrap" hidden>Área da prova<select id="exam-curve-area"></select></label>
+  <p id="curve-mixed-note" class="muted" hidden>A simulação usa a mesma proficiência em cada área. Escolha uma área para analisá-la separadamente.</p>
+  <div id="exam-curve-empty" class="empty" hidden><h3>Sem curvas disponíveis</h3><p>As questões desta seleção estão anuladas ou sem parâmetros TRI válidos.</p></div>
+  <div id="curve-workspace">
+   <div class="curve-metrics" aria-live="polite" aria-atomic="true">
+    <div><small>Acerto médio estimado</small><strong id="profile-estimate"></strong></div>
+    <div><small>Acertos esperados</small><strong id="profile-score"></strong></div>
+   </div>
+   <div class="curve-key"><span id="curve-total-label">Prova</span><button id="curve-mode" type="button" aria-pressed="true">Questões</button><span id="curve-focus-label" hidden></span></div>
+   <div class="curve-frame">
+    <div class="curve-y" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+    <svg id="exam-curve-chart" viewBox="0 0 400 180" role="img" aria-label="Curvas teóricas de acerto por proficiência" aria-describedby="curve-description"></svg>
+    <div class="curve-x" aria-hidden="true"><span>200</span><span>400</span><span>600</span><span>800</span><span>1.000</span></div>
+   </div>
+   <div class="curve-inputs">
+    <label for="profile-slider">Proficiência</label>
+    <input id="profile-slider" type="range" min="200" max="1000" step="1" value="600">
+    <input id="profile-value" type="number" min="200" max="1000" step="1" value="600" inputmode="numeric" aria-label="Proficiência em pontos">
+   </div>
+   <p class="muted" id="curve-coverage"></p>
+  </div>
+  <div class="curve-list-head"><h3>Questões da prova</h3><button id="curve-reset" class="text-btn" type="button" hidden>Mostrar todas</button></div>
+  <p id="curve-help" class="muted">Selecione uma questão para destacar sua curva.</p>
+  <div id="curve-items"></div>
+  <details class="analysis-details"><summary>Como ler as curvas</summary>
+   <p class="muted" id="curve-description">A curva característica do item (CCI) estima a chance de acerto de cada questão a partir dos parâmetros a, b e c da TRI. A linha roxa mostra a média dessas probabilidades. A soma indica os acertos esperados, que podem ter casas decimais. Essa simulação não prevê uma nota do ENEM.</p>
+  </details>
+ </section>
  <div class="exam-footer"><button type="button" id="open-format" class="btn primary wide">Personalizar e exportar</button><button type="button" id="open-data" class="btn quiet wide"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Baixar dados da prova</button><p class="muted">A seleção é salva neste navegador. Não há envio de dados de estudantes.</p></div>
 </aside></dialog>
 <div id="toast" class="toast" role="status" hidden></div>

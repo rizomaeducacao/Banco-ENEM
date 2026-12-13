@@ -1,3 +1,4 @@
+import {bindExamCurves} from './exam-curves.js';
 import {AREAS,LETTERS,WIDTHS,roots,PROOFS,key,loadYear,loadQuestion,contentRefs,getOverview,getTaxonomy,getItemTopics,getPedagogy,band,chance,examMetrics,FULL,PARTIAL,qualityStatus,qualityLabel,qualityNote} from './data.js';
 import {LEVELS,skillText,difficulty,examDifficulty} from './pedagogy.js';
 import {semanticAvailable,embedLight,embedNeural,rankSemantic} from './semantic.js';
@@ -35,7 +36,11 @@ $("exam-metrics").open=matchMedia("(min-width: 761px) and (min-height: 900px)").
 const smallSearch=matchMedia("(max-width: 1030px)"),fullHint=$("search").placeholder;
 function searchHint(){$("search").placeholder=smallSearch.matches?"Buscar questões":fullHint}
 searchHint();smallSearch.addEventListener("change",searchHint);
-function showExam(){filters.open=false;if(!drawer.open)drawer.showModal()}
+const examCurves=bindExamCurves();
+function showExam(){
+ filters.open=false;
+ if(!drawer.open){drawer.showModal();examCurves.open()}
+}
 function scrollReader(){ $("reader").scrollTop=0;$("analysis").scrollTop=0;$("detail-panel").scrollTop=0; }
 let pedagogy={matrix:null,scale:null},aiInfo={lite:null,neural:null},searchMode="word",aiEmbed=null,aiScores=null,aiToken=0,aiBusy=false;
 let overview,taxonomy={disciplinas:{},assuntos:{}},yearData=null,filtered=[],page=0,current=null,currentToken=0,yearToken=0,currentTab="question",chartScale=null;
@@ -397,7 +402,7 @@ function renderCart(){
  const items=cartEntries(),n=cart.length;for(const id of ["top-count","exam-count","mobile-count"])set(id,n);
  $("exam-empty").hidden=n>0;$("exam-summary").hidden=!n;document.querySelector(".exam-toolbar").hidden=!n;const ready=items.filter(e=>contentReady(e.content)).length,totalStats=items.filter(e=>e.question.origem==="inep_download_integral"&&e.question.total_respondentes!=null).length;
  set("ready-count",n?ready+"/"+n+" com conteúdo":"0 questões");$("open-format").disabled=!n;$("open-data").disabled=!n;$("clear-exam").disabled=!n;
- renderMetrics(items);
+ renderMetrics(items);examCurves.update(items.map(e=>e.question));
  $("exam-list").replaceChildren(...items.map((e,i)=>{
   const q=e.question,c=e.content,li=node("li",null,"exam-row");li.draggable=true;li.dataset.index=i;const handle=node("span",null,"drag-handle");handle.append(icon("grip"));handle.setAttribute("aria-hidden","true");const b=node("button",null,"exam-row-main");b.type="button";b.append(node("strong",q.ano+" / "+q.area+" / "+(q.printed!=null?"Q"+q.printed:"#"+(q.co_item??q.id))),node("small",(difficulty(q,pedagogy.scale)?fmt(difficulty(q,pedagogy.scale).score,1)+"/10 / ":"")+"TRI "+fmt(q.tri?.b_em_pontos_enem,1),"exam-row-difficulty"),node("small",(difficulty(q,pedagogy.scale)?difficulty(q,pedagogy.scale).label+" / ":"")+statusContent(c)));const diff=node("span",null,"row-diff");const d=difficulty(q,pedagogy.scale);if(d){diff.style.setProperty("--diff",d.color);diff.style.setProperty("--amount",d.score*10+"%");b.append(diff)};b.onclick=()=>openQuestion(q,true);
   const actions=node("div",null,"reorder-actions");for(const [label,fn,dis,aria] of [["↑",()=>move(i,i-1),i===0,"Subir questão"],["↓",()=>move(i,i+1),i===n-1,"Descer questão"],["×",()=>removeAt(i),false,"Remover questão"]]){const a=node("button");a.append(icon(label==="↑"?"up":label==="↓"?"down":"close"));a.type="button";a.disabled=dis;a.setAttribute("aria-label",aria);a.onclick=fn;actions.append(a)}
@@ -408,14 +413,14 @@ function renderCart(){
  set("data-selection",n?n+(n===1?" questão selecionada / ":" questões selecionadas / ")+totalStats+" com estatísticas disponíveis":"Nenhuma questão selecionada. Adicione itens para gerar um pacote.");
 }
 function renderMetrics(items=cartEntries()){
- const p=Number($("profile-slider").value),qs=items.map(e=>e.question),m=examMetrics(qs,p),d=examDifficulty(qs,pedagogy.scale);
+ const qs=items.map(e=>e.question),m=examMetrics(qs),d=examDifficulty(qs,pedagogy.scale);
  set("exam-b",d.mean==null?"—":fmt(d.mean,1)+"/10");
  const eligible=qs.map(q=>({q,d:difficulty(q,pedagogy.scale)})).filter(x=>x.d),areas=new Set(eligible.map(x=>x.q.area));
  const triMean=areas.size===1&&eligible.length?eligible.reduce((sum,x)=>sum+x.d.b,0)/eligible.length:null;
  set("exam-tri-b",fmt(triMean,1));set("exam-tri-area",areas.size===1?AREAS[[...areas][0]]+" / pontos ENEM":areas.size>1?"Áreas diferentes":"");
  set("exam-b-coverage",d.count+" de "+d.total+(d.total===1?" item":" itens")+(d.reference?" / "+d.reference+" de referência":""));
  set("exam-scale-note",d.count?"Média da escala de 0 a 10. Os níveis usam os quintis de cada área.":"Selecione questões com parâmetro b válido.");
- set("exam-accuracy",m.accuracy==null?"—":fmt(m.accuracy,1)+"%");set("exam-a",fmt(m.aMean,2));set("profile-value",p);set("profile-estimate",m.probability==null?"Sem parâmetros válidos.":pct(m.probability)+" de acerto teórico médio / "+m.probabilityCount+" itens");
+ set("exam-accuracy",m.accuracy==null?"—":fmt(m.accuracy,1)+"%");set("exam-a",fmt(m.aMean,2));
  const max=Math.max(1,...d.groups);$("diff-hist").replaceChildren(...d.groups.map((n,i)=>{const el=node("div",null,"hist-col"),bar=node("div");bar.style.setProperty("--clr",LEVELS[i].color);bar.style.height=String(Math.max(2,n/max*36))+"px";el.append(node("b",n),bar,node("span",LEVELS[i].short));return el}));
 }
 function orderCart(mode){
@@ -528,7 +533,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(filters.open)$("
 function viewStats(){switchTab("stats");mobile("detail");document.querySelector('[data-detail-tab="stats"]').focus({preventScroll:true})}
 $("expand-curve").onclick=viewStats;$("see-stats").onclick=viewStats;$("preview-curve").onclick=viewStats;
 $("clear-exam").onclick=()=>{if(cart.length&&confirm("Remover todas as questões da prova? As edições locais serão mantidas.")){cart=[];persist();renderCart();renderList();if(current)renderAddButton(current.question)}};
-$("sort-exam").onchange=()=>orderCart($("sort-exam").value);$("exam-title").oninput=()=>{settings.title=$("exam-title").value;persist()};$("profile-slider").oninput=()=>renderMetrics();
+$("sort-exam").onchange=()=>orderCart($("sort-exam").value);$("exam-title").oninput=()=>{settings.title=$("exam-title").value;persist()};
 for(const id of ["curve-width","curve-den","curve-note","show-cci"])$(id).oninput=renderChart;$("curve-chart").onclick=e=>{if(!chartScale)return;const rect=$("curve-chart").getBoundingClientRect(),v=(e.clientX-rect.left)/rect.width*720,m=chartScale;const n=Math.min(1999,Math.max(-100,Math.round(m.min+(v-m.X0)/m.W*(m.max-m.min))));$("curve-note").value=n;renderChart()};
 $("item-json").onclick=()=>{if(current)saveFile(JSON.stringify(current.question,null,2),"enem-"+current.question.ano+"-"+current.question.id+".json","application/json")};
 $("pdf-auto").onclick=()=>doPDF(null);$("pdf-file").onchange=()=>{const f=$("pdf-file").files[0];if(f)doPDF(f)};

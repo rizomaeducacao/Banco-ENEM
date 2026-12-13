@@ -46,12 +46,20 @@ export function band(q,row,width,validOnly=false){
  const valid=LETTERS.reduce((n,l)=>n+(counts[l]||0),0),n=valid+(counts.em_branco||0)+(counts.multipla||0),den=validOnly?valid:n;
  return {inicio:row[0],fim:row[0]+width,n,valid,den,counts,values:LETTERS.map(l=>den?(counts[l]||0)/den:null)}
 }
+// Sum of item probabilities (expected score) and the equivalent fraction
+// correct. Keep unavailable items in place so the exam order never changes.
+export function examProfile(items,nota){
+ const values=items.map(q=>Number.isFinite(nota)?chance(q,nota):null);
+ let sum=0,count=0;
+ for(const value of values)if(Number.isFinite(value)){sum+=value;count++}
+ return {values,count,expected:count?sum:null,mean:count?sum/count:null}
+}
 export function examMetrics(items,nota=600){
  const finite=xs=>xs.filter(Number.isFinite);
- const b=finite(items.map(q=>q.tri?.b_em_pontos_enem)),a=finite(items.map(q=>q.tri?.a_discriminacao)),acc=finite(items.filter(q=>q.origem==="inep_download_integral").map(q=>q.percentual_acerto)),prob=finite(items.map(q=>chance(q,nota)));
+ const b=finite(items.map(q=>q.tri?.b_em_pontos_enem)),a=finite(items.map(q=>q.tri?.a_discriminacao)),acc=finite(items.filter(q=>q.origem==="inep_download_integral").map(q=>q.percentual_acerto)),profile=examProfile(items,nota);
  const mean=xs=>xs.length?xs.reduce((t,v)=>t+v,0)/xs.length:null;
  const groups=[0,0,0,0];b.forEach(x=>groups[x<450?0:x<550?1:x<650?2:3]++);
- return {count:items.length,bCount:b.length,bMean:mean(b),bMin:b.length?Math.min(...b):null,bMax:b.length?Math.max(...b):null,aMean:mean(a),accuracy:mean(acc),accuracyCount:acc.length,probability:mean(prob),probabilityCount:prob.length,groups};
+ return {count:items.length,bCount:b.length,bMean:mean(b),bMin:b.length?Math.min(...b):null,bMax:b.length?Math.max(...b):null,aMean:mean(a),accuracy:mean(acc),accuracyCount:acc.length,probability:profile.mean,probabilityCount:profile.count,groups};
 }
 let overview;
 export async function getPedagogy(){const [matrix,scale]=await Promise.all([json(roots.pedagogy+"/habilidades.json?v=2",{optional:true}),json(roots.pedagogy+"/escala.json?v=4",{optional:true})]);return {matrix,scale}}
