@@ -2,6 +2,16 @@
 
 [Abrir o portal](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/) · [Testar a API no navegador](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/integrar#api) · [Consultar a cobertura por edição](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/integrar#cobertura)
 
+## Fichas de aprendizagem
+
+Use [GET /v2/descritores?ano=2025&area=CH&id=141102](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2/descritores?ano=2025&area=CH&id=141102) para consultar só os campos pedagógicos. As rotas de questão e conteúdo e a ferramenta MCP `consultar_questao` entregam a mesma ficha no campo `descritores`. Quando a fonte do catálogo está indisponível, a consulta exclusiva retorna HTTP 503 e a ficha é nula nas respostas combinadas.
+
+- `habilidade` conserva a referência da matriz. `principal`, `secundarios`, `tarefa`, `verificar` e `alternativas` são do projeto.
+- Com `origem = pendente`, preserve os campos vazios. Com `origem = revisada`, leia o código e o texto de cada descritor. Em cada alternativa, `hipotese` é opcional e `sinais` segue a ordem do principal e dos secundários. Os valores válidos são −1, 0 e +1. Se `ativo` for falso, exclua o item dos cálculos.
+- As propostas são moderadas por issues e por revisão do [catálogo](site/v2/fichas.json). A API não recebe respostas, certeza ou histórico. O site calcula resultados no dispositivo.
+
+[Guia do painel e da revisão de fichas](APRENDIZAGEM.md) · [Abrir painel](https://banco-enem-professor.dimpledsequoia16.chatgpt.site/aprendizagem)
+
 ## Usar em um site
 
 A API pública aceita GET e OPTIONS, com CORS habilitado. As consultas de leitura dispensam cadastro e chave. A base é `https://banco-enem-professor.dimpledsequoia16.chatgpt.site/v2`.
