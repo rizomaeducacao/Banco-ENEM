@@ -199,3 +199,14 @@ html[data-layout="classico"] .ia-card{background:var(--purple-wash);border-color
 
 .head-actions{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}.head-actions .copy-btn{margin:0;padding:10px 15px;min-height:46px}
 @media(max-width:720px){.head-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.head-actions .primary{width:100%;white-space:normal}.head-actions .copy-btn{font-size:.88rem}}
+
+/* Orientações próximas aos indicadores, acessíveis também no celular */
+.guia-aprendizagem,.ajuda-indicador,.ajuda-conta{border:1px solid var(--rule,#d6d7e0);border-radius:10px;background:var(--paper,#f7f8fc);margin:16px 0}
+.guia-aprendizagem>summary,.ajuda-indicador>summary,.ajuda-conta>summary{padding:15px 18px;color:var(--blue,#4338ca);font-weight:650;line-height:1.4}
+.guia-aprendizagem>summary span{display:block;color:var(--grey,#555);font-size:.9rem;font-weight:400;margin:3px 0 0}
+.guia-corpo,.ajuda-indicador>div,.ajuda-conta>p{padding:0 18px}
+.guia-corpo h3{margin:24px 0 8px;font-size:1.1rem}
+.guia-corpo p,.ajuda-indicador p,.ajuda-conta p{max-width:78ch;line-height:1.6;margin:0 0 14px}
+.ajuda-conta{font-size:.95rem}
+.ajuda-conta>summary{padding:10px 14px}
+@media(max-width:600px){.guia-aprendizagem>summary,.ajuda-indicador>summary{padding:13px}.guia-corpo,.ajuda-indicador>div{padding:0 13px}}

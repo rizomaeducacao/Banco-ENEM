@@ -39,9 +39,19 @@ function resumo(p,r,id){
 function heading(box,title,note){
  box.append(node("h2",title),node("p",note,"legenda"))
 }
+function ajuda(box,titulo,paragrafos){
+ const d=node("details",null,"ajuda-indicador"),corpo=node("div");
+ d.append(node("summary",titulo));
+ for(const texto of paragrafos)corpo.append(node("p",texto));
+ d.append(corpo);box.append(d)
+}
 function questoes(box,p,r,id,acoes){
  const aluno=id?p.alunos.find(a=>a.id===id):null;
  heading(box,"Desempenho por questão",id?"Abra uma questão para conferir a marcação, o gabarito e as evidências.":"Abra uma questão para ver a distribuição entre A e E. A barra mostra a proporção de acertos.");
+ ajuda(box,"Como ler os números desta aba",[
+  "O percentual divide os acertos pelas respostas válidas em cada questão. Exemplo: 6 acertos em 8 respostas válidas = 75%. Brancos e múltiplas ficam fora da divisão.",
+  "Abra a questão para ver o gabarito, as marcações e as hipóteses registradas. Uma alternativa escolhida não revela, sozinha, o raciocínio do estudante."
+ ]);
  p.itens.forEach((q,i)=>{
   const {n,k,counts}=r.itens[i],f=q.ficha,a=aluno?.respostas[i],ds=listaDescritores(f);
   const wrap=node("details",null,"item"),sum=node("summary"),item=node("div",null,"origem");
@@ -171,6 +181,12 @@ function listarFichas(box,p,acoes,habilidades,expandir){
 function dominio(box,p,anteriores,id,habilidades,acoes){
  const campo=habilidades?"habilidades":"descritores",grupos=perfilAprendizagem(anteriores,p.turma,id)[campo];
  heading(box,habilidades?"Habilidades necessárias":"Evidências por descritor","Até "+dia(p)+" · "+(id?"Estudante "+id:"Turma inteira")+". "+(habilidades?"Os acertos mostram o desempenho em tarefas que exigem cada habilidade. Só as evidências registradas para A–E alimentam o índice.":"Compare as escolhas em questões diferentes. O índice considera a direção e a intensidade de cada evidência."));
+ ajuda(box,"Como funciona o índice de evidência",[
+  "O professor define, na ficha de cada questão, quanto cada alternativa apoia ou contraria o descritor ou habilidade. Pesos positivos são favoráveis, negativos são contrários e zero não entra no índice. O gabarito começa com peso zero.",
+  "Com pelo menos três questões distintas com sinal, o cálculo é 10 × (soma favorável + 1) ÷ (soma favorável + soma contrária + 2). Por exemplo, três pesos +1 e um peso −1 produzem 6,7 de 10. Os valores adicionados suavizam a conta.",
+  "Até 4: vale retomar. Acima de 4 e abaixo de 7: em construção. A partir de 7: sinais favoráveis. Esses limites são exploratórios. O índice não é uma probabilidade de domínio.",
+  "O percentual de acertos conta respostas válidas nas tarefas associadas. Ele pode aparecer mesmo sem pesos. A contagem de sinais e o índice acumulam a última resposta válida por pessoa e questão até esta avaliação."
+ ]);
  if(acoes.exemplo){
   const b=node("button","Explorar exemplo fictício","copy-btn");b.onclick=acoes.exemplo;box.append(b)
  }
@@ -205,6 +221,14 @@ function dominio(box,p,anteriores,id,habilidades,acoes){
   ind.append(node("small",g.itens+" questões com sinal"+(!id?" · "+g.alunos+" estudantes":"")));
   if(g.sensibilidade)ind.append(node("small","Sem uma questão por vez · "+indice(g.sensibilidade.min)+" a "+indice(g.sensibilidade.max)));
   taxa.append(node("small","Acertos nessas tarefas"),node("strong",pc(g.acertos,g.validas)),barra(g.acertos,g.validas,"contexto"),node("small",g.acertos+" de "+g.validas+" respostas em "+g.itensContexto+" questões"));
+  const conta=node("details",null,"ajuda-conta");
+  conta.append(node("summary","Entenda este resultado"));
+  const calculo=g.indice===null
+   ?"Há "+g.itens+" questões distintas com sinal. São necessárias pelo menos três para calcular o índice."
+   :"10 × ("+peso(g.pesoFavoravel)+" + 1) ÷ ("+peso(g.pesoFavoravel)+" + "+peso(g.pesoContrario)+" + 2) = "+indice(g.indice)+" de 10.";
+  conta.append(node("p","Soma favorável: "+peso(g.pesoFavoravel)+". Soma contrária: "+peso(g.pesoContrario)+". "+calculo),
+   node("p","Os números de favoráveis, contrárias e sem evidência contam respostas. Os pesos mostram a intensidade total atribuída pelo professor. Acertos: "+g.acertos+" em "+g.validas+" respostas válidas nas tarefas associadas."));
+  t.append(conta);
   nota.append(ind,taxa);contextos(t,g,habilidades);mostrarFontes(t,g,acoes,p);evolucao(t,g,etapas,obterSerie);
   row.append(t,nota);lista.append(row);return row
  });
@@ -219,6 +243,10 @@ function dominio(box,p,anteriores,id,habilidades,acoes){
 }
 function proficiencia(box,p,id,select){
  heading(box,"Proficiência por área","Estimativa exploratória com intervalo de 90%. São necessárias cinco respostas válidas em itens distintos com parâmetros TRI na mesma área. Não corresponde à nota oficial.");
+ ajuda(box,"Como interpretar a proficiência",[
+  "A estimativa usa as respostas válidas desta avaliação e os parâmetros TRI de pelo menos cinco questões distintas da mesma área. O ponto é a média estimada na escala ENEM e a faixa corresponde aos percentis 5 e 95 do modelo.",
+  "Uma faixa ampla indica mais incerteza. A estimativa depende das questões aplicadas e não é a nota oficial do ENEM. Selecione um estudante para explorar uma simulação de resposta."
+ ]);
  if(p.itens.every(itemProprio)){box.append(node("div","Esta prova usa um gabarito próprio. Consulte os acertos por questão; vincule itens do ENEM para estimar proficiência.","empty"));return}
  for(const a of p.alunos){
   if(id&&a.id!==id)continue;
@@ -236,6 +264,10 @@ function proficiencia(box,p,id,select){
 }
 function historico(box,provas,p,id,abrir){
  heading(box,"Histórico de avaliações","Aplicações da turma"+(id?" com participação de "+id:"")+". Selecione uma para consultar o resultado e a evidência acumulada até a data.");
+ ajuda(box,"Como ler o histórico",[
+  "Cada linha mostra os acertos divididos pelas respostas válidas naquela aplicação. Ao abrir uma avaliação, os perfis por descritor e habilidade consideram as respostas da turma acumuladas até ela.",
+  "Uma mudança de percentual entre provas diferentes também pode refletir a seleção e a dificuldade das questões."
+ ]);
  for(const a of provas.filter(a=>a.turma===p.turma&&(!id||a.alunos.some(x=>x.id===id))).reverse()){
   const r=desempenho(a,id),row=node("button",null,"hist"),titulo=node("div");
   titulo.append(node("strong",a.nome),node("small",dia(a)+" · "+r.acertos+"/"+r.total+" válidas"));
@@ -343,6 +375,10 @@ function alternativasSimuladas(alvo,sim){
 function curriculo(box,p,r,id,acoes){
  const grupos=resultadosBNCC(p,r);
  heading(box,"Habilidades da BNCC",p.nome+" · "+(id?"Estudante "+id:"Turma inteira")+". A taxa de acerto considera apenas respostas válidas nesta avaliação. Uma questão pode trabalhar parte de uma habilidade e aparecer em mais de um grupo.");
+ ajuda(box,"Como ler a BNCC",[
+  "Cada grupo reúne as questões ativas vinculadas pelo professor àquela habilidade. O percentual é acertos ÷ respostas válidas nessas questões, nesta avaliação.",
+  "Uma questão pode aparecer em mais de um grupo. O resultado mostra o desempenho nas tarefas vinculadas e não comprova, por si só, o domínio de toda a habilidade."
+ ]);
  if(!grupos.length){
   const aviso=node("div",null,"empty");
   aviso.append(node("h3","Nenhuma questão vinculada à BNCC"),node("p",acoes.editar?"Abra uma ficha abaixo e procure a habilidade por código, ano ou palavras do texto.":"Para fazer vínculos, crie uma avaliação ou explore as fichas fictícias."));

@@ -11,6 +11,25 @@
 </header>
 <main>
  <div class="page-head"><div><h1>Aprendizagem<span>.</span></h1><p class="page-description">Acompanhe as respostas, a proficiência e as evidências de aprendizagem da turma.</p></div><div class="head-actions"><button id="abrir-ia" class="copy-btn">Analisar com IA</button><button id="novo" class="primary"><b>+</b> Nova avaliação</button></div></div>
+ <details class="guia-aprendizagem">
+  <summary>Como ler os resultados <span>Entenda os números com exemplos</span></summary>
+  <div class="guia-corpo">
+   <p>Escolha uma turma, uma avaliação e, se quiser, um estudante. As abas mostram as respostas e as evidências disponíveis para esse recorte.</p>
+   <h3>Percentual de acertos</h3>
+   <p>É o número de acertos dividido pelo número de respostas válidas, multiplicado por 100. Exemplo: 6 acertos em 8 respostas válidas resultam em <strong>75%</strong>. Valem marcações únicas de A a E em questões ativas com gabarito. Brancos, múltiplas e questões excluídas não entram nessa divisão. Para a turma, somam-se todos os acertos e todas as respostas válidas.</p>
+   <h3>Descritores, habilidades e BNCC</h3>
+   <p>O descritor identifica o que a questão pretende avaliar. A habilidade necessária indica algo que a tarefa exige, como interpretar um mapa. A BNCC reúne habilidades curriculares que o professor pode vincular. Uma questão pode estar em mais de um grupo. Um percentual de acertos em tarefas associadas a uma habilidade mostra o desempenho nessas tarefas e não prova, sozinho, o domínio da habilidade.</p>
+   <h3>Índice de evidência de 0 a 10</h3>
+   <p>Nas fichas, o professor atribui pesos às alternativas para cada descritor ou habilidade. Valores positivos indicam evidência favorável, negativos indicam evidência contrária e zero significa que aquela resposta não fornece evidência para o conceito. O gabarito começa com peso zero. Preencha e revise esses pesos para obter o índice.</p>
+   <p>O painel conta a última resposta válida por estudante e questão na turma até a avaliação selecionada. São necessárias pelo menos <strong>três questões distintas com sinais diferentes de zero</strong>. Os números de evidências favoráveis, contrárias e neutras contam respostas. Os pesos somam as intensidades que o professor definiu.</p>
+   <p><strong>Exemplo.</strong> Em quatro questões distintas, suponha três respostas com peso +1 e uma com peso −1. A soma favorável é 3 e a contrária é 1. O cálculo é 10 × (3 + 1) ÷ (3 + 1 + 2) = <strong>6,7 de 10</strong>, arredondado. Os valores +1 e +2 da fórmula suavizam o resultado quando há poucos dados. Um peso zero não entra nessa conta.</p>
+   <p>Até 4, o painel sugere <strong>vale retomar</strong>. Acima de 4 e abaixo de 7, indica <strong>em construção</strong>. A partir de 7, mostra <strong>sinais favoráveis</strong>. Esses limites são escolhas exploratórias. O índice não é nota nem chance de domínio. Ao reunir a turma, quem tem mais respostas válidas pode contribuir mais. Quando há quatro ou mais questões com sinal, a faixa “sem uma questão por vez” mostra quanto o índice varia ao retirar cada questão.</p>
+   <h3>Proficiência e simulação</h3>
+   <p>A proficiência é uma estimativa por área, baseada na TRI e nas respostas da avaliação selecionada. Ela exige ao menos cinco questões distintas com parâmetros válidos da mesma área. O ponto central é a média estimada e a faixa apresenta os percentis 5 e 95 do modelo. Quanto mais larga a faixa, maior a incerteza. A estimativa local não é a nota oficial do ENEM.</p>
+   <p>Na simulação, a chance de acerto usa a proficiência estimada a partir de respostas anteriores e a curva da questão. A chance das alternativas usa também as frequências dos participantes do ENEM, quando há dados suficientes. São previsões para investigação e podem divergir da resposta real. Os descritores não entram na conta da chance.</p>
+   <p>O grau de certeza declarado pelo estudante vai de 0 a 3, quando informado. Ele ajuda a identificar acertos inseguros e erros com alta certeza, mas não muda os pesos nem a nota de acertos. Converse com o estudante e complemente os indícios com outras atividades.</p>
+  </div>
+ </details>
  <div class="mode" id="mode"><strong>Demonstração</strong><span>Explore um exemplo com respostas fictícias.</span></div>
  <section class="inicio-avaliacao" id="primeira-avaliacao">
   <div><h2>Como está a aprendizagem da sua turma?</h2><p>Escolha uma prova, cole ou importe as respostas e veja os resultados por estudante e questão.</p></div>
@@ -32,17 +51,7 @@
   <button data-tab="historico" aria-pressed="false">Histórico</button>
  </nav>
  <section id="painel"></section>
- <details class="info"><summary>Como interpretar os indicadores</summary>
-  <h3>Acertos</h3><p>O percentual considera apenas marcações de A a E em itens com gabarito válido. Brancos, múltiplas e anulações ficam separados. A turma usa o total de marcações válidas como denominador.</p>
-  <h3>Descritores e habilidades</h3><p>O descritor indica o que se quer avaliar. As habilidades indicam o que a tarefa exige, como ler um mapa ou compreender o vocabulário. Marque cada uma como central ou de apoio. A mesma questão pode aparecer em mais de um grupo. O percentual de acertos em tarefas com mapas, por exemplo, não mede isoladamente a leitura de mapas.</p>
-  <h3>Índice de evidência</h3><p>O professor escolhe o que cada alternativa sugere. Um indício leve vale 0,25, um moderado vale 0,5 e um forte vale 1. Pesos personalizados vão de −1 a +1. Um indício contrário soma seu valor absoluto ao peso contrário. O zero fica de fora, inclusive no gabarito. Uma escolha pode apoiar uma habilidade e ser inconclusiva para outra.</p>
-  <p>Consideramos a última resposta válida por estudante e questão na turma até a avaliação selecionada. Com sinais em pelo menos três questões distintas, o índice vale 10 × (peso favorável + 1) ÷ (peso favorável + peso contrário + 2). Até 4 sugerimos retomar. A partir de 7 há sinais favoráveis. Entre esses valores, a aprendizagem está em construção. Quem responde mais questões pode contribuir mais para o índice da turma.</p>
-  <p>A partir de quatro questões com sinal, retiramos uma por vez e mostramos o menor e o maior índice recalculado. Essa variação indica a influência das questões. Uma mudança de faixa merece atenção. A certeza declarada ajuda a escolher o que conversar com a turma e não muda os pesos.</p>
-  <h3>Proficiência</h3><p>Com pelo menos cinco itens distintos e parâmetros válidos na mesma área e avaliação, estimamos a média posterior da habilidade pelo modelo logístico de três parâmetros, com distribuição inicial normal padrão. A faixa mostra os percentis 5 e 95 dessa distribuição posterior, na escala 500 + 100 × habilidade.</p>
-  <h3>Simulação de respostas</h3><p>Ao selecionar um estudante, use as avaliações anteriores para simular uma resposta ou inclua a avaliação atual para explorar um item novo de Minha prova. Com pelo menos cinco questões distintas da mesma área, calculamos a média da chance de acerto ao longo da distribuição estimada de proficiência. As fichas ajudam a escolher o que investigar e não alteram essa chance.</p>
-  <p>Para estimar as alternativas incorretas, distribuímos a chance de erro pelas proporções observadas em faixas de 25 pontos. Usamos apenas áreas verificadas integralmente e faixas com pelo menos 30 erros válidos que, juntas, cubram 80% ou mais do erro estimado. A simulação considera respostas de A a E e ainda precisa ser validada com novas turmas.</p>
-  <p>Estes critérios exploratórios precisam de validação pedagógica. O índice não é probabilidade de domínio e a proficiência não equivale a uma nota oficial do ENEM. Provas, condições de aplicação e dificuldades diferentes limitam comparações. Confirme as hipóteses com o estudante.</p>
- </details>
+
 </main>
 <footer><span>Banco ENEM / Portal do professor</span><a href="./integrar.html#descritores" data-portal="integrar">API e documentação</a></footer>
 <dialog id="lancar" aria-labelledby="titulo-lancar">
